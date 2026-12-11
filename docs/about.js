@@ -38,7 +38,7 @@
             night: true,
             sky: ['#1f2a55', '#5a4b99'],
             ground: '#333c57',
-            note: 'High school at Ardrey Kell in Charlotte, NC (2017–2021), then Boston University: B.S. CE ’25, M.S. R&AS in progress.',
+            note: 'High school at Ardrey Kell in Charlotte, NC (2017–2021), then Boston University: B.S. CE ’25, M.S. R&AS (thesis defended Dec 2026).',
             stamp: ['Odense · DK', 'Summer ’24', 'UR R&D intern']
         }
     ];

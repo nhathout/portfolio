@@ -410,10 +410,10 @@ const projectEntries = [
         id: 'thesis',
         title: "Master's Thesis",
         categories: ['robotics', 'ai'],
-        description: 'Current thesis work. Final title, visuals, summary, and links unlock once the project is complete.',
+        description: 'M.S. thesis, defended in December 2026. The title, visuals, summary, and links unlock once it is published.',
         upcoming: {
-            label: 'Thesis in progress',
-            note: 'This block stays locked until the thesis is finished.',
+            label: 'Thesis defended',
+            note: 'Defended Dec 2026. This block unlocks once the thesis is published.',
             placeholderMark: '?'
         },
         links: []

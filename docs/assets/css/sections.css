@@ -196,6 +196,13 @@ html.darkmode .edex-rail .edex-card.is-current::after {
   }
 }
 
+/* Keyboard focus on a site link in the panel: the ring the "Say hi" button uses.
+   The browser's own ring is dark, so it vanished on the dark theme. */
+#education-experience .edex-spotlight__link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 /* ------------------------------------------------------------------ */
 /*  Awards: achievement unlock + tilt                                  */
 /* ------------------------------------------------------------------ */

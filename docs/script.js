@@ -391,6 +391,10 @@ function initEdexSection() {
             if (event.key !== 'Enter' && event.key !== ' ') return;
             event.preventDefault();
             activateEdexCard(card);
+            // The panel follows focus, so tabbing back from a card re-fills it on the way and its
+            // site links can never be reached. Enter or Space on a card goes straight to them.
+            const siteLink = [edexSpotlight.link, edexSpotlight.link2].find(link => link && !link.hidden);
+            if (siteLink) siteLink.focus();
         });
     });
 

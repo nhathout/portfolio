@@ -584,7 +584,6 @@ const projectEntries = [
         image: 'assets/opt/dl_final_project.webp',
         tags: ['Detectron2', 'PyTorch', 'Segmentation'],
         links: [
-            { label: 'Report', href: 'https://docs.google.com/document/d/1jopVcW5oSQAM1AiB77bWeUELJqZ4IWX0DPezHU_gHWk/edit?usp=sharing' },
             { label: 'Repository', href: 'https://github.com/nhathout/AreYoutTrieulyPayingAttentionOrJustJoshingNoahmNotButHilarioIsNET' }
         ]
     },

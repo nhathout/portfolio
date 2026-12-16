@@ -92,7 +92,7 @@
         { id: 'ros2', name: 'ROS 2', category: 'hardware', type: 'Middleware', href: 'https://www.ros.org/', img: 'assets/opt/ros_logo.webp',
             blurb: 'Robot middleware: nodes, topics, and real-time messaging.', aliases: ['ros2', 'robotics'],
             uses: ['p:pollux', 'f', 'r:urRd'] },
-        { id: 'intel', name: 'Intel RealSense', category: 'hardware', type: 'Sensor', href: 'https://www.intelrealsense.com/sdk-2/', img: 'assets/opt/intel_logo.webp',
+        { id: 'intel', name: 'Intel RealSense', category: 'hardware', type: 'Sensor', href: 'https://github.com/realsenseai/librealsense', img: 'assets/opt/intel_logo.webp',
             blurb: 'Depth cameras and SDK for 3D perception.', aliases: ['intel', 'depth camera', 'vision'], uses: [] },
         { id: 'orbbec', name: 'Orbbec', category: 'hardware', type: 'Sensor', href: 'https://www.orbbec.com/developers/orbbec-sdk/', img: 'assets/images/orbbec_logo.png',
             blurb: '3D depth cameras and SDK.', aliases: ['depth camera', 'vision'], uses: [] },
@@ -421,6 +421,8 @@
                 const faceEl = document.createElement('div');
                 faceEl.className = `skill-face ${face}`;
                 const img = document.createElement('img');
+                img.loading = 'lazy'; // six faces a cube: none of them loads until Skills is near the screen
+                img.decoding = 'async';
                 img.src = skill.img;
                 img.alt = '';
                 img.setAttribute('aria-hidden', 'true');

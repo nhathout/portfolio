@@ -316,6 +316,7 @@ function activateEdexCard(card, { animate = true } = {}) {
     const highlights = (card.dataset.highlights || '').split('|').map(value => value.trim()).filter(Boolean);
     const logoAlt = card.querySelector('.edex-card__logo img')?.alt || `${card.dataset.org || card.dataset.title || 'Active'} logo`;
 
+    edexSpotlight.root.scrollTop = 0; // a long entry can scroll inside the panel; a new one starts at its top
     edexSpotlight.root.style.setProperty('--spotlight-accent', accent);
     edexSpotlight.root.style.setProperty('--spotlight-accent-soft', accentSoft);
     if (edexSpotlight.eyebrow) edexSpotlight.eyebrow.textContent = phase;

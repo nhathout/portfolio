@@ -105,6 +105,7 @@ html.darkmode .edex-rail .edex-card.is-current::after {
 .edex-card__duration {
   color: var(--edex-accent);
   letter-spacing: 0.08em;
+  white-space: nowrap; /* "1 yr 7 mos" moves to the next line whole on a phone */
 }
 
 .edex-card.is-current .edex-card__range::before {
@@ -123,6 +124,49 @@ html.darkmode .edex-rail .edex-card.is-current::after {
 .edex-meta-pill--duration {
   border-color: var(--spotlight-accent-soft) !important;
   color: var(--spotlight-accent) !important;
+}
+
+/* Small text in a card's own colour stays readable whatever that colour is: a bright accent
+   (amber, sky, vermilion) is darkened on the light theme, a deep one (navy, dark red) is
+   lifted on the dark theme. The hue is kept. Browsers without relative colours keep the plain accent. */
+@supports (color: oklch(from red l c h)) {
+  #education-experience .edex-card__duration {
+    color: oklch(from var(--edex-accent) min(l, 0.5) c h);
+  }
+
+  #education-experience .edex-tag,
+  #education-experience .edex-spotlight__eyebrow {
+    color: oklch(from var(--spotlight-accent) min(l, 0.5) c h);
+  }
+
+  #education-experience .edex-meta-pill--duration {
+    color: oklch(from var(--spotlight-accent) min(l, 0.5) c h) !important;
+  }
+
+  html.darkmode #education-experience .edex-card__duration {
+    color: oklch(from var(--edex-accent) max(l, 0.76) c h);
+  }
+
+  html.darkmode #education-experience .edex-tag {
+    color: oklch(from var(--spotlight-accent) max(l, 0.8) c h);
+  }
+
+  html.darkmode #education-experience .edex-meta-pill--duration {
+    color: oklch(from var(--spotlight-accent) max(l, 0.76) c h) !important;
+  }
+}
+
+/* On a short laptop screen a long entry (many highlights and a site link) was taller than the
+   space under the header, and its link sat below the fold while the panel was pinned.
+   Now the pinned panel is never taller than that space and scrolls inside when it has to. */
+@media (min-width: 1025px) {
+  #education-experience .edex-spotlight {
+    max-height: calc(100vh - 6.5rem - 1.25rem);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--spotlight-accent) transparent;
+  }
 }
 
 /* ------------------------------------------------------------------ */

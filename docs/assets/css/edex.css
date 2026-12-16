@@ -334,6 +334,16 @@ html.darkmode #education-experience .edex-pill--education {
   color: #fca5a5;
 }
 
+/* the two filters that are not picked kept their dark light-theme text on the dark button */
+html.darkmode #education-experience .edex-filter:not(.is-active) {
+  color: var(--ink-soft);
+}
+
+html.darkmode #education-experience .edex-filter:not(.is-active):hover,
+html.darkmode #education-experience .edex-filter:not(.is-active):focus-visible {
+  color: var(--accent-strong);
+}
+
 html.darkmode #education-experience .edex-pill--experience {
   background: rgba(94, 234, 212, 0.14);
   color: #5eead4;

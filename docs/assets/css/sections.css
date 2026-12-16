@@ -128,8 +128,10 @@ html.darkmode .edex-rail .edex-card.is-current::after {
 
 /* Small text in a card's own colour stays readable whatever that colour is: a bright accent
    (amber, sky, vermilion) is darkened on the light theme, a deep one (navy, dark red) is
-   lifted on the dark theme. The hue is kept. Browsers without relative colours keep the plain accent. */
-@supports (color: oklch(from red l c h)) {
+   lifted on the dark theme. The hue is kept. Browsers without relative colours keep the plain accent.
+   The test asks for exactly what the rules use (a channel inside min()), so a browser that only
+   half-supports relative colours takes the fallback too. */
+@supports (color: oklch(from red min(l, 0.5) c h)) {
   #education-experience .edex-card__duration {
     color: oklch(from var(--edex-accent) min(l, 0.5) c h);
   }
@@ -158,6 +160,26 @@ html.darkmode .edex-rail .edex-card.is-current::after {
 
   html.darkmode #education-experience .edex-meta-pill--duration {
     color: oklch(from var(--spotlight-accent) max(l, 0.76) c h) !important;
+  }
+
+  /* the chips on each timeline card: same treatment on the light theme (amber was 1.9:1);
+     the dark theme keeps the colour it always had */
+  #education-experience .edex-card__tags span {
+    color: oklch(from var(--edex-accent) min(l, 0.5) c h);
+  }
+
+  html.darkmode #education-experience .edex-card__tags span {
+    color: var(--accent-strong);
+  }
+
+  /* white text on the card's colour (the site-link button, the "Now" badge): a bright colour
+     is darkened a little so the white reads (sky and vermilion were 4.1:1) */
+  #education-experience .edex-spotlight__link {
+    background: oklch(from var(--spotlight-accent) min(l, 0.55) c h);
+  }
+
+  #education-experience .edex-card.is-current .edex-card__range::before {
+    background: oklch(from var(--edex-accent) min(l, 0.55) c h);
   }
 }
 

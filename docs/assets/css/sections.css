@@ -151,6 +151,11 @@ html.darkmode .edex-rail .edex-card.is-current::after {
     color: oklch(from var(--spotlight-accent) max(l, 0.8) c h);
   }
 
+  /* the dark theme's eyebrow keeps the colour it always had */
+  html.darkmode #education-experience .edex-spotlight__eyebrow {
+    color: var(--accent-strong);
+  }
+
   html.darkmode #education-experience .edex-meta-pill--duration {
     color: oklch(from var(--spotlight-accent) max(l, 0.76) c h) !important;
   }

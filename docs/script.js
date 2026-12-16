@@ -211,6 +211,7 @@ const edexSpotlight = {
     tags: document.getElementById('edexSpotlightTags'),
     highlights: document.getElementById('edexSpotlightHighlights'),
     link: document.getElementById('edexSpotlightLink'),
+    link2: document.getElementById('edexSpotlightLink2'),
     logo: document.getElementById('edexSpotlightLogo')
 };
 const RESUME_STORAGE_KEY = null;
@@ -333,6 +334,11 @@ function activateEdexCard(card, { animate = true } = {}) {
         edexSpotlight.link.hidden = !card.dataset.link;
         edexSpotlight.link.href = card.dataset.link || '#';
         edexSpotlight.link.textContent = `${card.dataset.linkLabel || 'Visit site'} ↗`;
+    }
+    if (edexSpotlight.link2) {
+        edexSpotlight.link2.hidden = !card.dataset.link2;
+        edexSpotlight.link2.href = card.dataset.link2 || '#';
+        edexSpotlight.link2.textContent = `${card.dataset.link2Label || 'Visit site'} ↗`;
     }
 
     if (!animate) return;

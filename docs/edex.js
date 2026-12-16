@@ -320,6 +320,7 @@
 
     // Each timeline card, keyed by `data-title|data-org`: its pixel sprite and quest state.
     const QUESTS = {
+        'Founder|Kikai LLC': { sprite: 'star', kind: 'side', done: false },
         'AI Engineer Intern|Universal Robots': { sprite: 'cobot', kind: 'main', done: false },
         'Lead Software Engineer|UMG Technologies, Inc.': { sprite: 'gear', kind: 'side', done: false },
         'M.S. in R&AS|Boston University': { sprite: 'mortarboard', kind: 'main', done: false },

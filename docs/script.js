@@ -2,6 +2,9 @@ const THEME_STORAGE_KEY = 'darkmode';
 const themeRoot = document.documentElement;
 const themeToggleButtons = Array.from(document.querySelectorAll('[data-theme-toggle]'));
 const themeToggleLabels = Array.from(document.querySelectorAll('[data-theme-toggle-label]'));
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+// the browser bar takes the page colour of the theme picked here, whatever the system setting is
+const THEME_COLORS = { light: '#edf2f7', dark: '#071120' };
 
 function getStoredTheme() {
     try {
@@ -39,6 +42,8 @@ function updateThemeToggleState() {
     themeToggleLabels.forEach(label => {
         label.textContent = buttonLabel;
     });
+
+    themeColorMeta?.setAttribute('content', darkEnabled ? THEME_COLORS.dark : THEME_COLORS.light);
 }
 
 function enableDarkmode() {

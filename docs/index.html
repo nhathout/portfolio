@@ -11,8 +11,7 @@
   <meta content="Noah Hathout, robotics engineer, AI engineer, ROS 2, BROS2, Boston University, Universal Robots, robot learning, computer vision, portfolio" name="keywords"/>
   <meta content="Noah Hathout" name="author"/>
   <link href="https://noahhathout.com/" rel="canonical"/>
-  <meta content="#edf2f7" media="(prefers-color-scheme: light)" name="theme-color"/>
-  <meta content="#071120" media="(prefers-color-scheme: dark)" name="theme-color"/>
+  <meta content="#edf2f7" name="theme-color"/>
   <meta content="website" property="og:type"/>
   <meta content="https://noahhathout.com/" property="og:url"/>
   <meta content="Noah Hathout" property="og:site_name"/>
@@ -28,14 +27,14 @@
   <meta content="https://noahhathout.com/assets/opt/og-card.jpg" name="twitter:image"/>
   <link href="assets/images/pixelme-icon.png" rel="icon" type="image/png"/>
   <link href="assets/images/pixelme-touch.png" rel="apple-touch-icon"/>
-  <link href="assets/css/enhancements.css?v=2026-09-30" rel="stylesheet"/>
-  <link href="assets/css/sections.css?v=2026-12-16c" rel="stylesheet"/>
-  <link href="assets/css/about.css?v=2026-10-02b" rel="stylesheet"/>
-  <link href="assets/css/game.css?v=2026-09-29" rel="stylesheet"/>
-  <link href="assets/css/skills.css?v=2026-09-29" rel="stylesheet"/>
-  <link href="assets/css/edex.css?v=2026-12-16" rel="stylesheet"/>
+  <link href="assets/css/enhancements.css?v=2026-12-17" rel="stylesheet"/>
+  <link href="assets/css/sections.css?v=2026-12-17" rel="stylesheet"/>
+  <link href="assets/css/about.css?v=2026-12-17" rel="stylesheet"/>
+  <link href="assets/css/game.css?v=2026-12-17" rel="stylesheet"/>
+  <link href="assets/css/skills.css?v=2026-12-17" rel="stylesheet"/>
+  <link href="assets/css/edex.css?v=2026-12-17" rel="stylesheet"/>
   <link href="assets/css/contact.css?v=2026-09-29" rel="stylesheet"/>
-  <link href="assets/css/pixel-skin.css?v=2026-10-01" rel="stylesheet"/>
+  <link href="assets/css/pixel-skin.css?v=2026-12-17" rel="stylesheet"/>
   <script type="application/ld+json">
    {
      "@context": "https://schema.org",
@@ -61,6 +60,8 @@
      try {
        if (localStorage.getItem('darkmode') === 'active') {
          root.classList.add('darkmode');
+         // the browser bar follows the site's own switch, not the system setting
+         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#071120');
        }
      } catch (error) {}
    })();
@@ -4398,7 +4399,7 @@
   </script>
   <script defer="" src="egg.js">
   </script>
-  <script defer="" src="script.js?v=2026-12-16b">
+  <script defer="" src="script.js?v=2026-12-17">
   </script>
   <script defer="" src="interactions.js?v=2026-09-30">
   </script>

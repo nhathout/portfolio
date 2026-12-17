@@ -214,6 +214,35 @@ html.darkmode #education-experience .edex-walker {
   height: 15px;
 }
 
+/* light theme: the banner is a paper tag with the usual frame (the colours above are the night ones) */
+html:not(.darkmode) #education-experience .edex-quest {
+  background: #fbf9ef;
+  color: #1e293b;
+  box-shadow:
+    0 -3px 0 0 #333c57,
+    0 3px 0 0 #333c57,
+    -3px 0 0 0 #333c57,
+    3px 0 0 0 #333c57,
+    inset 0 0 0 2px #e9e3cc;
+}
+
+html:not(.darkmode) #education-experience .edex-quest__tile {
+  background: #ffffff;
+  box-shadow: inset 3px 3px 0 0 #dcd6c0;
+}
+
+html:not(.darkmode) #education-experience .edex-quest__kind {
+  color: #8a5a00 !important;
+}
+
+html:not(.darkmode) #education-experience .edex-quest[data-state="done"] .edex-quest__kind {
+  color: #1d6b3a !important;
+}
+
+html:not(.darkmode) #education-experience .edex-quest__status {
+  color: #0f172a !important;
+}
+
 /* ------------------------------------------------------------------ */
 /*  Stats + filters                                                   */
 /* ------------------------------------------------------------------ */

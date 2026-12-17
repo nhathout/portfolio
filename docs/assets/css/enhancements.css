@@ -886,6 +886,106 @@ kbd {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Featured project, light theme: the same card on a pale teal sheet */
+/*  (the colours above are BROS2's night palette, kept for dark mode) */
+/* ------------------------------------------------------------------ */
+html:not(.darkmode) .feature-shell {
+  --bros-teal-text: #0f766e;
+  color: #334155;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(34, 195, 182, 0.2), transparent 38%),
+    radial-gradient(circle at 100% 100%, rgba(250, 193, 35, 0.12), transparent 40%),
+    linear-gradient(145deg, #f6fbf8 0%, #eef7f4 55%, #e2f3ef 100%);
+}
+
+html:not(.darkmode) .feature-shell::before {
+  background-image: radial-gradient(rgba(15, 118, 110, 0.2) 1px, transparent 1px);
+}
+
+html:not(.darkmode) .feature-footer {
+  border-top-color: rgba(51, 60, 87, 0.16);
+}
+
+html:not(.darkmode) .feature-kicker,
+html:not(.darkmode) .feature-brand__tagline {
+  color: var(--bros-teal-text) !important;
+}
+
+html:not(.darkmode) .feature-brand__name,
+html:not(.darkmode) .feature-lede strong,
+html:not(.darkmode) .feature-stats strong,
+html:not(.darkmode) .feature-points strong {
+  color: var(--ink);
+}
+
+html:not(.darkmode) .feature-lede {
+  color: #334155 !important;
+}
+
+html:not(.darkmode) .feature-stats li {
+  border-color: rgba(51, 60, 87, 0.16);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+html:not(.darkmode) .feature-stats span,
+html:not(.darkmode) .feature-status,
+html:not(.darkmode) .feature-brand__formerly {
+  color: #51626f;
+}
+
+html:not(.darkmode) .feature-points li {
+  color: #334155;
+}
+
+html:not(.darkmode) .feature-tags li {
+  border-color: rgba(15, 118, 110, 0.35);
+  color: var(--bros-teal-text);
+}
+
+html:not(.darkmode) .feature-award {
+  background: linear-gradient(120deg, rgba(250, 193, 35, 0.3), rgba(250, 193, 35, 0.1));
+  border-color: rgba(161, 98, 7, 0.4);
+}
+
+html:not(.darkmode) .feature-award p {
+  color: #4a3b12 !important;
+}
+
+html:not(.darkmode) .feature-award strong {
+  color: #8a5a00;
+}
+
+html:not(.darkmode) .feature-cta:focus-visible {
+  outline-color: var(--accent-strong);
+}
+
+html:not(.darkmode) .feature-tab {
+  border-color: rgba(51, 60, 87, 0.25);
+  background: rgba(255, 255, 255, 0.6);
+  color: #334155;
+}
+
+html:not(.darkmode) .feature-tab:hover {
+  color: var(--ink);
+}
+
+html:not(.darkmode) .feature-tab.is-active {
+  background: var(--bros-teal);
+  color: var(--bros-ink);
+}
+
+html:not(.darkmode) .feature-caption {
+  color: #51626f !important;
+}
+
+/* the app window and the blurred peek are pictures of a dark app: they stay dark, with a softer shadow */
+html:not(.darkmode) .feature-window,
+html:not(.darkmode) .feature-peek {
+  border-color: rgba(51, 60, 87, 0.5);
+  box-shadow: 0 22px 44px rgba(15, 23, 42, 0.2);
+}
+
+/* ------------------------------------------------------------------ */
 /*  Project filters                                                   */
 /* ------------------------------------------------------------------ */
 .projects-toolbar {

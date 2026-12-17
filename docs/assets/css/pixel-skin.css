@@ -13,7 +13,8 @@
   --px-frame: #333c57;
   --px-frame-hover: #00796b;
   --px-drop: rgba(26, 28, 44, 0.2);
-  --px-frame-dark-panel: #2d4a54;
+  /* the showcase panels are light in the light theme, so they take the usual frame */
+  --px-frame-dark-panel: var(--px-frame);
 }
 
 html.darkmode {
@@ -69,7 +70,7 @@ html.darkmode {
   margin-top: 0.9rem;
 }
 
-/* dark showcase panels keep a frame that belongs to their own palette */
+/* showcase panels (dark in the dark theme) keep a frame that belongs to their own palette */
 :is(.feature-shell, #mini-game.edex-sidequest, #about .about-sheet, #about .about-portrait__frame) {
   --px-c: var(--px-frame-dark-panel);
 }

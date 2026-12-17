@@ -65,7 +65,8 @@ html.flag-fallback #about .about-flags {
   color: var(--ink-muted);
 }
 
-/* character sheet: a retro game menu, dark in both themes */
+/* character sheet: a retro game menu. These are the night colours (dark theme);
+   the light theme prints the same menu on paper, further down */
 #about .about-sheet {
   position: relative;
   max-width: 38rem;
@@ -209,6 +210,63 @@ html.flag-fallback #about .about-flags {
   outline: 2px solid #73eff7;
   outline-offset: 3px;
   border-radius: 3px;
+}
+
+/* light theme: the same sheet on warm paper, framed like the other light cards */
+html:not(.darkmode) #about .about-sheet {
+  background:
+    repeating-linear-gradient(0deg, rgba(51, 60, 87, 0.03) 0 2px, transparent 2px 4px),
+    linear-gradient(180deg, #fbf9ef 0%, #f4f1e3 100%);
+  color: #1e293b;
+}
+
+html:not(.darkmode) #about .about-sheet__head {
+  border-bottom-color: rgba(51, 60, 87, 0.2);
+}
+
+html:not(.darkmode) #about .about-sheet__avatar {
+  border-color: #333c57;
+}
+
+html:not(.darkmode) #about .about-sheet__eyebrow {
+  color: var(--accent);
+}
+
+html:not(.darkmode) #about .about-sheet__name {
+  color: var(--ink);
+}
+
+html:not(.darkmode) #about .about-sheet__stats > div {
+  border-bottom-color: rgba(51, 60, 87, 0.24);
+}
+
+html:not(.darkmode) #about .about-sheet__stats > div::before {
+  color: #a16207;
+}
+
+html:not(.darkmode) #about .about-sheet__stats > div:hover {
+  background: rgba(0, 121, 107, 0.07);
+}
+
+html:not(.darkmode) #about .about-sheet dt {
+  color: #8a5a00;
+}
+
+html:not(.darkmode) #about .about-sheet dd {
+  color: #1e293b;
+}
+
+html:not(.darkmode) #about .about-sheet__link {
+  color: var(--accent);
+}
+
+html:not(.darkmode) #about .about-sheet__link:hover,
+html:not(.darkmode) #about .about-sheet__link:focus-visible {
+  color: var(--accent-strong);
+}
+
+html:not(.darkmode) #about .about-sheet__link:focus-visible {
+  outline-color: var(--accent);
 }
 
 /* ------------------------------------------------------------------ */

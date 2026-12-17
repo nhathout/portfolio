@@ -281,6 +281,26 @@ html.darkmode .edex-rail .edex-card.is-current::after {
   color: #f8fafc;
 }
 
+/* light theme: the toast is a paper ticket with the same gold edge */
+html:not(.darkmode) .award-unlock {
+  background: linear-gradient(120deg, #fffaf0, #fbf3d9);
+  border-color: rgba(161, 98, 7, 0.55);
+  color: #1e293b;
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16), 0 0 18px rgba(250, 193, 35, 0.28);
+}
+
+html:not(.darkmode) .award-unlock__icon {
+  background: rgba(250, 193, 35, 0.32);
+}
+
+html:not(.darkmode) .award-unlock strong {
+  color: #8a5a00;
+}
+
+html:not(.darkmode) .award-unlock small {
+  color: #0f172a;
+}
+
 .award-card.is-unlocking .award-unlock {
   animation: award-unlock 2.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }

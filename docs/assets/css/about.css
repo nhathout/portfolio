@@ -1057,6 +1057,24 @@ html.darkmode #about .about-stop__scene {
   outline-offset: 3px;
 }
 
+/* On touch screens the 12 px dots get a finger-sized tap area (24 x 36 px) that the
+   dots do not show; a little more space between them keeps the areas apart. */
+@media (pointer: coarse) {
+  #about .about-tour__dots {
+    gap: 0.75rem;
+  }
+
+  #about .about-tour__dot {
+    position: relative;
+  }
+
+  #about .about-tour__dot::after {
+    content: '';
+    position: absolute;
+    inset: -14px -8px;
+  }
+}
+
 #about .about-tour__hint {
   min-width: 14rem;
   text-align: right;

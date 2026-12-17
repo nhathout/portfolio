@@ -365,6 +365,18 @@ html.darkmode #mini-game {
   color: #fcd34d;
 }
 
+/* small phones: a little less padding so Save and Skip stay side by side
+   instead of stacking one under the other */
+@media (max-width: 380px) {
+  #mini-game .game-score-form {
+    padding: 0.75rem;
+  }
+
+  #mini-game .game-score-form__row .game-btn {
+    padding-inline: 0.75rem;
+  }
+}
+
 /* buttons */
 #mini-game .edex-game-actions {
   display: flex;

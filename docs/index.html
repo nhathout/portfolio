@@ -1760,11 +1760,12 @@
       --page-bg: #edf2f7;
       --page-bg-accent: rgba(0, 121, 107, 0.08);
       --page-bg-warm: rgba(250, 193, 35, 0.09);
-      --surface: #ffffff;
-      --surface-soft: #f4f7fb;
+      /* soft paper, the colour the landing page's sky fades into; cards stay white on it */
+      --surface: #f6f8f3;
+      --surface-soft: #edf1ea;
       --surface-elevated: rgba(255, 255, 255, 0.88);
       --surface-strong: #ffffff;
-      --surface-muted: rgba(241, 245, 249, 0.92);
+      --surface-muted: rgba(237, 241, 234, 0.92);
       --border: rgba(15, 23, 42, 0.08);
       --border-strong: rgba(71, 85, 105, 0.28);
       --ink: #0f172a;
@@ -1777,15 +1778,15 @@
       --shadow-soft: 0 18px 34px rgba(15, 23, 42, 0.12);
       --shadow-medium: 0 24px 52px rgba(15, 23, 42, 0.16);
       --shadow-strong: 0 30px 60px rgba(15, 23, 42, 0.22);
-      --header-bg: rgba(255, 255, 255, 0.82);
+      --header-bg: rgba(246, 248, 243, 0.86);
       --header-border: rgba(100, 116, 139, 0.34);
       --header-shadow: 0 16px 36px rgba(148, 163, 184, 0.14);
       --hero-sky: linear-gradient(180deg, #b9e2e8 0%, #dcf1ee 46%, #f3f6ea 78%, var(--surface) 100%);
       --hero-filter: saturate(0.98) brightness(1.1);
       --hero-transform: scale(1);
-      --hero-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(245, 248, 252, 0.45) 40%, rgba(245, 248, 252, 0.98) 100%);
-      --hero-bottom-fade: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(245, 248, 252, 0.08) 52%, rgba(245, 248, 252, 0.34) 78%, var(--surface) 100%);
-      --about-seam-fade: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(245, 248, 252, 0.7) 62%, var(--surface) 100%);
+      --hero-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(246, 248, 243, 0.45) 40%, rgba(246, 248, 243, 0.98) 100%);
+      --hero-bottom-fade: linear-gradient(180deg, rgba(246, 248, 243, 0) 0%, rgba(246, 248, 243, 0.08) 52%, rgba(246, 248, 243, 0.34) 78%, var(--surface) 100%);
+      --about-seam-fade: linear-gradient(180deg, rgba(246, 248, 243, 0) 0%, rgba(246, 248, 243, 0.7) 62%, var(--surface) 100%);
       --hero-glow:
         radial-gradient(circle at 12% 18%, rgba(147, 230, 255, 0.2), transparent 30%),
         radial-gradient(circle at 85% 8%, rgba(250, 193, 35, 0.12), transparent 26%),
@@ -1993,6 +1994,10 @@
     }
     main > section {
       background: var(--surface);
+    }
+    /* the sections carry Tailwind's bg-white, which would otherwise win in light mode */
+    html:not(.darkmode) main > section.bg-white {
+      background-color: var(--surface);
     }
     #about {
       overflow: visible;
@@ -2674,8 +2679,8 @@
       bottom: calc(24px + var(--resume-lift, 0px));
       right: 24px;
       z-index: 50;
-      /* a slip of the landing page's paper in light mode, a raised navy panel in dark */
-      background: #f6f9f4;
+      /* a white card on the light theme's paper, a raised navy panel in dark */
+      background: var(--surface-strong);
       border-radius: 1.3rem;
       padding: 0.7rem 0.8rem 0.7rem 1.05rem;
       max-width: calc(100vw - 32px);
@@ -3898,9 +3903,6 @@
     }
     html.darkmode .hero-school {
       background: rgba(12, 22, 40, 0.24);
-    }
-    html.darkmode .resume-popover {
-      background: var(--surface-strong);
     }
     /* mint, like the landing page's resume button when it fills in the dark theme */
     html.darkmode .resume-download {

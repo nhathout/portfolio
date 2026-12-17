@@ -2838,7 +2838,21 @@
          the negative margin gives the height back */
       padding: 0.3em 0.35em 0.3em 0;
       margin: -0.3em 0;
-      animation: hero-typewriter 3s steps(40, end) 0.25s forwards, hero-caret 0.65s step-end infinite;
+      /* "both": the greeting stays hidden until it starts typing, instead of showing in
+         full for a moment, vanishing, and then typing */
+      animation: hero-typewriter 3s steps(40, end) 0.25s both, hero-caret 0.65s step-end infinite;
+    }
+    /* where a browser can clip one side only, the box clips sideways while it types and
+       lets the waving hand reach above and below the line, so the caret is as tall as the
+       text (the padding above is the fallback for browsers that cannot) */
+    @supports (overflow-x: clip) {
+      .typewriter-text {
+        overflow-x: clip;
+        overflow-y: visible;
+        padding-top: 0;
+        padding-bottom: 0;
+        margin: 0;
+      }
     }
     /* the name and the wave travel together: if a very small screen needs two lines,
        the only break is after "Noah", and the hand never lands on a line of its own */

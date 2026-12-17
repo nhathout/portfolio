@@ -779,7 +779,9 @@
         const dotsEl = tour.querySelector('[data-tour-dots]');
         const hintEl = tour.querySelector('[data-tour-hint]');
         const stopCount = aboutStops.length;
-        const pinQuery = window.matchMedia('(min-width: 1024px)');
+        // pinned (scroll to fly) on wide screens, and on narrower windows that have a mouse or
+        // trackpad, whose wheel only scrolls down; finger screens below 1024px swipe the cards
+        const pinQuery = window.matchMedia('(min-width: 1024px), (min-width: 600px) and (hover: hover) and (pointer: fine)');
         section.classList.add('about-enhanced');
 
         // --- cards
@@ -946,21 +948,54 @@
             donePath.style.strokeDashoffset = String(pathLength * (1 - p));
         }
 
+        // The cards sit inside the swipe strip, a scroll-snap container. Changing them (or the
+        // text under them) while a finger or momentum is moving the strip can make Safari re-snap
+        // it to the card it started from, so the swipe gets nowhere. In swipe mode the cards
+        // and the status line wait until the strip is at rest; the plane, route and dots, which
+        // only move or recolour, follow the finger live.
+        let restIndex = -1;
+        let swiping = false;
+        let touching = false;
+        let settleTimer = null;
+
+        function setText(el, text) {
+            if (el && el.textContent !== text) el.textContent = text;
+        }
+
+        function showAtRest() {
+            const index = activeIndex;
+            if (index !== restIndex) {
+                restIndex = index;
+                stops.forEach(({ item, animator }, i) => {
+                    const active = i === index;
+                    item.classList.toggle('is-active', active);
+                    setAnimatorActive(animator, active && tourVisible);
+                });
+                const stop = aboutStops[index];
+                setText(statusEl, `Stop ${index + 1} / ${stopCount} · ${stop.flag} ${stop.country}`);
+            }
+            setText(hintEl, progress > 0.97
+                ? 'Landed in Boston 📍'
+                : (mode === 'pin' ? 'Keep scrolling to fly →' : 'Swipe to fly →'));
+        }
+
+        function settle() {
+            clearTimeout(settleTimer);
+            if (touching) return;
+            swiping = false;
+            showAtRest();
+        }
+
         function setActive(index) {
-            if (index === activeIndex) return;
-            activeIndex = index;
-            stops.forEach(({ item, animator }, i) => {
-                const active = i === index;
-                item.classList.toggle('is-active', active);
-                setAnimatorActive(animator, active && tourVisible);
-            });
-            dots.forEach((dot, i) => {
-                dot.classList.toggle('is-active', i === index);
-                if (i === index) dot.setAttribute('aria-current', 'step');
-                else dot.removeAttribute('aria-current');
-            });
-            const stop = aboutStops[index];
-            if (statusEl) statusEl.textContent = `Stop ${index + 1} / ${stopCount} · ${stop.flag} ${stop.country}`;
+            if (index !== activeIndex) {
+                activeIndex = index;
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('is-active', i === index);
+                    if (i === index) dot.setAttribute('aria-current', 'step');
+                    else dot.removeAttribute('aria-current');
+                });
+            }
+            if (mode !== 'swipe' || !swiping) showAtRest();
         }
 
         function setProgress(p) {
@@ -968,11 +1003,6 @@
             placePlane(progress);
             pins.forEach((pinEl, i) => pinEl.classList.toggle('is-reached', i / (stopCount - 1) <= progress + 0.02));
             setActive(Math.round(progress * (stopCount - 1)));
-            if (hintEl) {
-                hintEl.textContent = progress > 0.97
-                    ? 'Landed in Boston 📍'
-                    : (mode === 'pin' ? 'Keep scrolling to fly →' : 'Swipe to fly →');
-            }
         }
 
         function update() {
@@ -1009,6 +1039,8 @@
             if (mode === 'pin') {
                 travel = maxShift;
                 tour.style.height = `${pin.offsetHeight + travel}px`;
+                // the strip may have snapped sideways before it was pinned; the slide starts at 0
+                viewport.scrollLeft = 0;
             }
             renderRoute();
             update();
@@ -1039,8 +1071,24 @@
             if (mode === 'pin') schedule();
         }, { passive: true });
         viewport.addEventListener('scroll', () => {
-            if (mode === 'swipe') schedule();
+            if (mode !== 'swipe') return;
+            swiping = true;
+            clearTimeout(settleTimer);
+            settleTimer = setTimeout(settle, 180);
+            schedule();
         }, { passive: true });
+        viewport.addEventListener('scrollend', settle);
+        viewport.addEventListener('touchstart', () => {
+            touching = true;
+        }, { passive: true });
+        const lift = () => {
+            touching = false;
+            // momentum may still be running: wait for the strip to go quiet
+            clearTimeout(settleTimer);
+            settleTimer = setTimeout(settle, 180);
+        };
+        viewport.addEventListener('touchend', lift, { passive: true });
+        viewport.addEventListener('touchcancel', lift, { passive: true });
 
         let resizeTimer = null;
         const onResize = () => {
@@ -1084,7 +1132,7 @@
         if ('IntersectionObserver' in window) {
             new IntersectionObserver(entries => {
                 tourVisible = entries[0].isIntersecting;
-                stops.forEach(({ animator }, i) => setAnimatorActive(animator, tourVisible && i === activeIndex));
+                stops.forEach(({ animator }, i) => setAnimatorActive(animator, tourVisible && i === restIndex));
             }, { threshold: 0.15 }).observe(tour);
         }
 

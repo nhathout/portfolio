@@ -225,8 +225,32 @@ let edexSpotlightTimer = null;
 
 function initResumePopover() {
     if (!resumePopover) return;
-    setTimeout(() => resumePopover.classList.add('is-visible'), 1200);
+    // The landing page has its own Download Resume button, so the floating card
+    // waits until that button has scrolled away and the landing page no longer
+    // reaches down to the card's corner (on a phone it used to sit on the
+    // landing page's buttons). It steps away again if the visitor scrolls back
+    // up. Closing it keeps it closed for the rest of the visit.
+    const hero = document.querySelector('.hero-panel');
+    const heroButton = document.getElementById('resumeBox');
+    let dismissed = false;
+    let queued = false;
+    const update = () => {
+        queued = false;
+        const cardSpace = resumePopover.offsetHeight + 40;
+        const buttonGone = !heroButton || heroButton.getBoundingClientRect().bottom <= 0;
+        const heroClear = !hero || hero.getBoundingClientRect().bottom <= window.innerHeight - cardSpace;
+        resumePopover.classList.toggle('is-visible', buttonGone && heroClear && !dismissed);
+    };
+    const schedule = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    update();
     resumePopoverClose?.addEventListener('click', () => {
+        dismissed = true;
         resumePopover.classList.remove('is-visible');
     });
     initResumePopoverFooterLift();

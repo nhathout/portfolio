@@ -557,6 +557,99 @@ html.darkmode #skills .skill-link.is-shown .skill-label {
   color: #ef7d57;
 }
 
+/* light theme: the item box is a paper card like the cubes around it
+   (the colours above are the night ones, kept for the dark theme) */
+html:not(.darkmode) #skills .skills-info__box {
+  background:
+    repeating-linear-gradient(0deg, rgba(51, 60, 87, 0.03) 0 2px, transparent 2px 4px),
+    #fbf9ef;
+  color: #1e293b;
+  box-shadow:
+    0 calc(var(--px-u) * -1) 0 0 var(--px-c),
+    0 var(--px-u) 0 0 var(--px-c),
+    calc(var(--px-u) * -1) 0 0 0 var(--px-c),
+    var(--px-u) 0 0 0 var(--px-c),
+    calc(var(--px-u) * 2) calc(var(--px-u) * 3) 0 0 var(--px-drop, rgba(15, 23, 42, 0.18)),
+    inset 0 0 0 2px #e9e3cc;
+}
+
+html:not(.darkmode) #skills .skills-info__hint {
+  color: #5b6577 !important;
+}
+
+html:not(.darkmode) #skills .skills-info__hint::after {
+  color: var(--accent);
+}
+
+html:not(.darkmode) #skills .skills-info__icon {
+  background: #ffffff;
+  box-shadow: inset 3px 3px 0 0 #dcd6c0;
+}
+
+html:not(.darkmode) #skills .skills-info__type {
+  color: var(--accent) !important;
+}
+
+html:not(.darkmode) #skills .skills-info__name {
+  color: var(--ink) !important;
+}
+
+html:not(.darkmode) #skills .skills-info__link {
+  color: var(--accent);
+}
+
+html:not(.darkmode) #skills .skills-info__link:hover {
+  color: var(--accent-strong);
+}
+
+html:not(.darkmode) #skills .skills-info__blurb {
+  color: #334155 !important;
+}
+
+html:not(.darkmode) #skills .skills-info__uses {
+  border-top-color: #d9d2b8;
+}
+
+html:not(.darkmode) #skills .skills-info__label {
+  color: #8a5a00;
+}
+
+html:not(.darkmode) #skills .skills-info__empty {
+  color: #5b6577;
+}
+
+html:not(.darkmode) #skills .skills-use {
+  background: #ffffff;
+  color: #1e293b;
+  box-shadow: inset 0 0 0 1px #cfc8ae, inset 0 -2px 0 0 #cfc8ae;
+}
+
+html:not(.darkmode) #skills .skills-use:hover,
+html:not(.darkmode) #skills .skills-use:focus-visible {
+  background: #eef7f4;
+}
+
+html:not(.darkmode) #skills .skills-use:focus-visible,
+html:not(.darkmode) #skills .skills-info__link:focus-visible {
+  outline-color: var(--accent);
+}
+
+html:not(.darkmode) #skills .skills-use__mark {
+  color: var(--accent);
+}
+
+html:not(.darkmode) #skills .skills-use--featured .skills-use__mark {
+  color: #a16207;
+}
+
+html:not(.darkmode) #skills .skills-use--role .skills-use__mark {
+  color: #2f7a1f;
+}
+
+html:not(.darkmode) #skills .skills-use--anchor .skills-use__mark {
+  color: #c2410c;
+}
+
 #skills .skills-tips {
   font-size: 0.72rem;
   color: var(--ink-muted);

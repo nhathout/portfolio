@@ -711,6 +711,112 @@ html:not(.darkmode) #mini-game .game-toolbar__btn--sound[aria-pressed="true"] {
 }
 
 /* ------------------------------------------------------------------ */
+/*  The board on a phone-sized panel (game.js sets data-layout="tall") */
+/*  One column, read top to bottom like an arcade table: the top five, */
+/*  your own row if you just saved one, and the rest one tap away.     */
+/* ------------------------------------------------------------------ */
+#mini-game .game-board-toggle {
+  display: none;
+}
+
+#mini-game .game-stage[data-layout="tall"] .game-board-toggle:not([hidden]) {
+  display: block;
+  width: 100%;
+  margin-top: -0.55rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+#mini-game .game-stage[data-layout="tall"] .game-board-toggle:is(:hover, :focus-visible) {
+  color: #fac123;
+  border-color: rgba(250, 193, 35, 0.6);
+}
+
+#mini-game .game-stage[data-layout="tall"] .game-board-toggle:focus-visible {
+  outline: 2px solid #fac123;
+  outline-offset: 2px;
+}
+
+html:not(.darkmode) #mini-game .game-stage[data-layout="tall"] .game-board-toggle:not([hidden]) {
+  border-color: rgba(51, 60, 87, 0.32);
+  color: #334155;
+}
+
+html:not(.darkmode) #mini-game .game-stage[data-layout="tall"] .game-board-toggle:is(:hover, :focus-visible) {
+  border-color: rgba(161, 98, 7, 0.7);
+  color: #8a5a00;
+}
+
+#mini-game .game-stage[data-layout="tall"] .edex-game-panel {
+  gap: 0.8rem;
+}
+
+/* after a run (score, initials form, board) a narrow panel can need more room
+   than the game's shape gives it. It used to clip, hiding Play again on a
+   phone; now it is at least the game's height and grows when it must */
+@supports (width: 1cqw) {
+  #mini-game .game-stage[data-layout="tall"] {
+    container-type: inline-size;
+  }
+
+  #mini-game .game-stage[data-layout="tall"] .edex-game-panel {
+    aspect-ratio: auto;
+    min-height: calc(100cqw * 600 / 420);
+  }
+}
+
+#mini-game .game-stage[data-layout="tall"] .game-leaderboard-wrap {
+  flex: 0 0 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+/* the full board fills whatever room the panel has and scrolls inside it;
+   height 0 keeps 25 rows from stretching the panel */
+#mini-game .game-stage[data-layout="tall"] .game-leaderboard-wrap.is-expanded {
+  flex: 1 1 0;
+  height: 0;
+  min-height: 6.5rem;
+}
+
+#mini-game .game-stage[data-layout="tall"] .game-leaderboard {
+  grid-template-columns: 1fr;
+  gap: 0.25rem;
+}
+
+#mini-game .game-stage[data-layout="tall"] .game-leaderboard__item {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.74rem;
+}
+
+#mini-game .game-stage[data-layout="tall"] .game-leaderboard__rank {
+  min-width: 2.1rem;
+}
+
+#mini-game .game-stage[data-layout="tall"] .game-leaderboard-wrap:not(.is-expanded) .game-leaderboard__item.is-extra:not(.is-you) {
+  display: none;
+}
+
+/* your row below the top five, with a gap that says "further down" */
+#mini-game .game-stage[data-layout="tall"] .game-leaderboard-wrap:not(.is-expanded) .game-leaderboard__item.is-extra.is-you {
+  margin-top: 0.45rem;
+}
+
+/* Start and Reset share one row */
+#mini-game .game-stage[data-layout="tall"] .game-btn__more {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ */
 /*  Responsive                                                        */
 /* ------------------------------------------------------------------ */
 @media (max-width: 1024px) {

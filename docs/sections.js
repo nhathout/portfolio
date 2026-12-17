@@ -139,17 +139,22 @@
             progress.setAttribute('aria-hidden', 'true');
             line.appendChild(progress);
         }
+        // The fill's tip follows a line 55% down the window. The walker (edex.js) stands on that
+        // same tip: this one function works out the number and hands it over in the same frame
+        // ('edex:fill', also kept on rail.edexFill), so the two can never drift apart.
         let queued = false;
         const update = () => {
             queued = false;
             const anchor = window.innerHeight * 0.55;
-            const rect = rail.getBoundingClientRect();
-            const ratio = Math.min(1, Math.max(0, (anchor - rect.top) / Math.max(1, rect.height)));
+            const railRect = rail.getBoundingClientRect();
+            const lineRect = line ? line.getBoundingClientRect() : railRect;
+            const ratio = Math.min(1, Math.max(0, (anchor - lineRect.top) / Math.max(1, lineRect.height)));
+            const y = lineRect.top - railRect.top - rail.clientTop + ratio * lineRect.height;
+            const passed = cards.map(card => card.getBoundingClientRect().top + 24 < anchor);
             if (progress) progress.style.transform = `scaleY(${ratio})`;
-            cards.forEach(card => {
-                const top = card.getBoundingClientRect().top;
-                card.classList.toggle('is-passed', top + 24 < anchor);
-            });
+            rail.edexFill = { y, ratio };
+            rail.dispatchEvent(new CustomEvent('edex:fill', { detail: rail.edexFill }));
+            cards.forEach((card, index) => card.classList.toggle('is-passed', passed[index]));
         };
         const schedule = () => {
             if (queued) return;
@@ -158,6 +163,8 @@
         };
         window.addEventListener('scroll', schedule, { passive: true });
         window.addEventListener('resize', schedule);
+        // filters, fonts and images change the rail's height
+        if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(rail);
         update();
 
         // ↑ / ↓ between visible cards

@@ -63,7 +63,7 @@ html:not(.darkmode) .hero-panel .resume-button--hero {
   box-shadow: 0 0 12px var(--accent-soft);
   transform: scaleY(0);
   transform-origin: top center;
-  transition: transform 120ms linear;
+  /* no transition: the fill and the walker standing on its tip move in the same frame */
 }
 
 .edex-rail .edex-card::after {

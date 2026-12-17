@@ -460,64 +460,47 @@
         const walker = document.createElement('canvas');
         walker.className = 'edex-walker';
         walker.width = 12;
-        walker.height = 16;
+        walker.height = SPRITES.walk_0.length;
         walker.setAttribute('aria-hidden', 'true');
         rail.appendChild(walker);
         kit.redraw(walker, ctx => kit.paint(ctx, SPRITES.walk_0));
 
         let lastY = null;
-        let distance = 0;
         let frame = 0;
+        let lastStep = 0;
         let idleTimer = null;
-        let queued = false;
-        let listening = false;
+        let home = null;
 
-        const place = () => {
-            queued = false;
-            // same anchor sections.js uses for the progress fill, so the walker rides its tip
-            const anchor = window.innerHeight * 0.55;
-            const rect = rail.getBoundingClientRect();
-            const ratio = Math.min(1, Math.max(0, (anchor - rect.top) / Math.max(1, rect.height)));
-            const y = Math.round(ratio * rail.clientHeight);
-            walker.style.transform = `translate3d(0, ${y}px, 0)`;
-            walker.classList.toggle('is-home', ratio <= 0 || ratio >= 1);
-            if (lastY !== null && y !== lastY && !reducedMotion && ratio > 0 && ratio < 1) {
-                distance += Math.abs(y - lastY);
-                if (distance > 14) {
-                    distance = 0;
+        const rest = () => {
+            frame = 0;
+            kit.redraw(walker, ctx => kit.paint(ctx, SPRITES.walk_0));
+        };
+
+        // sections.js works out the fill's tip once per frame and hands it over here, so the
+        // walker's feet are on the tip in the very frame the fill moves, at any scroll speed
+        const place = ({ y, ratio }) => {
+            const px = Math.round(y);
+            walker.style.transform = `translate3d(0, ${px}px, 0)`;
+            const atHome = ratio <= 0 || ratio >= 1;
+            if (atHome !== home) {
+                home = atHome;
+                walker.classList.toggle('is-home', atHome);
+            }
+            if (lastY !== null && px !== lastY && !reducedMotion && !atHome) {
+                // steps keep their own pace: a fast flick does not make the legs flicker
+                const now = performance.now();
+                if (now - lastStep > 130) {
+                    lastStep = now;
                     frame = frame === 1 ? 2 : 1;
                     kit.redraw(walker, ctx => kit.paint(ctx, SPRITES[`walk_${frame}`]));
                 }
                 clearTimeout(idleTimer);
-                idleTimer = setTimeout(() => kit.redraw(walker, ctx => kit.paint(ctx, SPRITES.walk_0)), 160);
+                idleTimer = setTimeout(rest, 180);
             }
-            lastY = y;
+            lastY = px;
         };
-        const schedule = () => {
-            if (queued) return;
-            queued = true;
-            requestAnimationFrame(place);
-        };
-        const listen = on => {
-            if (on === listening) return;
-            listening = on;
-            if (on) {
-                window.addEventListener('scroll', schedule, { passive: true });
-                window.addEventListener('resize', schedule);
-                schedule();
-            } else {
-                window.removeEventListener('scroll', schedule);
-                window.removeEventListener('resize', schedule);
-            }
-        };
-        if ('IntersectionObserver' in window) {
-            new IntersectionObserver(entries => listen(entries[0].isIntersecting), { rootMargin: '200px 0px' }).observe(rail);
-        } else {
-            listen(true);
-        }
-        // filters change the rail's height
-        shell.querySelectorAll('.edex-filter').forEach(button => button.addEventListener('click', () => requestAnimationFrame(schedule)));
-        place();
+        rail.addEventListener('edex:fill', event => place(event.detail));
+        if (rail.edexFill) place(rail.edexFill);
     }
 
     initWalker();

@@ -124,11 +124,12 @@
 /* ------------------------------------------------------------------ */
 #education-experience .edex-walker {
   position: absolute;
-  top: -30px;
+  /* 12 x 17 sprite at 2x; the transform puts the feet on the fill's tip */
+  top: -34px;
   left: calc(var(--node-center) - 12px);
   z-index: 5;
   width: 24px;
-  height: 32px;
+  height: 34px;
   pointer-events: none;
   filter: drop-shadow(0 3px 0 rgba(15, 23, 42, 0.25));
   will-change: transform;

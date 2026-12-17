@@ -409,13 +409,27 @@ function initEdexSection() {
         button.addEventListener('click', () => setEdexFilter(button.dataset.filter || 'all'));
     });
 
+    // Hovering a card previews it in the panel, but only when the mouse itself moves. While the
+    // page scrolls under a resting pointer, cards slide beneath it one after another; following
+    // those made the sticky panel flip and change height all the way down the timeline.
+    let pointer = null;
+    let pointerAtScroll = null;
+    window.addEventListener('pointermove', event => {
+        pointer = { x: event.clientX, y: event.clientY };
+    }, { passive: true, capture: true });
+    window.addEventListener('scroll', () => {
+        pointerAtScroll = pointer;
+    }, { passive: true });
+    const previewOnHover = (card, event) => {
+        if (isCoarsePointer() || event.pointerType === 'touch' || card === activeEdexCard) return;
+        if (pointerAtScroll && event.clientX === pointerAtScroll.x && event.clientY === pointerAtScroll.y) return;
+        activateEdexCard(card, { animate: false });
+    };
+
     edexCards.forEach(card => {
         card.addEventListener('click', () => activateEdexCard(card));
         card.addEventListener('focus', () => activateEdexCard(card, { animate: false }));
-        card.addEventListener('mouseenter', () => {
-            if (isCoarsePointer()) return;
-            activateEdexCard(card, { animate: false });
-        });
+        card.addEventListener('pointermove', event => previewOnHover(card, event));
         card.addEventListener('keydown', event => {
             if (event.key !== 'Enter' && event.key !== ' ') return;
             event.preventDefault();

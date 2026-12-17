@@ -168,11 +168,16 @@
                 // hand transitions back to the element's own hover styles afterwards
                 setTimeout(() => el.classList.remove('reveal-pending', 'is-revealed'), 900);
             });
-        }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+            // threshold 0: a reveal starts when the element's top edge comes into view. A share of
+            // its area (the old 6%) meant a tall block stayed blank for hundreds of pixels first.
+        }, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
 
         const fold = window.innerHeight * 0.95;
         items.forEach(el => {
-            if (el.getBoundingClientRect().top < fold) return;
+            const rect = el.getBoundingClientRect();
+            if (rect.top < fold) return;
+            // a block taller than the screen is a whole panel, not a card: it is simply there
+            if (rect.height > window.innerHeight * 1.5) return;
             el.classList.add('reveal-pending');
             observer.observe(el);
         });

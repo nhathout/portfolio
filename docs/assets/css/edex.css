@@ -397,6 +397,43 @@ html.darkmode #education-experience .edex-pill--experience {
     width: 40px;
     height: 40px;
   }
+
+  /* the columns may shrink to the screen; "1fr" alone grows to the widest word, which
+     pushed the cards past the right edge on 320-350 px phones */
+  #education-experience .edex-layout,
+  #education-experience .edex-rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The narrowest phones: the job title gets its own full-width line under the logo and
+   the company, so long words like "Representative" are not split. */
+@media (max-width: 359px) {
+  #education-experience .edex-card__heading {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    row-gap: 0.65rem;
+  }
+
+  #education-experience .edex-card__heading > div:not(.edex-card__logo) {
+    display: contents;
+  }
+
+  #education-experience .edex-card__logo {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  #education-experience .edex-card__title {
+    grid-column: 1 / -1;
+    margin-top: 0;
+    font-size: 1.1rem;
+  }
+
+  #education-experience .edex-card__org,
+  #education-experience .edex-card__title {
+    overflow-wrap: break-word;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -656,6 +656,21 @@ html:not(.darkmode) #skills .skills-use--anchor .skills-use__mark {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Spin: skills.js eases a cube into and out of its spin and marks it */
+/*  .is-spinning, so hover, focus and the tap preview keep the wobble  */
+/*  here instead of switching animations in a single frame             */
+/* ------------------------------------------------------------------ */
+#skills .skill-link:hover .skill-cube,
+#skills .skill-link:focus-visible .skill-cube,
+#skills .skill-link.is-preview .skill-cube {
+  animation: skill-breathe 8s ease-in-out infinite;
+}
+
+#skills .skill-link.is-spinning .skill-cube {
+  animation: skill-rotate 6s linear infinite;
+}
+
+/* ------------------------------------------------------------------ */
 /*  Small screens + reduced motion                                     */
 /* ------------------------------------------------------------------ */
 @media (max-width: 640px) {
@@ -690,5 +705,12 @@ html:not(.darkmode) #skills .skills-use--anchor .skills-use__mark {
   #skills .skills-info__hint::after,
   #skills .skill-link:focus-visible .skill-label::before {
     animation: none !important;
+  }
+
+  /* the cubes hold still, turned just enough to read as cubes */
+  #skills .skill-cube,
+  #skills .skill-link .skill-cube {
+    animation: none !important;
+    transform: rotateX(-6deg) rotateY(12deg) scale(0.96);
   }
 }

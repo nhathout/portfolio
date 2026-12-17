@@ -225,7 +225,9 @@
     let tabButtons = [];
     let previewLink = null;
     let previewTimer = null;
-    let wheelLock = 0;
+    let swipeSpent = false;
+    let lastWheelAt = -Infinity;
+    let heightTimer = 0;
     let shownSkill = null;
     let autoTimer = null;
     let autoStopped = reducedMotion;
@@ -472,18 +474,108 @@
         }
         grid.classList.add('skills-grid--exit');
         setTimeout(() => {
+            // pages have different numbers of cubes; ease the height instead of letting the
+            // item box and everything below jump by a row
+            const from = grid.offsetHeight;
+            clearTimeout(heightTimer); // a quick second turn: measure the new page's own height
+            grid.style.height = '';
+            grid.style.overflow = '';
+            grid.style.transition = '';
             update();
+            const to = grid.offsetHeight;
             grid.classList.remove('skills-grid--exit');
             grid.classList.add('skills-grid--enter');
+            if (Math.abs(to - from) > 1) {
+                grid.style.height = `${from}px`;
+                grid.style.overflow = 'clip';
+                void grid.offsetHeight;
+                grid.style.transition = 'opacity 260ms ease, transform 260ms ease, height 340ms cubic-bezier(0.4, 0, 0.2, 1)';
+                grid.style.height = `${to}px`;
+                heightTimer = setTimeout(() => {
+                    grid.style.height = '';
+                    grid.style.overflow = '';
+                    grid.style.transition = '';
+                }, 360);
+            }
             setTimeout(() => grid.classList.remove('skills-grid--enter'), 400);
         }, 200);
     }
+
+    // ---------------------------------------------------------------------
+    //  Spinning: a cube spins while it is hovered, focused or previewed, and
+    //  eases in and out of the spin instead of jumping between the gentle
+    //  wobble and the spin (which looked like a glitch, up to 115 degrees in
+    //  one frame). CSS leaves the spin to the .is-spinning class.
+    // ---------------------------------------------------------------------
+    const REST_POSE = 'rotateX(-6deg) rotateY(12deg) scale(0.96)'; // the wobble's first frame
+    const SPIN_POSE = 'scale(1.08) rotateX(0deg) rotateY(0deg)'; // the spin's first frame
+    const spinReasons = new WeakMap();
+    const easeTimers = new WeakMap();
+
+    function easeCube(cube, to, ms, done) {
+        clearTimeout(easeTimers.get(cube));
+        const from = getComputedStyle(cube).transform;
+        cube.style.animation = 'none';
+        cube.style.transition = 'none';
+        cube.style.transform = from && from !== 'none' ? from : to;
+        void cube.offsetWidth;
+        cube.style.transition = `transform ${ms}ms cubic-bezier(0.2, 0.7, 0.2, 1)`;
+        cube.style.transform = to;
+        easeTimers.set(cube, setTimeout(() => {
+            cube.style.animation = '';
+            cube.style.transition = '';
+            cube.style.transform = '';
+            done?.();
+        }, ms + 20));
+    }
+
+    function spin(link, reason) {
+        if (reducedMotion || !link) return;
+        const reasons = spinReasons.get(link) || new Set();
+        spinReasons.set(link, reasons);
+        const wasIdle = reasons.size === 0;
+        reasons.add(reason);
+        if (!wasIdle) return;
+        const cube = link.querySelector('.skill-cube');
+        if (!cube) return;
+        // from wherever the wobble is, into the spin's first frame, then spin
+        easeCube(cube, SPIN_POSE, 220, () => {
+            if (spinReasons.get(link)?.size) link.classList.add('is-spinning');
+        });
+    }
+
+    function unspin(link, reason) {
+        const reasons = link && spinReasons.get(link);
+        if (!reasons?.delete(reason) || reasons.size) return;
+        const cube = link.querySelector('.skill-cube');
+        if (!cube) return;
+        // freeze the spin where it is, then ease back to the wobble's first frame
+        easeCube(cube, REST_POSE, 650);
+        link.classList.remove('is-spinning');
+    }
+
+    grid.addEventListener('pointerover', event => {
+        const link = event.target.closest('.skill-link');
+        if (link && event.pointerType === 'mouse') spin(link, 'hover');
+    });
+    grid.addEventListener('pointerout', event => {
+        const link = event.target.closest('.skill-link');
+        if (link && !link.contains(event.relatedTarget)) unspin(link, 'hover');
+    });
+    grid.addEventListener('focusin', event => {
+        const link = event.target.closest('.skill-link');
+        if (link?.matches(':focus-visible')) spin(link, 'focus');
+    });
+    grid.addEventListener('focusout', event => {
+        unspin(event.target.closest('.skill-link'), 'focus');
+    });
 
     // ---------------------------------------------------------------------
     //  Touch preview: first tap spins + describes, second tap follows the link
     // ---------------------------------------------------------------------
     function clearPreview() {
         previewLink?.classList.remove('is-preview');
+        unspin(previewLink, 'preview');
         previewLink = null;
         clearTimeout(previewTimer);
         previewTimer = null;
@@ -494,6 +586,7 @@
             clearPreview();
             previewLink = link;
             link.classList.add('is-preview');
+            spin(link, 'preview');
         }
         clearTimeout(previewTimer);
         previewTimer = setTimeout(clearPreview, 6000);
@@ -543,14 +636,25 @@
         stopAutoCycle();
         setCategory(activeIndex + 1);
     });
-    grid.addEventListener('wheel', event => {
-        if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || Math.abs(event.deltaX) < 15) return;
-        const now = Date.now();
-        if (now - wheelLock < 600) return;
+    // One sideways swipe turns one page. A trackpad keeps sending sideways wheel events for a
+    // second or more after the fingers lift (momentum), and a fixed 600 ms lock let that tail
+    // turn two or three more pages. Now a swipe stays spent until its events pause for a
+    // moment (event timestamps, so a busy frame can't cut it short). The panel listens, not
+    // the grid: while a page changes the grid ignores the pointer and the tail would slip past.
+    panel.addEventListener('wheel', event => {
+        const sideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+        const gap = event.timeStamp - lastWheelAt;
+        lastWheelAt = event.timeStamp;
+        if (swipeSpent && gap < 240) {
+            if (sideways) event.preventDefault();
+            return;
+        }
+        swipeSpent = false;
+        if (!sideways || Math.abs(event.deltaX) < 15 || !grid.contains(event.target)) return;
         event.preventDefault();
         stopAutoCycle();
         setCategory(activeIndex + (event.deltaX > 0 ? 1 : -1));
-        wheelLock = now;
+        swipeSpent = true;
     }, { passive: false });
 
     // Auto-advance every 20s, but never while someone is looking at or using the

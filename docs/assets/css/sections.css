@@ -231,56 +231,66 @@ html.darkmode .edex-rail .edex-card.is-current::after {
   position: relative;
 }
 
+/* the ribbon's lock turns into a trophy once the card has unlocked */
+.award-ribbon__icon {
+  display: inline-block;
+  width: 1.35em;
+  margin: 0 0.3em 0 -0.35em;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.award-card:not(.is-unlocked) .award-ribbon__icon {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+/* "Achievement unlocked": a one-line ticket laid exactly over the ribbon (sections.js copies the
+   ribbon's place and size), so it never covers the title or the text */
 .award-unlock {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  top: 1.75rem;
+  left: 1.75rem;
   z-index: 3;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.55rem 0.85rem 0.55rem 0.6rem;
-  border-radius: 0.9rem;
+  gap: 0.45rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.15rem 0.75rem 0.15rem 0.25rem;
+  white-space: nowrap;
   background: linear-gradient(120deg, #111827, #1f2937);
-  border: 1px solid rgba(250, 193, 35, 0.45);
+  border: 1px solid rgba(250, 193, 35, 0.55);
   color: #f8fafc;
-  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.3), 0 0 22px rgba(250, 193, 35, 0.22);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28), 0 0 16px rgba(250, 193, 35, 0.22);
   opacity: 0;
-  transform: translateY(-10px) scale(0.92);
+  transform: translateY(-4px) scale(0.96);
+  transform-origin: left center;
   pointer-events: none;
 }
 
 .award-unlock__icon {
-  width: 2rem;
-  height: 2rem;
+  width: 1.3rem;
+  height: 1.3rem;
   display: grid;
   place-items: center;
-  border-radius: 0.6rem;
   background: rgba(250, 193, 35, 0.16);
-  font-size: 1.05rem;
+  font-size: 0.8rem;
+  line-height: 1;
 }
 
 .award-unlock strong {
-  display: block;
-  font-size: 0.6rem;
+  font-size: 0.62rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #fcd34d;
 }
 
-.award-unlock small {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #f8fafc;
-}
-
-/* light theme: the toast is a paper ticket with the same gold edge */
+/* light theme: the ticket is paper with the same gold edge */
 html:not(.darkmode) .award-unlock {
   background: linear-gradient(120deg, #fffaf0, #fbf3d9);
   border-color: rgba(161, 98, 7, 0.55);
   color: #1e293b;
-  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16), 0 0 18px rgba(250, 193, 35, 0.28);
+  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.14), 0 0 14px rgba(250, 193, 35, 0.28);
 }
 
 html:not(.darkmode) .award-unlock__icon {
@@ -291,16 +301,16 @@ html:not(.darkmode) .award-unlock strong {
   color: #8a5a00;
 }
 
-html:not(.darkmode) .award-unlock small {
-  color: #0f172a;
-}
-
 .award-card.is-unlocking .award-unlock {
-  animation: award-unlock 2.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: award-unlock 1.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 .award-card.is-unlocking .award-body img {
   animation: award-pop 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 150ms both;
+}
+
+.award-card.is-unlocked .award-ribbon__icon {
+  animation: award-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .award-card.is-unlocking::before {
@@ -315,9 +325,9 @@ html:not(.darkmode) .award-unlock small {
 }
 
 @keyframes award-unlock {
-  0% { opacity: 0; transform: translateY(-10px) scale(0.92); }
-  12%, 80% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  0% { opacity: 0; transform: translateY(-4px) scale(0.96); }
+  14%, 72% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
 }
 
 @keyframes award-pop {
@@ -328,6 +338,12 @@ html:not(.darkmode) .award-unlock small {
 
 @keyframes award-shine {
   to { transform: translateX(120%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .award-card.is-unlocked .award-ribbon__icon {
+    animation: none;
+  }
 }
 
 /* ------------------------------------------------------------------ */

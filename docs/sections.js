@@ -183,6 +183,18 @@
     // ---------------------------------------------------------------------
     //  Awards: tilt + "achievement unlocked"
     // ---------------------------------------------------------------------
+    // Where the pointer was when the page last scrolled. A pointer event at that same spot comes
+    // from the page moving under a resting mouse (Safari sends those), not from the hand.
+    let pointer = null;
+    let pointerAtScroll = null;
+    window.addEventListener('pointermove', event => {
+        pointer = { x: event.clientX, y: event.clientY };
+    }, { passive: true, capture: true });
+    window.addEventListener('scroll', () => {
+        pointerAtScroll = pointer;
+    }, { passive: true });
+    const handMoved = event => !(pointerAtScroll && event.clientX === pointerAtScroll.x && event.clientY === pointerAtScroll.y);
+
     function initTilt(selector) {
         if (reducedMotion || !finePointer) return;
         document.querySelectorAll(selector).forEach(card => {
@@ -191,6 +203,8 @@
             glare.setAttribute('aria-hidden', 'true');
             card.appendChild(glare);
             card.addEventListener('pointermove', event => {
+                // scrolling past a card under a resting mouse should not tilt it
+                if (event.pointerType !== 'mouse' || !handMoved(event)) return;
                 const rect = card.getBoundingClientRect();
                 const x = (event.clientX - rect.left) / rect.width;
                 const y = (event.clientY - rect.top) / rect.height;
@@ -208,29 +222,76 @@
         });
     }
 
+    // Each award card unlocks once, by itself, when most of it is on screen and its fade-in has
+    // finished: a lock on its ribbon turns into a trophy while an "Achievement unlocked" ticket
+    // sits over the ribbon (and only the ribbon) for a moment. Under reduced motion the trophies
+    // are simply there.
     function initAwards() {
         const grid = document.querySelector('#awards-affiliations .award-grid');
         if (!grid) return;
         const cards = Array.from(grid.querySelectorAll('.award-card'));
+        const parts = new Map();
         cards.forEach(card => {
+            const ribbon = card.querySelector('.award-ribbon');
+            if (!ribbon) return;
+            const icon = document.createElement('span');
+            icon.className = 'award-ribbon__icon';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.textContent = reducedMotion ? '🏆' : '🔒';
+            ribbon.prepend(icon);
+            if (reducedMotion) {
+                card.classList.add('is-unlocked');
+                return;
+            }
             const banner = document.createElement('div');
             banner.className = 'award-unlock';
             banner.setAttribute('aria-hidden', 'true');
-            banner.innerHTML = '<span class="award-unlock__icon">🏆</span><span><strong>Achievement unlocked</strong><small></small></span>';
-            banner.querySelector('small').textContent = card.querySelector('.award-ribbon span')?.textContent.trim() || '';
+            banner.innerHTML = '<span class="award-unlock__icon">🏆</span><strong>Achievement unlocked</strong>';
             card.appendChild(banner);
+            parts.set(card, { ribbon, icon, banner });
         });
-        if (!reducedMotion) {
-            onceVisible(grid, () => {
-                cards.forEach((card, index) => {
-                    setTimeout(() => {
-                        card.classList.add('is-unlocking');
-                        setTimeout(() => card.classList.remove('is-unlocking'), 2300);
-                    }, index * 420);
-                });
-            }, 0.35);
+        if (!parts.size) return;
+        const unlockNow = card => {
+            const { icon } = parts.get(card);
+            icon.textContent = '🏆';
+            card.classList.add('is-unlocked');
+        };
+        if (!('IntersectionObserver' in window)) {
+            parts.forEach((_, card) => unlockNow(card));
+            return;
         }
-        initTilt('#awards-affiliations .award-card, #awards-affiliations .affiliation-card');
+
+        let nextStart = 0;
+        const play = card => {
+            const { ribbon, banner } = parts.get(card);
+            const rect = card.getBoundingClientRect();
+            if (rect.bottom < 0 || rect.top > window.innerHeight) {
+                // scrolled away before its turn: keep it for when it comes back
+                observer.observe(card);
+                return;
+            }
+            banner.style.top = `${ribbon.offsetTop}px`;
+            banner.style.left = `${ribbon.offsetLeft}px`;
+            banner.style.minWidth = `${ribbon.offsetWidth}px`;
+            banner.style.minHeight = `${ribbon.offsetHeight}px`;
+            card.classList.add('is-unlocking');
+            setTimeout(() => unlockNow(card), 700);
+            setTimeout(() => card.classList.remove('is-unlocking'), 2000);
+        };
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                const card = entry.target;
+                observer.unobserve(card);
+                // let the fade-in finish first, and space out cards that arrive together
+                const now = performance.now();
+                const ready = now + (card.classList.contains('reveal-pending') ? 700 : 120);
+                const start = Math.max(ready, nextStart);
+                nextStart = start + 380;
+                setTimeout(() => play(card), start - now);
+            });
+        }, { threshold: 0.6 });
+        parts.forEach((_, card) => observer.observe(card));
     }
 
     // ---------------------------------------------------------------------
@@ -295,6 +356,7 @@
 
     initEdex();
     initAwards();
+    initTilt('#awards-affiliations .award-card, #awards-affiliations .affiliation-card');
     initClock();
     initComposer();
 })();

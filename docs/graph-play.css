@@ -122,6 +122,7 @@ main > section:first-of-type .cable::before { display: none; }
 /* ---------- pixel art: the moves and the hobbies ---------- */
 #about .about-tour__head { display: grid; gap: 0.35rem 2rem; }
 #about .about-tour__lede { max-width: 34rem; }
+#about .about-tour { margin-block: 1.1rem; }
 #about :is(.about-tour, .about-quests) { scroll-margin-top: calc(var(--top) + 1.5rem); }
 @media (min-width: 860px) { #about .about-tour__head { grid-template-columns: auto minmax(0, 34rem); justify-content: space-between; align-items: end; } }
 
@@ -946,4 +947,7 @@ html.darkmode #about .about-quest__art {
   .hub__nodes::before { content: ""; position: absolute; top: calc(50% - 1px); left: -1.5rem; width: 1.5rem; height: 2.5px; background: var(--ink); }
   .cable { height: 2.25rem; }
   .tv { padding: 1.25rem; }
+  .crt__caption { gap: 0.35rem; padding-inline: 0.4rem; font-size: 0.8125rem; white-space: nowrap; }
+  #siteHeader .top__row { gap: 0.15rem; }
+  #siteHeader .iconbtn { flex: none; }
 }

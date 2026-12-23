@@ -665,7 +665,7 @@
     panel.addEventListener('pointerleave', () => { hovering = false; });
     if ('IntersectionObserver' in window) {
         new IntersectionObserver(entries => {
-            if (entries[0].isIntersecting) startAutoCycle();
+            if (entries[entries.length - 1].isIntersecting) startAutoCycle();
             else {
                 clearInterval(autoTimer);
                 autoTimer = null;
@@ -725,7 +725,7 @@
             return;
         }
         const observer = new IntersectionObserver(entries => {
-            if (!entries[0].isIntersecting) return;
+            if (!entries[entries.length - 1].isIntersecting) return;
             observer.disconnect();
             setTimeout(open, 300);
         }, { threshold: 0.35 });

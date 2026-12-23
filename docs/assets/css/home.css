@@ -393,13 +393,13 @@
 .hero-mark.is-low .hero-mark__say {
   top: calc(100% + 5px);
   bottom: auto;
-  left: 50%;
+  left: 0;
   right: auto;
   margin: 0;
   padding: 0.1rem 0.4rem;
-  text-align: center;
-  transform: translateX(-50%);
 }
+
+.hero-mark.is-low.is-second .hero-mark__say { left: auto; right: 0; }
 
 .hero-mark.is-low .hero-mark__say span { display: none; }
 .hero-mark.is-low .hero-mark__say b { font-size: 0.7rem; }

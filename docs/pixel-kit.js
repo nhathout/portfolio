@@ -254,7 +254,7 @@
             if (on) api.start();
         };
         if ('IntersectionObserver' in window) {
-            new IntersectionObserver(entries => show(entries[0].isIntersecting), { rootMargin: margin }).observe(el);
+            new IntersectionObserver(entries => show(entries[entries.length - 1].isIntersecting), { rootMargin: margin }).observe(el);
         } else {
             show(true);
         }

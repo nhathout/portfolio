@@ -579,11 +579,11 @@
                 if (pairs) cx = i % 2 ? W - Math.max(SW * 0.7, W * 0.13) : Math.max(SW * 0.7, W * 0.13);
                 else cx = i < 3 ? each * (i + 0.5) : W - room + each * (i - 3 + 0.5);
                 mark.x = Math.round(cx - SW / 2);
-                mark.layer = pairs ? 3 : 2;
+                mark.layer = pairs ? 4 : 2;      // a phone has room only in the grass, beside the icons
                 const { crest } = scene.ridges[mark.layer];
                 let ground = 0;
                 for (let x = 3; x < SW - 3; x += 1) ground = Math.max(ground, crest[clamp(mark.x + M + x, 0, crest.length - 1)]);
-                mark.y = ground + 1;
+                mark.y = ground + (pairs ? 7 : 1);
                 mark.show = pairs ? (i >> 1) === pair : true;
                 mark.link.hidden = !mark.show;
                 Object.assign(mark.link.style, {
@@ -593,6 +593,7 @@
                     height: `${mark.foot * unit}px`
                 });
                 mark.link.classList.toggle('is-low', pairs);
+                mark.link.classList.toggle('is-second', i % 2 === 1);
                 // name tags open away from the text and the screen edge
                 mark.link.dataset.side = ['start', 'mid', 'end', 'start', 'mid', 'end'][i];
                 if (reducedMotion) mark.up = mark.show ? 1 : 0;

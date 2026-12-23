@@ -1132,7 +1132,7 @@
         // only animate sprites while the tour is on screen
         if ('IntersectionObserver' in window) {
             new IntersectionObserver(entries => {
-                tourVisible = entries[0].isIntersecting;
+                tourVisible = entries[entries.length - 1].isIntersecting;
                 stops.forEach(({ animator }, i) => setAnimatorActive(animator, tourVisible && i === restIndex));
             }, { threshold: 0.15 }).observe(tour);
         }
@@ -1194,7 +1194,7 @@
             };
             if (coarsePointer && 'IntersectionObserver' in window) {
                 // no hover on touch screens: play while the card is on screen
-                new IntersectionObserver(entries => setHot(entries[0].isIntersecting), { threshold: 0.6 }).observe(item);
+                new IntersectionObserver(entries => setHot(entries[entries.length - 1].isIntersecting), { threshold: 0.6 }).observe(item);
             } else {
                 item.addEventListener('pointerenter', () => setHot(true));
                 item.addEventListener('pointerleave', () => setHot(item.contains(document.activeElement)));

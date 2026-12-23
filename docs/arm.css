@@ -241,6 +241,9 @@ html:not(.rig-on) .rig__joints, html:not(.rig-on) .rig__bar, .rig-on .rig__note,
   .stage-on .rig__joints { position: absolute; right: 0; top: calc(var(--header) + 1.4rem); flex-direction: column; }
 }
 
+/* very wide screens: the readout moves out, clear of the elbow */
+@media (min-width: 1600px) { .stage-on .rig__joints { right: calc((1240px - 100vw) / 2 + 2.4rem); } }
+
 /* ---------- robotics projects ---------- */
 .projects { padding-top: clamp(3.5rem, 8vw, 6rem); }
 .projects__head { display: grid; gap: 1.1rem; }

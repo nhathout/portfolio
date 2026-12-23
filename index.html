@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Frame check</title>
+<style>body{margin:0;font:13px monospace;background:#777}#bar{display:flex;gap:6px;height:30px}textarea{flex:1;height:26px}#stage{display:flex;flex-wrap:nowrap;gap:8px;align-items:flex-start}
+.w{overflow:hidden;background:#fff;flex:none}iframe{border:0;transform-origin:0 0;display:block}pre{margin:0;max-height:1px;overflow:hidden}</style></head>
+<body><div id="bar"><textarea aria-label="code" id="code"></textarea><button id="run">Run</button></div>
+<div id="stage" aria-hidden="true"></div><pre id="out" role="status">ready</pre>
+<script>
+// A small local test page: shows a page of this repository at several sizes and runs checks on it.
+const $=id=>document.getElementById(id);const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const F=[];
+const url=(sha,page='index.html')=>`https://htmlpreview.github.io/?https://github.com/nhathout/portfolio/blob/${sha}/docs/${page}`;
+// open frames: list of {w,h,s,dark,calm,y,page}
+async function open_(sha,list){
+  $('stage').replaceChildren();F.length=0;
+  await Promise.all(list.map(async o=>{
+    const {w=360,h=780,s=1,page}=o;const d=document.createElement('div');d.className='w';d.style.cssText=`width:${w*s}px;height:${h*s}px`;
+    const f=document.createElement('iframe');f.width=w;f.height=h;f.style.transform=`scale(${s})`;d.append(f);$('stage').append(d);F.push(f);f._o=o;f._err=[];
+    try{localStorage.setItem('darkmode',o.dark?'active':'')}catch(e){}
+    await new Promise(r=>{f.onload=r;f.src=url(sha,page)});
+    for(let i=0;i<60;i++){await wait(250);if(f.contentDocument&&f.contentDocument.querySelector('main'))break}
+    const win=f.contentWindow;win.addEventListener('error',e=>f._err.push(String(e.message||(e.target&&(e.target.src||e.target.href)))),true);
+    win.addEventListener('unhandledrejection',e=>f._err.push('rej '+(e.reason&&e.reason.message)));
+  }));
+  return F.length+' frames';
+}
+const D=i=>F[i].contentDocument,W=i=>F[i].contentWindow;
+const to=(i,sel,off=0)=>{const w=W(i);const e=typeof sel==='number'?null:D(i).querySelector(sel);w.scrollTo({top:e?e.getBoundingClientRect().top+w.scrollY+off:sel,behavior:'instant'})};
+// things wider than the screen, small text, small targets
+function wide(i){const w=W(i),vw=D(i).documentElement.clientWidth,r=[];
+  D(i).querySelectorAll('body *').forEach(e=>{const b=e.getBoundingClientRect();if(b.width&&b.right>vw+1){let p=e.parentElement,c=false;while(p&&p!==D(i).body){const o=w.getComputedStyle(p);if(o.overflowX!=='visible'){c=true;break}p=p.parentElement}if(!c)r.push(e.tagName+'.'+(e.className.baseVal??e.className)+' '+Math.round(b.right))}});
+  return {vw,scrollW:D(i).documentElement.scrollWidth,height:D(i).documentElement.scrollHeight,wide:r.slice(0,20)}}
+function small(i,min=44){const w=W(i),r=[];D(i).querySelectorAll('a,button,input,textarea,summary').forEach(e=>{const b=e.getBoundingClientRect();if(b.width>2&&b.height>2&&(b.height<min-0.5||b.width<min-0.5)&&w.getComputedStyle(e).visibility!=='hidden')r.push((e.getAttribute('aria-label')||e.textContent).trim().slice(0,26)+' '+Math.round(b.width)+'x'+Math.round(b.height))});return r}
+function clip(i){const w=W(i),r=[];D(i).querySelectorAll('h1,h2,h3,h4,p,li,a,button,span,b,small,dd,dt,label').forEach(e=>{if(e.scrollWidth>e.clientWidth+2&&e.clientWidth>4&&w.getComputedStyle(e).display!=='inline'&&!e.closest('.vh'))r.push(e.tagName+'.'+e.className+' '+e.textContent.trim().slice(0,30)+' '+e.scrollWidth+'>'+e.clientWidth)});return r.slice(0,30)}
+$('run').onclick=async()=>{$('out').textContent='running';let v;try{v=await (new (Object.getPrototypeOf(async function(){}).constructor)($('code').value))()}catch(e){v='ERR '+e.stack}
+ $('out').textContent='done '+(typeof v==='string'?v:JSON.stringify(v,null,0))};
+</script></body></html>

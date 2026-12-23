@@ -1378,7 +1378,7 @@
     // -----------------------------------------------------------------
     let started = false;   // layers are only built once the portrait nears the viewport
     const runner = loop(canvas, render, {
-        margin: '300px',
+        margin: '1000px',
         onVisible() {
             started = true;
             // build the other time of day while the browser is idle, so the switch is instant

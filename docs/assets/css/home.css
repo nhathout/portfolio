@@ -424,6 +424,22 @@
 .resume-pop__close:hover::before { transform: rotate(135deg); }
 .resume-pop__close:hover::after { transform: rotate(45deg); }
 
+/* past the landing page it folds to a small card */
+.resume-pop.is-small {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: auto;
+  padding: 0.6rem 3rem 0.6rem 0.9rem;
+}
+
+.is-small .resume-pop__head { flex-direction: column; gap: 0; font-size: 1rem; line-height: 1.2; }
+.is-small .resume-pop__head small { font-size: 0.56rem; letter-spacing: 0.2em; }
+.resume-pop.is-small p:not(.resume-pop__head) { display: none; }
+.resume-pop.is-small .btn { width: auto; min-height: 42px; padding: 0.4rem 0.8rem; font-size: 0.7rem; }
+.is-small .btn img { width: 20px; height: 20px; }
+.is-small .resume-pop__close { top: 50%; right: 0.1rem; translate: 0 -50%; }
+
 .toast {
   position: fixed;
   left: 50%;
@@ -1311,14 +1327,15 @@ html.darkmode .thesis__stamp { border-color: #ff9fb0; color: #ff9fb0; }
 #about :is(.about-stop, .about-quest, .about-portrait__frame, .about-portrait__btn) {
   --px-u: 3px;
   --px-c: var(--px-frame);
-  border-color: transparent;
+  /* !important: about.css has softer shadows for the active stop */
+  border-color: transparent !important;
   border-radius: 0;
   box-shadow:
     0 calc(var(--px-u) * -1) 0 0 var(--px-c),
     0 var(--px-u) 0 0 var(--px-c),
     calc(var(--px-u) * -1) 0 0 0 var(--px-c),
     var(--px-u) 0 0 0 var(--px-c),
-    calc(var(--px-u) * 2) calc(var(--px-u) * 3) 0 0 var(--px-drop);
+    calc(var(--px-u) * 2) calc(var(--px-u) * 3) 0 0 var(--px-drop) !important;
 }
 
 #about .about-portrait__btn { --px-u: 2px; }
@@ -1548,9 +1565,11 @@ html.darkmode .thesis__stamp { border-color: #ff9fb0; color: #ff9fb0; }
 /* ================================================================== */
 /*  Smaller screens                                                   */
 /* ================================================================== */
-@media (min-width: 1300px) and (min-height: 700px) {
-  /* room for the pop-up beside the chips */
-  .hero-now { max-width: 58rem; }
+/* on a laptop the pop-up sits beside the chips, not over them */
+@media (min-width: 1280px) and (max-width: 1560px) {
+  .hero-now { max-width: 46rem; }
+  .hero-now__chip { font-size: 0.74rem; padding-inline: 0.7rem; }
+  .resume-pop:not(.is-small) { right: 16px; width: 272px; padding-inline: 1.1rem; }
 }
 
 @media (max-width: 1020px) {
@@ -1597,22 +1616,7 @@ html.darkmode .thesis__stamp { border-color: #ff9fb0; color: #ff9fb0; }
   .thesis canvas { width: 44px; height: 44px; }
   .facts > div { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
 
-  .resume-pop {
-    right: 14px;
-    bottom: 14px;
-    width: auto;
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    padding: 0.6rem 3rem 0.6rem 0.9rem;
-  }
-
-  .resume-pop__head { flex-direction: column; gap: 0; font-size: 1rem; line-height: 1.2; }
-  .resume-pop__head small { font-size: 0.56rem; letter-spacing: 0.2em; }
-  .resume-pop p:not(.resume-pop__head) { display: none; }
-  .resume-pop .btn { width: auto; font-size: 0.7rem; padding-inline: 0.8rem; }
-  .resume-pop .btn img { width: 20px; height: 20px; }
-  .resume-pop__close { top: 50%; right: 0.1rem; translate: 0 -50%; }
+  .resume-pop.is-small { right: 14px; bottom: 14px; }
   .skyline__bar { top: 0.6rem; }
   .skyline__canvas { min-height: 200px; object-fit: cover; }
 }

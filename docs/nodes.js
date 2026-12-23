@@ -107,8 +107,8 @@
         });
     });
 
-    state();
     wire();
+    state();
     if ('ResizeObserver' in window) {
         let width = board.clientWidth;
         new ResizeObserver(() => {

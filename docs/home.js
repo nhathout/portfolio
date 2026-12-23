@@ -82,6 +82,7 @@
             const heroBusy = inView.has(hero) && !wide.matches;
             const on = ready && !closed && !heroBusy && !away.some(el => inView.has(el));
             pop.classList.toggle('is-on', on);
+            if (on) pop.classList.toggle('is-small', !inView.has(hero));
         };
         const watcher = new IntersectionObserver(entries => {
             entries.forEach(entry => (entry.isIntersecting ? inView.add(entry.target) : inView.delete(entry.target)));

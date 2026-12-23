@@ -274,7 +274,7 @@
     me.className = 'tl__me';
     draw(me, 'walk_0');
     rail.append(fill, me);
-    list.append(rail);
+    list.prepend(rail);   // first, so the icons paint over it
 
     let last = null;
     let frame = 0;

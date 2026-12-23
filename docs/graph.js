@@ -393,9 +393,9 @@
                 const gaps = [];
                 let edge = -30;
                 spans.forEach(([a, b]) => { if (a - edge > 12) gaps.push([edge, a]); edge = Math.max(edge, b); });
-                if (box.h + 10 - edge > 12) gaps.push([edge, box.h + 10]);
+                if (box.h - 48 - edge > 12) gaps.push([edge, box.h - 48]); // the hint sits below that
                 const want = q[1] * 0.4 + q[7] * 0.6;
-                const miss = gap => Math.max(gap[0] - want, want - gap[1], 0) + (gap[1] - gap[0] < 26 ? 60 : 0) + (gap[0] < 0 || gap[1] > box.h ? 70 : 0);
+                const miss = gap => Math.max(gap[0] - want, want - gap[1], 0) + (gap[1] - gap[0] < 26 ? 60 : 0) + (gap[0] < 0 ? 70 : 0);
                 const gap = gaps.sort((a, b) => miss(a) - miss(b))[0];
                 if (!gap) return;
                 w.goLane = {

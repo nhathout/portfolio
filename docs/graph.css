@@ -1151,6 +1151,9 @@ html:not(.js) .places__side { grid-column: 1 / -1; border-right: 0; }
   .places__btns { grid-row: 1; align-self: start; }
   .route { order: 3; }
   .fun__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fun__head { grid-template-columns: 1fr; padding-right: 2.75rem; }
+  .fun__feed { left: calc(100% - 20px); }
+  .fun__head .btn { justify-self: start; }
   .gamebox, .contact { grid-template-columns: 1fr; }
   .gamebox__stage { min-height: 300px; border-left: 0; border-top: 1px solid var(--line); border-radius: 0 0 11px 11px; }
   .quick { padding-top: 1.75rem; border-left: 0; border-top: 1px solid var(--line); }
@@ -1230,9 +1233,6 @@ html:not(.js) .places__side { grid-column: 1 / -1; border-right: 0; }
   .js .stop button { gap: 0.4rem; padding: 0.8rem 0 0.6rem; }
   .stop.is-now .stop__code { color: var(--ink); }
   html:not(.js) .route__stops { grid-template-columns: 1fr 1fr; }
-  .fun__head { grid-template-columns: 1fr; padding-right: 2.75rem; }
-  .fun__feed { left: calc(100% - 20px); }
-  .fun__head .btn { justify-self: start; }
   .fun__grid { gap: 0.9rem 0.75rem; }
   .js .toy::before { right: -0.5rem; left: -0.5rem; }
   .toy__stage { height: 138px; }

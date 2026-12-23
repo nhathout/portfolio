@@ -338,6 +338,7 @@
         let u = 0;
         let trip = null; // { from, to, t, time }
         let playing = false;
+        let touched = false; // the route sets off by itself only if nobody has used it yet
         let rest = 0;
         let shown = -1;
         let drawn = '';
@@ -407,13 +408,14 @@
             return true;
         }
 
-        const stop = () => { setPlaying(false); rest = 0; };
+        const stop = () => { touched = true; setPlaying(false); rest = 0; };
         items.forEach((item, i) => item.button.addEventListener('click', () => { stop(); go(i); }));
         $('#routeNext').addEventListener('click', () => { stop(); go(shown >= END ? 0 : shown + 1); });
         $('#routePrev').addEventListener('click', () => { stop(); go(shown <= 0 ? END : shown - 1); });
         playButton.addEventListener('click', () => {
             if (playing) { stop(); if (trip) go(Math.round(u)); return; }
             if (calm) { go(shown >= HOME ? 0 : shown + 1); return; }
+            touched = true;
             setPlaying(true);
             rest = 9;
             if (u >= HOME) { u = 0; trip = null; show(0, false); mark(); rest = 0.6; }
@@ -442,7 +444,7 @@
             const watch = new IntersectionObserver(entries => {
                 if (!entries[0].isIntersecting) return;
                 watch.disconnect();
-                setTimeout(() => { if (!playing && !trip && u === 0 && shown === 0) setPlaying(true); }, 500);
+                setTimeout(() => { if (!touched && !playing) setPlaying(true); }, 500);
             }, { threshold: 0.55 });
             watch.observe(canvas);
         }

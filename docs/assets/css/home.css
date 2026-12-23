@@ -1762,7 +1762,7 @@ html.darkmode .thesis__stamp { border-color: #ff9fb0; color: #ff9fb0; }
   .awards { grid-template-columns: minmax(0, 1fr); }
 
   .card p, .card__more li, .ticks li, .stop > p { font-size: 0.88rem; line-height: 1.55; }
-  .product p:not(.product__tag), .contact p, #about .text p { font-size: 0.93rem; line-height: 1.6; }
+  .product p:not(.product__tag), .contact p, #about .about-lede { font-size: 0.93rem; line-height: 1.6; }
   /* the smaller projects: picture on the left, one row each */
   .grid--3 { gap: 1.1rem; }
   .grid--3 .card { flex-direction: row; }

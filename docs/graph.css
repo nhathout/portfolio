@@ -1196,7 +1196,8 @@ html:not(.js) .places__side { grid-column: 1 / -1; border-right: 0; }
   .hero__lede { max-width: none; }
   .now, .hero__btns { grid-column: 1 / -1; }
   .now { grid-template-columns: 1fr 1fr; gap: 0.2rem 1.5rem; margin-top: 1.2rem; }
-  .hero__btns .btn--solid { flex: 1; }
+  .hero__btns .btn--solid { flex: 1 0 auto; }
+  .hero__btns .btn--l:not(.btn--solid) { flex: 1 0 auto; }
   .hero__btns .btn--sq { width: auto; padding-inline: 1.15rem; font-size: 1rem; }
   .btn--sq span { position: static; width: auto; height: auto; clip-path: none; }
   .cue { display: none; }

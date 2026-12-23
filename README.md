@@ -9,31 +9,33 @@ Welcome to the repo containing my personal portfolio website/project.
 
 Everything that ships lives in [`docs/`](docs/) (served by GitHub Pages at [noahhathout.com](https://noahhathout.com)).
 
-There are two pages: `docs/index.html` (work: robotics projects, products, experience, skills, contact) and
-`docs/beyond.html` (everything else: the pixel portrait, places, hobbies, and the game). No build step and no outside scripts.
+There are two pages: `docs/index.html` (robots, products, experience, the pixel portrait, places, hobbies, skills, contact) and
+`docs/beyond.html`, called Play in the menu (the course game, the moves and hobbies in pixel art, and the TV). No build step and no outside scripts.
 
 | File | What it does |
 | --- | --- |
 | `docs/index.html` | Home page. All of its text is in the markup, so every edit happens here |
-| `docs/beyond.html` | Second page |
-| `docs/site.js` | Both pages: theme switch, small-screen menu, copy-email button, and clips that play only on screen (with a pause button) |
-| `docs/contact.js` | The Boston skyline at the bottom of the home page (its sky follows Boston time) |
-| `docs/pixel-kit.js` | Shared pixel-art palette + painter used by all the drawn scenes |
-| `docs/beyond.js` | Second page: flag-emoji fallback for Windows and the Boston clock |
-| `docs/hero-art.js` | Second page: the landscape behind the title (the robot follows the cursor) |
-| `docs/about-portrait.js` | Second page: the Fuji portrait, with dusk/night palettes that follow the theme |
-| `docs/about.js` | Second page: places (`aboutStops`) and hobbies (`aboutQuests`) |
-| `docs/tv-channels.js` | Second page: the TV's channels |
+| `docs/graph.css` | Both pages: fonts, colours, header, buttons, blocks, and everything on the home page |
+| `docs/graph.js` | Home page: theme, search, the opening graph and its tour, the wire down the page, clips, the table simulation, the BROS2 plug, the timeline, and the skill wires |
+| `docs/graph-places.js` | Home page: the map and the route under "Where I've lived" |
+| `docs/graph-toys.js` | Home page: the hobbies you plug in |
+| `docs/graph-parts.js` | Home page: the roots wires, the game preview, the project filter, the quick note, and the Boston skyline |
+| `docs/about-portrait.js` | Home page: the Fuji portrait, painted in small steps once it is near the screen |
+| `docs/pixel-kit.js` | Both pages: the pixel-art palette and painter |
+| `docs/beyond.html`, `docs/graph-play.css` | Second page and its styles |
+| `docs/beyond.js` | Second page: theme, menu, flag-emoji fallback for Windows, and the Boston clock |
 | `docs/game.js` | Second page: Atari [Course]out and its shared leaderboard |
-| `docs/assets/css/site.css` | Both pages: fonts, colours, header, footer, buttons |
-| `docs/assets/css/home.css` | Home page |
-| `docs/assets/css/beyond*.css`, `about.css`, `game.css` | Second page. `beyond-base` and `beyond-theme` are what is left of the older theme |
+| `docs/about.js` | Second page: moves (`aboutStops`) and hobbies (`aboutQuests`) |
+| `docs/tv-channels.js` | Second page: the TV's channels |
 | `docs/assets/opt/` | Web-sized WebP/MP4 copies of the images and clips the pages load |
 
-**Adding a robotics project:** copy an `<article class="project">` in the Robotics projects section of `docs/index.html`. For a clip,
-use the `.clip` box (`data-src` is the MP4, `poster` is a WebP still). For a photo, use `.shot`.
+**The opening graph:** each project is an `<a class="gn gn--proj">` in `docs/index.html`. `data-from` lists what it uses (see, learn, plan, build)
+and the wires follow from that. The order in the list is the order on the page and in the tour.
 
-**Adding a product:** copy the `<article class="product">` under "What I'm building now". Two products sit side by side by themselves.
+**Adding a robotics project:** copy an `<article class="block card">` in the Robotics projects section of `docs/index.html`. For a clip,
+use the `.clip` box (`data-src` is the MP4, `poster` is a WebP still). For a photo, put an `<img>` in the same box.
+
+**Adding a product:** copy the `<article class="block bros">` under "What I'm building now".
 
 **Adding a smaller project:** add an `<li>` to the list in "Software and other projects".
 

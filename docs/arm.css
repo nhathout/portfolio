@@ -486,8 +486,8 @@ html:not(.js) .graph { display: none; }
 }
 
 /* ---------- about, contact, footer ---------- */
-.about { display: grid; gap: 2.5rem 4rem; align-items: center; }
-.about__copy { display: grid; gap: 1.1rem; justify-items: start; }
+.about { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem 4rem; align-items: center; }
+.about__copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; justify-items: start; }
 .about__copy > p { max-width: 38rem; }
 .about__copy h2 { margin-bottom: .6rem; }
 .about__copy .keys { margin-top: .5rem; }

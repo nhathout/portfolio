@@ -349,6 +349,7 @@
         path.dots = $$('.route__stop', routeSvg);
         path.points = points;
         path.length = path.line.getTotalLength();
+        if (!path.length) { path.line = null; return; }     // not laid out yet
         path.top = box.top + window.scrollY;
         path.samples = Array.from({ length: 121 }, (_, i) => path.line.getPointAtLength(path.length * i / 120).y);
         path.line.style.strokeDasharray = path.length;

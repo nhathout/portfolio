@@ -1,351 +1,10 @@
-// Page behaviour for index.html: theme, menu, clips, the full view, the experience
-// path, the skills panel, the BROS2 sketch, and the robot arm that runs through it all.
-// The arm's shape and its inverse kinematics are in arm-robot.js.
+// The robot arm that runs through index.html: opening screen, robotics projects, moving boxes,
+// hobbies and contact. One canvas moves between those places ("slots").
+// The arm's shape and inverse kinematics are in arm-robot.js, the small objects in arm-things.js,
+// and arm-soft.js draws the same scene in browsers without WebGL.
 (() => {
+    const { $, $$, media, reducedMotion, clamp, mix, smooth, pageTop, on, steps, panels, belt, table } = window.ArmSite;
     const root = document.documentElement;
-    const $ = (selector, scope = document) => scope.querySelector(selector);
-    const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
-    const media = query => window.matchMedia?.(query).matches ?? false;
-    const reducedMotion = media('(prefers-reduced-motion: reduce)');
-    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-    const mix = (a, b, t) => a + (b - a) * t;
-    const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-    const icon = name => `<svg aria-hidden="true" class="ic"><use href="#i-${name}"></use></svg>`;
-    const pageTop = element => element.getBoundingClientRect().top + window.scrollY;
-
-    // ---------------- theme (same storage key as the second page) ----------------
-    const themeColor = $('meta[name="theme-color"]');
-    const themeButton = $('[data-theme-toggle]');
-    function applyTheme(dark) {
-        root.classList.toggle('darkmode', dark);
-        themeColor?.setAttribute('content', dark ? '#14171a' : '#e3e9ec');
-        themeButton?.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-        rig?.setTheme(dark);
-    }
-    themeButton?.addEventListener('click', () => {
-        const dark = !root.classList.contains('darkmode');
-        applyTheme(dark);
-        try {
-            if (dark) localStorage.setItem('darkmode', 'active');
-            else localStorage.removeItem('darkmode');
-        } catch (error) {}
-    });
-
-    // ---------------- menu ----------------
-    const menuButton = $('#menuButton');
-    const menu = $('#siteNav');
-    function setMenu(open) {
-        menu.classList.toggle('is-open', open);
-        menuButton.setAttribute('aria-expanded', String(open));
-    }
-    menuButton.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
-    menu.addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
-    document.addEventListener('click', event => { if (!event.target.closest('#siteHeader')) setMenu(false); });
-    document.addEventListener('keydown', event => {
-        if (event.key !== 'Escape' || !menu.classList.contains('is-open')) return;
-        setMenu(false);
-        menuButton.focus();
-    });
-
-    // ---------------- short notice ----------------
-    const toast = $('#toast');
-    let toastTimer = 0;
-    function notify(text) {
-        toast.textContent = text;
-        toast.classList.add('is-on');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove('is-on'), 2600);
-    }
-    $$('[data-resume]').forEach(link => link.addEventListener('click', () => {
-        notify('Resume downloading: Noah_Hathout_Resume.pdf');
-        rig?.nod();
-    }));
-    $$('[data-copy-email]').forEach(button => button.addEventListener('click', async () => {
-        try {
-            await navigator.clipboard.writeText(button.dataset.copyEmail);
-            notify('Email address copied');
-            rig?.nod();
-        } catch (error) {
-            notify(`Copying was blocked. The address is ${button.dataset.copyEmail}`);
-        }
-    }));
-
-    // ---------------- clips ----------------
-    // Each clip loads when it comes near the screen and stops when it leaves.
-    // Its button pauses it for good; with reduced motion nothing starts alone.
-    const panels = $$('.step .panel').map((box, index) => {
-        const video = $('video', box);
-        const button = $('.panel__btn', box);
-        const panel = {
-            box, video, index, wanted: !reducedMotion, near: false, held: true,
-            ratio: Number(box.style.getPropertyValue('--w')) / Number(box.style.getPropertyValue('--h'))
-        };
-        panel.update = () => {
-            if (!video) return;
-            if (panel.wanted && panel.near && panel.held) {
-                if (!video.getAttribute('src')) video.src = video.dataset.src;
-                video.play().catch(() => {});
-            } else {
-                video.pause();
-            }
-            button.innerHTML = icon(panel.wanted ? 'pause' : 'play');
-            button.setAttribute('aria-label', `${panel.wanted ? 'Pause' : 'Play'} the ${box.dataset.name} clip`);
-        };
-        button?.addEventListener('click', () => {
-            panel.wanted = !panel.wanted;
-            panel.update();
-        });
-        panel.update();
-        return panel;
-    });
-    const nearScreen = new IntersectionObserver(entries => entries.forEach(entry => {
-        const panel = panels.find(item => item.box === entry.target);
-        panel.near = entry.isIntersecting;
-        panel.update();
-    }), { rootMargin: '160px 0px' });
-    panels.forEach(panel => nearScreen.observe(panel.box));
-
-    // ---------------- figures count up once ----------------
-    function countUp(element) {
-        const end = Number(element.dataset.count);
-        const digits = Number(element.dataset.dec || 0);
-        if (!end) return;
-        const start = performance.now();
-        const step = now => {
-            const t = clamp((now - start) / 1100, 0, 1);
-            element.textContent = (end * (1 - (1 - t) ** 3)).toFixed(digits);
-            if (t < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-    }
-    if (!reducedMotion) {
-        const watcher = new IntersectionObserver(entries => entries.forEach(entry => {
-            if (!entry.isIntersecting) return;
-            watcher.unobserve(entry.target);
-            countUp(entry.target);
-        }), { threshold: 1 });
-        $$('[data-count]').forEach(element => watcher.observe(element));
-    }
-
-    // ---------------- full view of a project ----------------
-    const steps = $$('.step');
-    const viewer = $('#viewer');
-    const viewerMedia = $('#viewerMedia');
-    const viewerCopy = $('#viewerCopy');
-    let viewing = 0;
-    function show(index) {
-        viewing = (index + steps.length) % steps.length;
-        const step = steps[viewing];
-        const { box, video } = panels[viewing];
-        const copy = (video || $('img', box)).cloneNode(true);
-        copy.removeAttribute('loading');
-        if (video) {
-            copy.src = video.dataset.src;
-            copy.preload = 'auto';
-            copy.controls = true;
-        }
-        viewerMedia.style.setProperty('--ratio', panels[viewing].ratio);
-        viewerMedia.replaceChildren(copy);
-        if (video && !reducedMotion) copy.play().catch(() => {});
-
-        const text = $('.step__copy', step).cloneNode(true);
-        $('.perch', text)?.remove();
-        $('[data-open]', text)?.remove();
-        $$('[data-count]', text).forEach(n => { n.textContent = n.dataset.count; });
-        const title = $('h3', text);
-        const heading = document.createElement('h2');
-        heading.id = 'viewerTitle';
-        heading.textContent = title.textContent;
-        title.replaceWith(heading);
-        viewerCopy.replaceChildren(...text.childNodes);
-        $('#viewerCount').textContent = `Project ${viewing + 1} of ${steps.length}`;
-        viewer.scrollTop = 0;
-        if (!reducedMotion) {
-            viewerMedia.animate?.([{ transform: 'translateY(18px) scale(.97)', opacity: 0.4 }, { transform: 'none', opacity: 1 }],
-                { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
-        }
-    }
-    function openViewer(index) {
-        show(index);
-        viewer.showModal();
-        $('[data-close]', viewer).focus();
-        root.classList.add('is-locked');
-        panels.forEach(panel => panel.video?.pause());
-    }
-    steps.forEach((step, index) => {
-        $('[data-open]', step).addEventListener('click', () => openViewer(index));
-        // the picture itself opens it too
-        $('video, img', panels[index].box).addEventListener('click', () => openViewer(index));
-    });
-    viewer.addEventListener('close', () => {
-        root.classList.remove('is-locked');
-        viewerMedia.replaceChildren();
-        panels.forEach(panel => panel.update());
-        $('[data-open]', steps[viewing]).focus({ preventScroll: true });
-    });
-    viewer.addEventListener('click', event => {
-        const button = event.target.closest('button');
-        if (event.target === viewer || button?.hasAttribute('data-close')) viewer.close();
-        else if (button?.dataset.step) show(viewing + Number(button.dataset.step));
-    });
-    viewer.addEventListener('keydown', event => {
-        if (event.target.tagName === 'VIDEO') return;
-        if (event.key === 'ArrowLeft') show(viewing - 1);
-        if (event.key === 'ArrowRight') show(viewing + 1);
-    });
-
-    // ---------------- experience: a path that is driven as you scroll ----------------
-    const route = $('.route');
-    const routeSvg = $('#routeSvg');
-    const stops = $$('.role');
-    const path = { samples: [], length: 0, drawn: 0 };
-    function layoutRoute() {
-        const box = route.getBoundingClientRect();
-        const gutter = parseFloat(getComputedStyle(route).getPropertyValue('--gutter'));
-        const points = stops.map((stop, i) => ({
-            x: gutter * (i % 2 ? 0.7 : 0.3),
-            y: $('.role__logo', stop).getBoundingClientRect().top - box.top + 22
-        }));
-        let d = `M${points[0].x} 0L${points[0].x} ${points[0].y}`;
-        points.slice(1).forEach((p, i) => {
-            const q = points[i];
-            const bend = Math.min((p.y - q.y) * 0.5, 120);
-            d += `C${q.x} ${q.y + bend} ${p.x} ${p.y - bend} ${p.x} ${p.y}`;
-        });
-        routeSvg.setAttribute('viewBox', `0 0 ${gutter} ${box.height}`);
-        routeSvg.style.height = `${box.height}px`;
-        routeSvg.innerHTML = `<path class="route__plan" d="${d}"/><path class="route__done" d="${d}"/>`
-            + points.map(p => `<circle class="route__stop" cx="${p.x}" cy="${p.y}" r="7"/>`).join('')
-            + '<g class="route__tool"><circle r="13"/><path d="M-5-3v6l3 3M5-3v6l-3 3M-5-3H5M0-3v-4"/></g>';
-        path.line = $('.route__done', routeSvg);
-        path.tool = $('.route__tool', routeSvg);
-        path.dots = $$('.route__stop', routeSvg);
-        path.points = points;
-        path.length = path.line.getTotalLength();
-        path.top = box.top + window.scrollY;
-        path.samples = Array.from({ length: 121 }, (_, i) => path.line.getPointAtLength(path.length * i / 120).y);
-        path.line.style.strokeDasharray = path.length;
-        path.drawn = -1;
-        drawRoute(true);
-    }
-    function drawRoute(jump) {
-        if (!path.line) return false;
-        const y = window.scrollY + window.innerHeight * 0.62 - path.top;
-        let i = path.samples.findIndex(v => v > y);
-        if (i < 0 || reducedMotion) i = 120;
-        const before = path.samples[Math.max(0, i - 1)], after = path.samples[i];
-        const part = after > before ? clamp((y - before) / (after - before), 0, 1) : 1;
-        const goal = reducedMotion || i === 120 && y >= after ? path.length : path.length * clamp(i - 1 + part, 0, 120) / 120;
-        path.drawn = jump || path.drawn < 0 ? goal : mix(path.drawn, goal, 0.16);
-        if (Math.abs(goal - path.drawn) < 0.4) path.drawn = goal;
-        const at = path.line.getPointAtLength(path.drawn);
-        path.line.style.strokeDashoffset = path.length - path.drawn;
-        path.tool.setAttribute('transform', `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})`);
-        path.dots.forEach((dot, n) => {
-            const reached = path.points[n].y <= at.y + 2;
-            dot.classList.toggle('is-on', reached);
-            stops[n].classList.toggle('is-on', reached);
-        });
-        return path.drawn !== goal;
-    }
-
-    // ---------------- skills: press a key, see where it was used ----------------
-    const screen = $('#skillScreen');
-    const caps = $$('[data-used]').map(item => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'cap';
-        button.textContent = item.textContent;
-        button.setAttribute('aria-pressed', 'false');
-        button.addEventListener('click', () => pressSkill(button, item));
-        item.replaceChildren(button);
-        return { button, item };
-    });
-    function pressSkill(button, item) {
-        caps.forEach(cap => cap.button.setAttribute('aria-pressed', String(cap.button === button)));
-        const list = item.dataset.used.split(' ').map(id => {
-            const target = document.getElementById(id);
-            const title = $('h3', target).textContent.trim();
-            const note = $('.role__org, .bros__what, .step__what, p', target).textContent.trim();
-            const li = document.createElement('li');
-            const link = document.createElement('a');
-            const name = document.createElement('b');
-            const about = document.createElement('span');
-            link.href = `#${id}`;
-            name.textContent = title;
-            about.textContent = note;
-            link.append(name, about);
-            link.insertAdjacentHTML('beforeend', icon('right'));
-            li.append(link);
-            return li;
-        });
-        const heading = document.createElement('p');
-        heading.className = 'screen__title';
-        const skill = document.createElement('b');
-        skill.textContent = button.textContent;
-        heading.append(skill, ' used in');
-        const ul = document.createElement('ul');
-        ul.append(...list);
-        screen.replaceChildren(heading, ul);
-    }
-    screen.hidden = false;
-    pressSkill(caps[0].button, caps[0].item);
-    // rows inside the closed list open first
-    document.addEventListener('click', event => {
-        const id = event.target.closest('a[href^="#m-"]')?.getAttribute('href').slice(1);
-        const older = $('#olderProjects');
-        if (id && older.contains(document.getElementById(id))) older.open = true;
-    });
-
-    // ---------------- BROS2: three blocks and two wires to play with ----------------
-    const graph = $('#graph');
-    const wires = $('.graph__wires', graph);
-    const nodes = $$('.node', graph).map((element, i) => {
-        const node = { element, x: Number(element.dataset.x), y: Number(element.dataset.y) };
-        element.tabIndex = 0;
-        element.setAttribute('role', 'group');
-        element.setAttribute('aria-label', `Block ${i + 1} of the illustration. Arrow keys move it.`);
-        const place = (x, y) => {
-            node.x = clamp(x, 0, 1 - element.offsetWidth / graph.clientWidth);
-            node.y = clamp(y, 0, 0.86 - element.offsetHeight / graph.clientHeight);
-            drawGraph();
-        };
-        let start = null;
-        element.addEventListener('pointerdown', event => {
-            element.setPointerCapture(event.pointerId);
-            start = { px: event.clientX, py: event.clientY, x: node.x, y: node.y };
-            element.classList.add('is-held');
-        });
-        element.addEventListener('pointermove', event => {
-            if (start) place(start.x + (event.clientX - start.px) / graph.clientWidth, start.y + (event.clientY - start.py) / graph.clientHeight);
-        });
-        const release = () => { start = null; element.classList.remove('is-held'); };
-        element.addEventListener('pointerup', release);
-        element.addEventListener('pointercancel', release);
-        element.addEventListener('keydown', event => {
-            const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
-            if (!move) return;
-            event.preventDefault();
-            place(node.x + move[0] * 0.04, node.y + move[1] * 0.05);
-        });
-        return node;
-    });
-    function drawGraph() {
-        const w = graph.clientWidth, h = graph.clientHeight;
-        nodes.forEach(n => { n.element.style.transform = `translate(${n.x * w}px, ${n.y * h}px)`; });
-        const goal = nodes[2];
-        wires.setAttribute('viewBox', `0 0 ${w} ${h}`);
-        wires.innerHTML = nodes.slice(0, 2).map((n, i) => {
-            const x1 = n.x * w + n.element.offsetWidth, y1 = n.y * h + n.element.offsetHeight / 2;
-            const x2 = goal.x * w, y2 = goal.y * h + goal.element.offsetHeight * (i ? 0.68 : 0.32);
-            const bend = Math.max(40, Math.abs(x2 - x1) * 0.5);
-            const d = `M${x1} ${y1}C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`;
-            return `<path class="wire" d="${d}"/><path class="wire wire--flow" d="${d}"/>`
-                + `<circle class="port" cx="${x1}" cy="${y1}" r="6"/><circle class="port" cx="${x2}" cy="${y2}" r="6"/>`
-                + `<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 + 5}">topic</text>`;
-        }).join('');
-    }
-    new IntersectionObserver(entries => graph.classList.toggle('is-live', entries[0].isIntersecting)).observe(graph);
 
     // ---------------- robot arm ----------------
     let rig = null;
@@ -358,17 +17,19 @@
         const T = window.ArmThree;
         const R = window.RobotArm;
         if (reducedMotion) return null;
-        if (!T || !R) return without('The interactive arm could not be loaded, so this is a still picture of it.');
+        if (!T || !R || !window.ArmThings) return without('The interactive arm could not be loaded, so this is a still picture of it.');
         const canvas = document.createElement('canvas');
         canvas.className = 'rig-canvas';
         canvas.setAttribute('aria-hidden', 'true');
-        let renderer;
-        try {
-            renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-        } catch (error) {
-            return without('This browser cannot show 3D, so this is a still picture of the interactive arm.');
-        }
+        // WebGL where the graphics card does the work, the software renderer everywhere else
+        const probe = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+        probe?.getExtension('WEBGL_lose_context')?.loseContext();
+        const soft = !probe;
+        const detail = soft ? 0.45 : 1;
+        const renderer = soft ? new window.ArmSoft({ canvas, T })
+            : new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
         const coarse = media('(pointer: coarse)');
+        let dark = root.classList.contains('darkmode');
         const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 
         // ---- scene ----
@@ -391,10 +52,12 @@
         box('#ffffff', 7, [6, 0.1, 5], [2, 8, 3]);
         box('#ffffff', 4, [0.1, 5, 6], [-8, 4, 2]);
         box('#ffffff', 2.4, [5, 3, 0.1], [4, 4, 8]);
-        const pmrem = new T.PMREMGenerator(renderer);
-        scene.environment = pmrem.fromScene(studio, 0.03).texture;
-        scene.environmentIntensity = 0.85;
-        pmrem.dispose();
+        if (!soft) {
+            const pmrem = new T.PMREMGenerator(renderer);
+            scene.environment = pmrem.fromScene(studio, 0.03).texture;
+            scene.environmentIntensity = 0.85;
+            pmrem.dispose();
+        }
 
         const sun = new T.DirectionalLight('#fff6ea', 1.9);
         sun.position.set(2.6, 5.6, 3.6);
@@ -409,11 +72,11 @@
             paint: '#e23c18', shell: '#e4e7e6', dark: '#3a4249', steel: '#a9b1b7', grip: '#f0ae22',
             blocks: ['#1f5fbf', '#f0ae22', '#1f8a70']
         };
-        const arm = R.build(T, colors);
+        const arm = R.build(T, colors, detail);
         scene.add(arm.root);
 
         // the column that lifts the arm beside the projects
-        const { drum } = R.helpers(T);
+        const { drum } = R.helpers(T, detail);
         const column = new T.Mesh(drum(0.42, 6, 0.03).translate(0, -3, 0), arm.materials.dark);
         column.receiveShadow = true;
         column.visible = false;
@@ -443,7 +106,7 @@
         scene.add(baseSpot);
 
         // blocks and tray
-        const { blocks: blockMeshes, tray } = R.buildProps(T, colors);
+        const { blocks: blockMeshes, tray } = R.buildProps(T, colors, detail);
         const props = new T.Group();
         props.add(tray);
         const traySpot = contact(2, 1.1);
@@ -465,6 +128,22 @@
         scene.add(handle);
         const STEM = 0.29;
 
+        // the rubber stamp hangs in the gripper; the hobby objects stand around the arm
+        const { things, stamp, LENGTH } = window.ArmThings.build(T, colors, detail);
+        stamp.position.set(R.TOOL, 0, 0);
+        stamp.rotation.z = Math.PI / 2;
+        stamp.visible = false;
+        arm.joints.roll.add(stamp);
+        const shelf = new T.Group();
+        things.forEach(thing => {
+            const shade = contact(0.7, 0.7);
+            shade.position.set(thing.x, 0.005, thing.z);
+            shelf.add(thing.group, shade);
+            Object.assign(thing, { shade, turnHome: thing.group.quaternion.clone(), swell: 0, hop: null, free: null });
+        });
+        shelf.visible = false;
+        scene.add(shelf);
+
         // ---- state ----
         const tool = { p: V(-0.6, 1.5, 0.7), v: V(), d: V(-0.3, -0.6, 0.6).normalize(), gap: 0.19, yaw: -2.4, roll: 0 };
         const want = { p: tool.p.clone(), d: tool.d.clone(), gap: 0.19, speed: 5 };
@@ -477,6 +156,7 @@
         let pop = 1;
         let nodUntil = 0;
         let pinchUntil = 0;
+        let waveUntil = 0;
 
         let slot = null;            // where the canvas is now
         let W = 1, H = 1;
@@ -497,8 +177,13 @@
                 return { cx: W * 0.475, cy: H - s * 0.95, s, az: 0.24, el: 0.3 };
             }
             if (slot.kind === 'perch') return { cx: W * 0.7, cy: H - 5, s: H / 3.25, az: 0.32, el: 0.1 };
-            const s = Math.min(W / 4.4, H / 3.7);
-            return { cx: W * 0.6, cy: H - s * 0.55, s, az: 0.3, el: 0.22 };
+            if (slot.kind === 'belt') return beltView();
+            if (slot.kind === 'table') {
+                const s = Math.min(W / 5.35, H / 4.05);
+                return { cx: W * 0.505, cy: H - s * 1.02, s, az: 0.1, el: 0.3 };
+            }
+            const s = Math.min(W / 4.1, H / 3.65);
+            return { cx: W * 0.62, cy: H - s * 0.3, s, az: 0.3, el: 0.12 };
         }
         function panelBox(panel) {
             const w = Math.min(W * 0.36, 720, H * 0.56 * panel.ratio);
@@ -515,6 +200,16 @@
             while (reach() > 2.98 && s < H * 0.4) s *= 1.02;
             return { cx: base(), cy, s, az: 0.09, el: 0.05 };
         }
+        // view: where the arm's foot is on screen, pixels per unit, and the angles of the camera
+        function aimCamera({ cx, cy, s, az, el }, w, h) {
+            const flat = Math.cos(el) * DISTANCE;
+            camera.position.set(Math.sin(az) * flat, Math.sin(el) * DISTANCE, Math.cos(az) * flat);
+            camera.lookAt(0, 0, 0);
+            camera.fov = 2 * Math.atan(h / (2 * DISTANCE * s)) * 180 / Math.PI;
+            camera.aspect = w / h;
+            camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h);
+            camera.updateMatrixWorld(true);
+        }
         function applyView() {
             const a = heroView();
             const e = slot.kind === 'stage' ? smooth(0, 1, k) : 0;
@@ -526,20 +221,17 @@
             const ease = view.fresh ? 1 : 0.14;
             Object.keys(goal).forEach(key => { view[key] += (goal[key] - view[key]) * ease; });
             view.fresh = false;
-            const flat = Math.cos(view.el) * DISTANCE;
-            camera.position.set(Math.sin(view.az) * flat, Math.sin(view.el) * DISTANCE, Math.cos(view.az) * flat);
-            camera.lookAt(0, 0, 0);
-            camera.fov = 2 * Math.atan(H / (2 * DISTANCE * view.s)) * 180 / Math.PI;
-            camera.aspect = W / H;
-            camera.setViewOffset(W, H, W / 2 - view.cx, H / 2 - view.cy, W, H);
-            camera.updateMatrixWorld(true);
-            floor.material.opacity = (root.classList.contains('darkmode') ? 0.5 : 0.17) * (1 - e);
+            aimCamera(view, W, H);
+            floor.material.opacity = (slot.kind === 'belt' ? 0.3 : dark && slot.kind !== 'contact' ? 0.5 : 0.17) * (1 - e);
+            floor.position.y = slot.kind === 'belt' ? BOX : 0;
             column.visible = e > 0.01;
             column.scale.y = Math.max(0.001, e);
             baseSpot.visible = e < 0.5 && slot.kind !== 'perch';
             const size = slot.kind === 'stage' ? 1 - smooth(0.05, 0.45, k) : slot.kind === 'rig' ? 1 : 0;
             props.visible = size > 0.01;
             props.scale.setScalar(Math.max(size, 0.001));
+            stamp.visible = slot.kind === 'belt';
+            shelf.visible = slot.kind === 'table';
         }
 
         // ---- screen to scene ----
@@ -564,6 +256,19 @@
         function toScreen(point) {
             const p = point.clone().project(camera);
             return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H };
+        }
+        // draws a page element as a flat sheet in the scene: its left top corner, and one pixel to the right and down
+        const toPixels = new T.Matrix4(), sheetMatrix = new T.Matrix4(), across = V(), down = V(), out3 = V();
+        function drawSheet(target, corner, rightways, downways, w, h) {
+            out3.crossVectors(rightways, downways).normalize();
+            sheetMatrix.makeBasis(rightways, downways, out3).setPosition(corner);
+            toPixels.set(w / 2, 0, 0, w / 2, 0, -h / 2, 0, h / 2, 0, 0, 1, 0, 0, 0, 0, 1)
+                .multiply(camera.projectionMatrix).multiply(camera.matrixWorldInverse).multiply(sheetMatrix);
+            const m = toPixels.elements;
+            const scale = m[15];
+            m[2] = m[6] = m[14] = 0;
+            m[10] = scale;
+            target.style.transform = `matrix3d(${m.map(v => (v / scale).toFixed(7)).join(',')})`;
         }
 
         // ---- blocks ----
@@ -646,8 +351,9 @@
             next.taken = false;
             poke();
         });
-        const playing = () => props.visible && k < 0.25 && (slot.kind === 'stage' || slot.kind === 'rig');
+        const playing = () => slot.kind === 'table' || props.visible && k < 0.25 && (slot.kind === 'stage' || slot.kind === 'rig');
         function blockAt(x, y) {
+            if (slot.kind === 'table') return thingAt(x, y);
             const range = Math.max(view.s * 0.34, coarse ? 34 : 20);
             let best = null, near = range;
             blocks.forEach(block => {
@@ -680,7 +386,7 @@
             pointer.x = p.x;
             pointer.y = p.y;
             if (inside(p)) pointer.at = performance.now();
-            if (slot.kind === 'stage' || slot.kind === 'rig') {
+            if (slot.kind !== 'perch' && slot.kind !== 'contact' && slot.kind !== 'belt') {
                 const over = playing() && !control(event) && (held ? inside(p) : blockAt(p.x, p.y));
                 hovered = playing() && !held && over ? over : null;
                 document.body.classList.toggle('can-grab', Boolean(over));
@@ -701,6 +407,7 @@
         window.addEventListener('pointerdown', event => {
             if (!slot || !playing() || event.pointerType !== 'mouse' || event.button || control(event)) return;
             const p = local(event);
+            if (slot.kind === 'table') return;
             const block = !held && !queue.length && blockAt(p.x, p.y);
             if (block) {
                 event.preventDefault();
@@ -727,6 +434,11 @@
             if (pointer.ignoreClick) { pointer.ignoreClick = false; return; }
             if (!slot || !slot.box.contains(event.target) && slot.kind !== 'stage' || !playing() || control(event)) return;
             const p = local(event);
+            if (slot.kind === 'table') {
+                const thing = inside(p) && thingAt(p.x, p.y);
+                if (thing) table.pick(thing.id), fetchThing(thing);
+                return;
+            }
             if (!inside(p) || queue.length) return;
             const block = !held && blockAt(p.x, p.y);
             if (block) pick(block);
@@ -740,10 +452,16 @@
         function follow(now) {
             const sinceMove = now - pointer.at;
             const t = now / 1000;
-            const busy = slot.kind === 'perch' || sinceMove > (coarse ? 1600 : 4500);
+            const busy = slot.kind === 'perch' || slot.kind === 'belt' || now < waveUntil || sinceMove > (coarse ? 1600 : 4500);
             if (busy) {
                 // idle: slow, small moves
-                if (slot.kind === 'perch') {
+                if (now < waveUntil) {
+                    // hello: hand up, side to side
+                    const swing = Math.sin((waveUntil - now) / 1000 * 7);
+                    want.p.set(-0.95 + swing * 0.34, 2.75, 1);
+                    want.d.set(swing * 0.5 - 0.1, 0.95, 0.25).normalize();
+                    want.speed = 7;
+                } else if (slot.kind === 'perch') {
                     const box = slot.top - window.scrollY;
                     const part = clamp(box / window.innerHeight, 0, 1);
                     want.p.set(-1.5 + 0.12 * Math.sin(t * 0.9), mix(1.9, 0.75, part), 0.75 + 0.15 * Math.cos(t * 0.7));
@@ -752,7 +470,7 @@
                     want.p.set(-1.35 + 0.4 * Math.sin(t * 0.45), 2.05 + 0.24 * Math.sin(t * 0.62 + 1), 1.2 + 0.25 * Math.cos(t * 0.38));
                     want.d.set(-0.45 + 0.15 * Math.sin(t * 0.5), -0.35 + 0.2 * Math.sin(t * 0.8), 0.75).normalize();
                 }
-                want.speed = 2.2;
+                if (now >= waveUntil) want.speed = 2.2;
             } else {
                 const x = pointer.x, y = pointer.y;
                 onSheet(x, y, 1.15, out);
@@ -864,7 +582,7 @@
 
         // the clip is a normal page element, drawn with the same projection as the arm
         const right = V(), up = V(), normal = V(), corner = V();
-        const toPixels = new T.Matrix4(), panelMatrix = new T.Matrix4(), tiltQ = new T.Quaternion(), basis = new T.Matrix4();
+        const tiltQ = new T.Quaternion(), basis = new T.Matrix4();
         function hangPanel(dt) {
             const visible = handle.visible;
             const angle = tool.yaw;
@@ -913,19 +631,237 @@
                 }
                 const unit = 1 / view.s;
                 corner.copy(tool.p).addScaledVector(up, -STEM).addScaledVector(right, -size.w / 2 * unit);
-                panelMatrix.makeBasis(right.clone().multiplyScalar(unit), up.clone().multiplyScalar(-unit), normal).setPosition(corner);
-                toPixels.set(W / 2, 0, 0, W / 2, 0, -H / 2, 0, H / 2, 0, 0, 1, 0, 0, 0, 0, 1)
-                    .multiply(camera.projectionMatrix).multiply(camera.matrixWorldInverse).multiply(panelMatrix);
-                const m = toPixels.elements;
-                const scale = m[15];
-                m[2] = m[6] = m[14] = 0;
-                m[10] = scale;
-                panel.box.style.transform = `matrix3d(${m.map(v => (v / scale).toFixed(7)).join(',')})`;
+                drawSheet(panel.box, corner, across.copy(right).multiplyScalar(unit), down.copy(up).multiplyScalar(-unit), W, H);
             });
         }
 
+        // ---- moving boxes: the arm stamps the one in front of it ----
+        const BOX = 0.34;           // height of the lids
+        const press = { phase: 'hover', t: 0 };
+        const target = V();           // where the stamp lands
+        let beltSight = null;
+        function beltView() {
+            return beltSight || layBelt();
+        }
+        // the belt is a page element that scrolls as usual, drawn lying flat in front of the arm
+        function layBelt() {
+            const stageBox = $('#beltRig');
+            const w = stageBox.clientWidth || 1, h = stageBox.clientHeight || 1;
+            const ink = $('.ink', belt.boxes[0]);
+            const width = belt.boxes[0].offsetWidth;
+            const roomy = w >= 1000;
+            const inkX = ink.offsetLeft + ink.offsetWidth / 2 - width / 2;
+            const inkY = belt.boxes[0].offsetTop + ink.offsetTop + ink.offsetHeight / 2;
+            const depth = belt.box.offsetHeight;
+            const s = width / 1.57;
+            const x = roomy ? w * 0.575 : w * 0.43 + inkX;
+            const y = h - (roomy ? 26 : 18) - (depth - inkY) * 0.87;
+            target.set(roomy ? -1.5 : -0.72, BOX, roomy ? 1.95 : 2.12);
+            const sight = { cx: 0, cy: 0, s, az: 0, el: 1 };
+            aimCamera(sight, w, h);
+            const at = target.clone().project(camera);
+            sight.cx = x - (at.x + 1) / 2 * w;
+            sight.cy = y - (1 - at.y) / 2 * h;
+            aimCamera(sight, w, h);
+            const middle = x - inkX;
+            const length = Math.ceil(2 * Math.max(middle, w - middle) * 1.16);
+            belt.box.style.width = `${length}px`;
+            const unit = 1 / s;
+            corner.set(target.x - (length / 2 + inkX) * unit, BOX, target.z - inkY * unit);
+            drawSheet(belt.box, corner, across.set(unit, 0, 0), down.set(0, 0, unit), w, h);
+            beltSight = sight;
+            return sight;
+        }
+        function stampBoxes(dt) {
+            press.t += dt;
+            const phase = name => { press.phase = name; press.t = 0; };
+            const waiting = belt.settled && belt.seen && !belt.inked[belt.at];
+            if (press.phase === 'hover' || press.phase === 'rest') {
+                if (waiting) phase('over');
+                else if (!belt.settled) press.phase = 'hover';
+                else if (press.phase === 'hover' && press.t > 0.4) phase('rest');
+            }
+            want.d.copy(DOWN);
+            want.gap = 0.078;
+            const level = target.y + LENGTH;
+            if (press.phase === 'rest') {
+                want.p.set(target.x + 0.8, level + 0.75, target.z - 1.05);
+                want.speed = 6;
+            } else if (press.phase === 'down' || press.phase === 'hit') {
+                want.p.set(target.x, level, target.z);
+                want.speed = 18;
+                if (press.phase === 'down' && (tool.p.y - level < 0.02 || press.t > 0.8)) {
+                    belt.ink(belt.at);
+                    phase('hit');
+                }
+                if (press.phase === 'hit' && press.t > 0.13) phase('rest');
+            } else {
+                want.p.set(target.x, level + 0.42, target.z);
+                want.speed = 10;
+                const off = Math.hypot(tool.p.x - target.x, tool.p.z - target.z);
+                if (press.phase === 'over' && !waiting) phase('hover');
+                else if (press.phase === 'over' && (off < 0.05 || press.t > 1.5)) phase('down');
+            }
+        }
+
+        // ---- hobbies: fetch an object, then do something with it ----
+        const SHOW = V(-0.15, 1.5, 1.55);
+        let act = null;             // { thing, t } while something is being shown
+        let gripped = null;         // the object in the fingers
+        let spin = 0;
+        function thingAt(x, y) {
+            let best = null, near = Math.max(view.s * 0.42, 24);
+            things.forEach(thing => {
+                if (thing === gripped || thing.hop || thing.free) return;
+                const p = toScreen(thing.group.position);
+                const distance = Math.hypot(p.x - x, p.y - y);
+                if (distance < near) { near = distance; best = thing; }
+            });
+            return best;
+        }
+        function sendHome(thing) {
+            thing.free = null;
+            if (gripped === thing) gripped = null;
+            const { group, home } = thing;
+            if (group.position.distanceTo(home) > 0.01) thing.hop = { from: group.position.clone(), turn: group.quaternion.clone(), t: 0 };
+        }
+        function fetchThing(thing) {
+            things.forEach(sendHome);
+            queue.length = 0;
+            stepStart = 0;
+            act = null;
+            spin = 0;
+            poke();
+            if (thing.id === 'agents') {
+                // the kart needs no carrying
+                thing.hop = null;
+                thing.free = { t: 0 };
+                act = { thing, t: 0 };
+                return;
+            }
+            const { x, z } = thing.home;
+            push(V(x, 0.95, z), thing.half + 0.09);
+            push(V(x, thing.y, z), thing.half + 0.09);
+            push(V(x, thing.y, z), thing.half, () => {
+                thing.hop = null;
+                thing.group.position.copy(thing.home);
+                thing.group.quaternion.copy(thing.turnHome);
+                thing.group.updateMatrixWorld(true);
+                arm.root.updateMatrixWorld(true);
+                gripped = thing;
+                heldOffset.copy(arm.joints.roll.matrixWorld).invert().multiply(thing.group.matrixWorld);
+            }, 110);
+            push(V(x, 0.9, z), thing.half, () => { act = { thing, t: 0 }; });
+        }
+        function letGo(thing, x) {
+            gripped = null;
+            thing.free = { v: V(x, 0, 0), t: 0 };
+        }
+        function perform(dt, now) {
+            const { thing } = act;
+            const t = act.t += dt;
+            const at = thing.group.position;
+            want.p.copy(SHOW);
+            want.p.y += Math.sin(now / 900) * 0.03;
+            want.d.copy(DOWN);
+            want.gap = gripped ? thing.half : 0.2;
+            want.speed = 7.5;
+            if (thing.id === 'climbing') {
+                // hold by hold, up the wall
+                const step = [0.4, 1, 1.6, 2.2].reduce((sum, from) => sum + smooth(from, from + 0.32, t), 0);
+                const top = 1 - smooth(4, 4.8, t);
+                want.p.set(-0.3 + 0.3 * Math.sin(step * Math.PI * 0.5) * top, mix(SHOW.y, 1.1 + step * 0.4, top), 1.35);
+                want.speed = 13;
+            } else if (thing.id === 'tennis' || thing.id === 'soccer') {
+                want.p.set(-0.55, thing.id === 'tennis' ? 1.6 : 1.3, 1.22);
+                if (gripped && t > 0.75) letGo(thing, thing.id === 'tennis' ? 0.2 : 0.34);
+                else if (!gripped) {
+                    want.p.set(at.x, Math.max(1.15, at.y + 0.55), Math.max(1.1, at.z));
+                    if (!thing.free) act = null;
+                }
+            } else if (thing.id === 'gaming') {
+                const play = 1 - smooth(2.4, 3, t);
+                want.p.x += Math.sin(t * 15) * 0.07 * play;
+                want.p.y += Math.sin(t * 21) * 0.05 * play;
+                want.d.set(Math.sin(t * 7.5) * 0.35 * play, -1, 0.12).normalize();
+                want.speed = 16;
+            } else if (thing.id === 'making') {
+                if (t < 3.4) spin += dt * 3.3 * smooth(0.2, 0.8, t);
+                else spin = mix(spin, Math.ceil(spin / Math.PI - 0.02) * Math.PI, 1 - Math.exp(-dt * 6));
+            } else if (thing.id === 'game' && t > 1) {
+                // not yet: behind the back with it
+                want.p.set(-0.55, 1.2, -1.3);
+                want.speed = 6.5;
+            } else if (thing.id === 'agents') {
+                want.p.set(at.x * 0.8, 1.2, clamp(at.z, 0.85, 1.9));
+                want.speed = 7;
+                if (!thing.free) act = null;
+            }
+        }
+        const step3 = V();
+        const turnQ = new T.Quaternion(), UP = V(0, 1, 0), axis = V();
+        function moveThings(dt) {
+            things.forEach(thing => {
+                const { group, home, shade, free, rest } = thing;
+                if (thing === gripped) {
+                    arm.joints.roll.matrixWorld.clone().multiply(heldOffset).decompose(group.position, group.quaternion, step3);
+                } else if (thing.hop) {
+                    const { hop } = thing;
+                    hop.t = Math.min(1, hop.t + dt * 1.7);
+                    const e = hop.t * hop.t * (3 - 2 * hop.t);
+                    group.position.lerpVectors(hop.from, home, e);
+                    group.position.y += Math.sin(hop.t * Math.PI) * 0.45;
+                    group.quaternion.slerpQuaternions(hop.turn, thing.turnHome, e);
+                    if (hop.t === 1) thing.hop = null;
+                } else if (free?.v) {
+                    // a ball: falls, bounces, rolls out
+                    free.t += dt;
+                    free.v.y -= 6.4 * dt;
+                    group.position.addScaledVector(free.v, dt);
+                    if (group.position.y < rest) {
+                        group.position.y = rest;
+                        free.v.y = free.v.y < -0.35 ? -free.v.y * 0.78 : 0;
+                        free.v.x *= 0.97;
+                    }
+                    const speed = Math.hypot(free.v.x, free.v.z);
+                    axis.set(free.v.z, 0, -free.v.x).normalize();
+                    group.quaternion.premultiply(turnQ.setFromAxisAngle(axis, speed / rest * dt));
+                    if (free.t > 4.2) sendHome(thing);
+                } else if (free) {
+                    // the kart: one lap around the arm
+                    free.t = Math.min(1, free.t + dt / 4.8);
+                    const u = free.t * free.t * (3 - 2 * free.t);
+                    const lane = smooth(0, 0.16, u) - smooth(0.84, 1, u);
+                    const place = v => {
+                        const a = Math.atan2(home.z, home.x) + v * Math.PI * 2;
+                        const r = mix(Math.hypot(home.x, home.z), 1.24, smooth(0, 0.16, v) - smooth(0.84, 1, v));
+                        return [Math.cos(a) * r, Math.sin(a) * r];
+                    };
+                    const [x, z] = place(u), [nx, nz] = place(Math.min(1, u + 0.01)), [px, pz] = place(Math.max(0, u - 0.01));
+                    group.position.set(x, rest, z);
+                    turnQ.setFromAxisAngle(UP, Math.atan2(-(nz - pz), nx - px));
+                    group.quaternion.slerpQuaternions(thing.turnHome, turnQ, clamp(lane * 3, 0, 1));
+                    if (free.t === 1) thing.free = null;
+                }
+                thing.swell = mix(thing.swell, thing === hovered ? 1 : 0, 0.2);
+                group.scale.setScalar(1 + thing.swell * 0.1);
+                shade.position.set(group.position.x, 0.005, group.position.z);
+                shade.visible = group.position.y < 0.75;
+            });
+        }
+
+        // ---- the six joint angles, as the arm solves them ----
+        const joints = $('#rigJoints');
+        let jointsAt = 0;
+        function readJoints(pose, now) {
+            if (now - jointsAt < 90 || !(slot.kind === 'rig' || slot.kind === 'stage' && k < 0.4)) return;
+            jointsAt = now;
+            const angles = [pose.yaw, pose.shoulder, pose.elbow, pose.pitch, pose.side, pose.roll];
+            joints.textContent = angles.map((a, i) => `J${i + 1} ${String(Math.round(a * 180 / Math.PI)).replace('-', '\u2212').padStart(4)}\u00b0`).join('  ');
+        }
+
         // ---- one frame ----
-        const dNow = V(), step3 = V(), aim = V();
+        const dNow = V(), aim = V();
         function advance(dt, now) {
             pop = Math.min(1, pop + dt * 2.6);
             const grown = 1 - (1 - pop) ** 3;
@@ -937,7 +873,9 @@
             if (presenting) {
                 if (queue.length || held) resetBlocks();
                 stagePose();
-            } else if (queue.length) runQueue(now);
+            } else if (slot.kind === 'belt') stampBoxes(dt);
+            else if (queue.length) runQueue(now);
+            else if (slot.kind === 'table' && act) perform(dt, now);
             else follow(now);
 
             // go round the base, never across it
@@ -970,11 +908,13 @@
             const pose = R.solve(tool.p, tool.d, across, tool.yaw, tool.roll);
             tool.yaw = pose.yaw;
             tool.roll = mix(tool.roll, pose.roll, 1 - Math.exp(-dt * 14));
-            pose.roll = tool.roll;
+            pose.roll = tool.roll + spin;
             arm.setPose(pose);
             arm.setGrip(tool.gap);
             arm.root.updateMatrixWorld(true);
             if (slot.kind === 'stage') hangPanel(dt);
+            if (slot.kind === 'table') moveThings(dt);
+            readJoints(pose, now);
 
             blocks.forEach(block => {
                 const { mesh, spot: shade } = block;
@@ -997,6 +937,7 @@
         }
 
         // ---- running ----
+        let shownAt = 0;
         let raf = 0, last = 0, onScreen = false, slow = 0, frames = 0, spent = 0, still = 0;
         let ratio = Math.min(window.devicePixelRatio || 1, 2);
         function frame(now) {
@@ -1021,7 +962,8 @@
             advance(dt, now);
             renderer.render(scene, camera);
             // while a clip is simply being held nothing moves, so stop drawing
-            const resting = stage.phase === 'hold' && tool.v.length() < 0.002 && Math.abs(stage.tilt) + Math.abs(stage.tiltV) < 0.003
+            const quiet = slot.kind === 'belt' ? press.phase === 'rest' && belt.settled : soft && slot.kind !== 'stage' && now - Math.max(pointer.at, shownAt) > 14000 && !act && !queue.length;
+            const resting = quiet && (slot.kind !== 'belt' || tool.v.length() < 0.004) || stage.phase === 'hold' && tool.v.length() < 0.002 && Math.abs(stage.tilt) + Math.abs(stage.tiltV) < 0.003
                 && Math.abs(stage.roll) + Math.abs(stage.rollV) < 0.003 && slot.kind === 'stage' && marks.kGoal === k;
             still = resting ? still + 1 : 0;
             if (still < 30) wake();
@@ -1056,6 +998,8 @@
             { box: $('#stage'), kind: 'stage' },
             { box: $('#rigView'), kind: 'rig' },
             ...$$('.perch').map(box => ({ box, kind: 'perch' })),
+            { box: $('#beltRig'), kind: 'belt' },
+            { box: $('#tableRig'), kind: 'table' },
             { box: $('#contactRig'), kind: 'contact' }
         ];
         function moveTo(next) {
@@ -1077,13 +1021,35 @@
             document.body.classList.remove('can-grab');
             queue.length = 0;
             if (held) resetBlocks();
-            if (slot.kind === 'perch' || slot.kind === 'contact') {
+            belt.armed = slot.kind === 'belt';
+            act = gripped = null;
+            spin = 0;
+            things.forEach(thing => {
+                thing.hop = thing.free = null;
+                thing.group.position.copy(thing.home);
+                thing.group.quaternion.copy(thing.turnHome);
+            });
+            if (slot.kind !== 'stage' && slot.kind !== 'rig') {
+                // it grows out of its foot, ready for the next job
                 pop = 0;
-                tool.p.set(-0.7, 1.2, 0.8);
+                if (slot.kind === 'belt') tool.p.set(target.x + 0.8, BOX + LENGTH + 0.75, target.z - 1.05);
+                else tool.p.set(-0.7, 1.2, 0.8);
                 tool.v.set(0, 0, 0);
+                press.phase = 'rest';
+                press.t = 0;
             }
+            shownAt = performance.now();
+            waveUntil = slot.kind === 'contact' ? shownAt + 3200 : 0;
+            if (slot.kind === 'table' && !table.picked) setTimeout(firstPick, 1100);
             pointer.at = -1e9;
             resize();
+        }
+        // the first time the table is seen the arm shows what it does
+        function firstPick() {
+            if (slot?.kind !== 'table' || table.picked) return;
+            const thing = things.find(item => item.id === 'climbing');
+            table.pick(thing.id);
+            fetchThing(thing);
         }
         function resize() {
             W = slot.box.clientWidth || 1;
@@ -1132,7 +1098,9 @@
             marks.hero = $('#top').offsetHeight;
             marks.steps = steps.map(step => ({ middle: pageTop(step) + step.offsetHeight / 2, height: step.offsetHeight }));
             const arc = $('#arc');
-            marks.slots = slots.filter(s => s.box.offsetWidth > 0 && (s.kind === 'contact' || (s.kind === 'stage') === wide)).map(s => {
+            beltSight = null;
+            layBelt();
+            marks.slots = slots.filter(s => s.box.offsetWidth > 0 && (['contact', 'belt', 'table'].includes(s.kind) || (s.kind === 'stage') === wide)).map(s => {
                 const area = s.kind === 'stage' ? arc : s.box;
                 s.top = pageTop(area);
                 return { slot: s, top: s.top, end: s.top + area.offsetHeight };
@@ -1158,20 +1126,32 @@
                 panel.update();
             });
             canvas.remove();
+            belt.box.removeAttribute('style');
+            belt.armed = false;
+            table.enable(false);
             rig = null;
         }
         canvas.addEventListener('webglcontextlost', retire);
 
         root.classList.add('rig-on');
+        root.classList.toggle('rig-soft', soft);
+        table.enable(true);
+        on('belt', poke);
+        on('like', id => {
+            const thing = things.find(item => item.id === id);
+            if (slot?.kind === 'table') fetchThing(thing);
+        });
         return {
             measure,
-            setTheme(dark) {
+            setTheme(yes) {
+                dark = yes;
                 spotMaterial.opacity = dark ? 0.9 : 0.55;
                 scene.environmentIntensity = dark ? 0.7 : 0.85;
                 poke();
             },
             nod() {
-                nodUntil = performance.now() + 900;
+                if (slot?.kind === 'contact') waveUntil = performance.now() + 2200;
+                else nodUntil = performance.now() + 900;
                 pinchUntil = performance.now() + 300;
                 poke();
             }
@@ -1184,44 +1164,9 @@
         root.classList.remove('rig-on', 'stage-on');
         rig = without('The interactive arm could not start, so this is a still picture of it.');
     }
-    applyTheme(root.classList.contains('darkmode'));
-
-    // ---------------- layout and scroll ----------------
-    let routeFrame = 0;
-    function routeTick() {
-        routeFrame = drawRoute(false) ? requestAnimationFrame(routeTick) : 0;
-    }
-    window.addEventListener('scroll', () => {
-        if (!routeFrame) routeFrame = requestAnimationFrame(routeTick);
-        header.classList.toggle('is-stuck', window.scrollY > 12);
-    }, { passive: true });
-    const header = $('#siteHeader');
-
-    let resizeTimer = 0;
-    function layout() {
-        rig?.measure();
-        layoutRoute();
-        drawGraph();
-    }
-    layout();
-    window.addEventListener('load', layout);
-    document.fonts?.ready.then(layout);
-    new ResizeObserver(() => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(layout, 120);
-    }).observe(document.body);
-    window.addEventListener('resize', () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(layout, 120);
-    });
-
-    // the tab of the project on screen
-    const tabs = $$('.tab');
-    const stepWatcher = new IntersectionObserver(entries => entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        tabs.forEach(tab => tab.classList.toggle('is-here', tab.getAttribute('href') === `#${entry.target.id}`));
-    }), { rootMargin: '-45% 0px -45% 0px' });
-    steps.forEach(step => stepWatcher.observe(step));
-
-    $('#copyrightYear').textContent = `2024-${new Date().getFullYear()}`;
+    rig?.setTheme(root.classList.contains('darkmode'));
+    on('theme', dark => rig?.setTheme(dark));
+    on('nod', () => rig?.nod());
+    on('layout', () => rig?.measure());
+    window.ArmSite.layout();
 })();

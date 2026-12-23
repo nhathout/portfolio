@@ -121,7 +121,12 @@
             }
             const c = COUNTRIES[stops[i]];
             const wide = c.wide * (w < 520 ? 0.86 : 1);
-            return { x: c.at[0], y: c.at[1] - (h * 0.02) / (w / wide), s: Math.max(w / wide / (w > h * 1.6 ? 1.35 : 1), 1) };
+            let s = Math.max(w / wide / (w > h * 1.6 ? 1.35 : 1), 1);
+            // stop at a size where the dots are even, not half-way to a finer grid
+            const want = w < 520 ? 6.2 : 8;
+            const size = 2 ** (Math.log2(CELL * s / want) - Math.floor(Math.log2(CELL * s / want)));
+            if (size < 1.2) s *= 1.21 / size;
+            return { x: c.at[0], y: c.at[1], s };
         };
         function camera(u, w, h) {
             const i = clamp(Math.floor(u), 0, stops.length - 2);
@@ -185,22 +190,36 @@
             }
             Object.entries(batches).forEach(([name, list]) => {
                 ctx.globalAlpha = 1;
-                ctx.fillStyle = name === 'land' ? c.land : name === 'seen' ? c.seen : c.learn;
+                ctx.fillStyle = name === 'land' ? c.land : name === 'seen' ? c.seen : c.now;
                 if (name !== 'land' && name !== 'seen') {
                     ctx.fillStyle = c.seen;
                     for (let i = 0; i < list.length; i += 3) ctx.fillRect(list[i], list[i + 1], list[i + 2], list[i + 2]);
                     ctx.globalAlpha = (glow[name] - 0.5) * 2;
-                    ctx.fillStyle = c.learn;
+                    ctx.fillStyle = c.now;
                 }
                 for (let i = 0; i < list.length; i += 3) ctx.fillRect(list[i], list[i + 1], list[i + 2], list[i + 2]);
             });
             ctx.globalAlpha = 1;
         }
 
+        let still = null, lastKey = '';
         function draw(ctx, u, time, w, h, c, names) {
             const cam = camera(u, w, h);
             const X = p => [(p[0] - cam.x) * cam.s + w / 2, (p[1] - cam.y) * cam.s + h / 2];
-            dots(ctx, cam, w, h, c);
+            // the dots are drawn once and kept while the view rests
+            const key = [cam.x, cam.y, cam.s, w, h, c.bg, ...Object.values(glow)].join();
+            if (key !== lastKey || typeof document === 'undefined') { lastKey = key; still = null; dots(ctx, cam, w, h, c); }
+            else {
+                if (!still) {
+                    const ratio = Math.min(2, window.devicePixelRatio || 1);
+                    still = document.createElement('canvas');
+                    still.width = Math.round(w * ratio); still.height = Math.round(h * ratio);
+                    const layer = still.getContext('2d');
+                    layer.setTransform(ratio, 0, 0, ratio, 0, 0);
+                    dots(layer, cam, w, h, c);
+                }
+                ctx.drawImage(still, 0, 0, w, h);
+            }
             const small = w < 520;
             const last = legs.length - 1; // the bonus leg is dashed
             ctx.lineCap = 'round';
@@ -283,7 +302,7 @@
                 ctx.rotate(Math.atan2(y2 - y, x2 - x));
                 ctx.fillStyle = c.bg;
                 ctx.fillRect(-15, -9, 30, 18);
-                ctx.fillStyle = c.learn;
+                ctx.fillStyle = c.now;
                 ctx.fillRect(-12, -6, 24, 12);
                 ctx.restore();
             }

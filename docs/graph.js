@@ -35,7 +35,7 @@
         const ink = {};
         function readInk() {
             const css = getComputedStyle(root);
-            ['bg', 'panel', 'raised', 'line', 'edge', 'ink', 'muted', ...KINDS].forEach(name => {
+            ['bg', 'panel', 'raised', 'line', 'edge', 'ink', 'muted', 'now', ...KINDS].forEach(name => {
                 ink[name] = css.getPropertyValue(`--${name}`).trim();
             });
         }

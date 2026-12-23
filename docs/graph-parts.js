@@ -192,6 +192,9 @@
             const older = $('#olderBox');
             const items = $$('.pj', box);
             const buttons = $$('[data-filter]', box);
+            const olderText = $('summary span', older);
+            const closed = olderText.textContent;
+            older.addEventListener('toggle', () => { olderText.textContent = older.open ? 'Hide the older and smaller projects' : closed; });
             buttons.forEach(button => button.addEventListener('click', () => {
                 const want = button.dataset.filter;
                 buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
@@ -306,11 +309,22 @@
             paint();
             setInterval(() => { if (!document.hidden) paint(); }, 20000);
 
+            // the line is drawn when it comes into view
+            if (calm || !('IntersectionObserver' in window)) box.classList.add('is-drawn');
+            else {
+                const watch = new IntersectionObserver(entries => {
+                    if (!entries[0].isIntersecting) return;
+                    watch.disconnect();
+                    box.classList.add('is-drawn');
+                }, { threshold: 0.45 });
+                watch.observe(svg);
+            }
+
             const whole = mass.getTotalLength();
             let s = -760, sail = 0.3; // the packet waits until the line has been drawn
             addTask(box, dt => {
                 if (calm) { boat.style.transform = 'translate(560px, 206px)'; runner.style.opacity = 0; return false; }
-                if (!box.closest('.block').classList.contains('is-on')) return true;
+                if (!box.classList.contains('is-drawn')) return true;
                 s += dt * 210;
                 sail = (sail + dt / 70) % 1;
                 boat.style.transform = `translate(${(-30 + 1260 * sail).toFixed(1)}px, ${(205 + Math.sin(s * 0.008) * 1.5).toFixed(1)}px)`;

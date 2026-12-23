@@ -18,7 +18,7 @@ The site is one page, `docs/index.html`, plus the game on `docs/play.html`. Plai
 | `docs/site.js` | Both pages: theme switch, small-screen menu, copy buttons, and clips that play only on screen (with a pause button) |
 | `docs/home.js` | Resume pop-up, project details, filters, search (Ctrl K), the note writer, and the scroll effects |
 | `docs/pixel-kit.js` | Shared pixel-art palette + painter used by all the drawn scenes |
-| `docs/hero-art.js` | Landing page: the pixel me and the landscape (the robot follows the cursor) |
+| `docs/hero-art.js` | Landing page: the pixel me and the landscape. The robot follows the cursor and drives past the places I've lived (landmarks come from `aboutStops` in `about.js`) |
 | `docs/tabletop.js` | "Get in Pollux's way", a small cleaning-robot simulation |
 | `docs/nodes.js` | The draggable block diagram beside BROS2 |
 | `docs/timeline.js` | The timeline's icons, rail, and walker |

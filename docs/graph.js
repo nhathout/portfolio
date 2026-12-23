@@ -255,6 +255,7 @@
         let grown = calm ? 1 : 0;
         let focus = null;
         let held = null;
+        let top = 3;
 
         // Reads the layout, then puts every block that was not dragged at its place.
         function placeGraph() {
@@ -457,6 +458,8 @@
                         const other = w.from === key ? nodes[w.to] : w.to === key ? nodes[w.from] : null;
                         if (other) base.pull.push({ other, x: other.ax, y: other.ay });
                     });
+                    top += 1;
+                    el.style.zIndex = top; // the last block moved stays on top
                     el.classList.add('is-held');
                     setFocus(key);
                 },

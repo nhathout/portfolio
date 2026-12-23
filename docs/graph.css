@@ -383,7 +383,7 @@ h1 {
 .gn:hover, .gn.is-lit { border-color: var(--ink); }
 .gn--cap:hover, .gn--cap.is-lit { border-left-color: var(--c); }
 .has-focus .gn:not(.is-lit) { opacity: 0.38; }
-.gn.is-held { z-index: 3; box-shadow: 0 16px 34px var(--shade); cursor: grabbing; }
+.gn.is-held { box-shadow: 0 16px 34px var(--shade); cursor: grabbing; }
 .gn.is-hit { box-shadow: 0 0 0 3px color-mix(in srgb, var(--hit, var(--see)) 55%, transparent); }
 
 /* ---------------- the wire that runs down the page ---------------- */

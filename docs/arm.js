@@ -495,21 +495,19 @@
             return { cx: W * 0.6, cy: H - s * 0.55, s, az: 0.3, el: 0.22 };
         }
         function panelBox(panel) {
-            const w = Math.min(W * 0.36, 720, H * 0.6 * panel.ratio);
+            const w = Math.min(W * 0.36, 720, H * 0.56 * panel.ratio);
             const h = w / panel.ratio;
-            return { w, h, cx: W * 0.645, top: H * 0.57 - h / 2 };
+            return { w, h, cx: W * 0.645, top: H * 0.645 - h / 2 };
         }
         function stageView() {
             // scale the arm so that it can always reach the top of the clip
-            const { cx, top } = panelBox(panels[Math.max(0, stage.shown)]);
-            const base = { cx: W * 0.9, cy: H * 0.7, az: 0.09, el: 0.05 };
-            let s = H * 0.19;
-            const reach = () => {
-                const y = (base.cy - top) / s + STEM + R.TOOL + R.WRIST - R.SHOULDER;
-                return Math.hypot(y, (base.cx - cx) / s);
-            };
+            const { cx, top, w } = panelBox(panels[Math.max(0, stage.shown)]);
+            const cy = H * 0.72;
+            let s = H * 0.165;
+            const base = () => Math.min(cx + w / 2 + s * 0.8, W * 0.92);
+            const reach = () => Math.hypot((cy - top) / s + STEM + R.TOOL + R.WRIST - R.SHOULDER, (base() - cx) / s);
             while (reach() > 2.98 && s < H * 0.4) s *= 1.02;
-            return { ...base, s };
+            return { cx: base(), cy, s, az: 0.09, el: 0.05 };
         }
         function applyView() {
             const a = heroView();
@@ -531,7 +529,7 @@
             camera.updateMatrixWorld(true);
             floor.material.opacity = (root.classList.contains('darkmode') ? 0.5 : 0.2) * (1 - e);
             column.visible = e > 0.01;
-            column.position.y = mix(-0.4, 0, e);
+            column.scale.y = Math.max(0.001, e);
             baseSpot.visible = e < 0.5 && slot.kind !== 'perch';
             const size = slot.kind === 'stage' ? 1 - smooth(0.05, 0.45, k) : slot.kind === 'rig' ? 1 : 0;
             props.visible = size > 0.01;
@@ -937,6 +935,7 @@
             if (Math.abs(round) > 0.9) {
                 const radius = Math.max(1.15, (Math.hypot(tool.p.x, tool.p.z) + Math.hypot(want.p.x, want.p.z)) / 2);
                 const angle = from + Math.sign(round) * 0.9;
+                want.speed = Math.max(want.speed, 6);
                 aim.set(Math.cos(angle) * radius, Math.max(want.p.y, 1), -Math.sin(angle) * radius);
             }
 

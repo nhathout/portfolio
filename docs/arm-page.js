@@ -681,5 +681,5 @@
 
     $('#copyrightYear').textContent = `2024-${new Date().getFullYear()}`;
 
-    window.ArmSite = { $, $$, media, reducedMotion, clamp, mix, smooth, icon, pageTop, element, watch, on, emit, notify, steps, panels, layout, showSkill };
+    window.ArmSite = { $, $$, media, reducedMotion, clamp, mix, smooth, icon, pageTop, element, watch, on, emit, notify, steps, panels, layout, showSkill, reveal };
 })();

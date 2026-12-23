@@ -73,7 +73,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 body.can-grab { cursor: grab; }
-main:focus { outline: none; }
+main:focus, [tabindex="-1"]:focus { outline: none; }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 img, video, svg { display: block; max-width: 100%; }
@@ -201,7 +201,7 @@ html:not(.rig-on) .rig__joints, html:not(.rig-on) .rig__bar, .rig-on .rig__note,
 
 @media (max-width: 999px) {
   .hero { display: grid; gap: 1rem; padding-top: 1.25rem; }
-  .hero__brief { margin-top: -.6rem; font-size: clamp(1.0625rem, 5.1vw, 1.375rem); }
+  .hero__brief { margin-top: -.6rem; font-size: clamp(.9375rem, 4.7vw, 1.375rem); }
   .hero__keys { order: 1; margin-top: .1rem; }
   .rig { order: 2; }
   .hero__text { order: 3; display: grid; gap: .8rem; max-width: 40rem; }
@@ -391,9 +391,8 @@ html:not(.js) .graph { display: none; }
   .role { grid-template-columns: 40px 1fr; column-gap: .8rem; }
   .role__logo { width: 40px; height: 40px; }
   .role__copy { grid-column: 1 / -1; margin-top: .5rem; }
-  .mark { transform: rotate(-6deg) scale(.8); transform-origin: 100% 0; }
-  .mark.is-wet { animation-name: ink-s; }
-  @keyframes ink-s { from { opacity: 0; transform: rotate(-6deg) scale(1.5); } 60% { opacity: 1; transform: rotate(-6deg) scale(.75); } }
+  /* under the text, clear of the dates */
+  .mark { position: static; width: fit-content; margin: 1rem .5rem 0 auto; }
 }
 
 /* ---------- skills ---------- */
@@ -691,6 +690,7 @@ html:not(.rig-on) .likes__hint, html:not(.rig-on) .likes__stage { display: none;
 .finder[open] { display: flex; flex-direction: column; animation: rise .2s cubic-bezier(.2, .8, .2, 1); }
 .finder::backdrop { background: rgb(12 15 18 / .6); }
 .finder__bar { display: flex; align-items: center; gap: .8rem; padding: .8rem .8rem .9rem 1.2rem; border-bottom: 1px solid var(--line); color: var(--red); }
+.finder__bar:focus-within { box-shadow: inset 0 -2px 0 var(--paint); }
 .finder__bar input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font: 500 1.125rem/1.2 var(--body); }
 .finder__bar input::placeholder { color: var(--muted); opacity: 1; }
 .finder__list { flex: 0 1 auto; overflow-y: auto; padding: .5rem; }

@@ -1,7 +1,7 @@
 // Search for index.html (Ctrl K, or the magnifier). The list is read from the page itself the
 // first time it opens, so new projects, jobs and skills show up without touching this file.
 (() => {
-    const { $, $$, element } = window.ArmSite;
+    const { $, $$, element, reveal } = window.ArmSite;
     const finder = $('#finder');
     const input = $('#finderInput');
     const results = $('#finderList');
@@ -10,12 +10,12 @@
 
     const text = node => (node?.textContent || '').replace(/\s+/g, ' ').trim();
     const goTo = hash => () => {
-        // a real link, so that folded rows unfold and the address changes
-        const link = element('a');
-        link.href = hash;
-        document.body.append(link);
-        link.click();
-        link.remove();
+        reveal(hash);       // unfolds the list of projects where needed
+        const target = $(hash);
+        target.scrollIntoView();
+        if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+        try { history.pushState(null, '', hash); } catch (error) {}
     };
     const press = selector => () => $(selector).click();
 

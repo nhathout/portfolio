@@ -311,8 +311,8 @@
             else { source.x = m.right - h.left + 2; source.y = m.top - h.top + m.height / 2; }
             if (!isNarrow) {
                 const room = box.h - 62;
-                const gap = (room - 8 - MIDDLE.reduce((sum, key) => sum + nodes[key].h, 0)) / 2;
-                let y = 6;
+                const gap = (room - 14 - MIDDLE.reduce((sum, key) => sum + nodes[key].h, 0)) / 2;
+                let y = 14;
                 all.forEach(node => { node.home = [SPOTS[node.key][0] * box.w, SPOTS[node.key][1] * box.h]; });
                 MIDDLE.forEach(key => { nodes[key].home[1] = y + nodes[key].h / 2; y += nodes[key].h + gap; });
             }
@@ -825,6 +825,7 @@
                     const p = seg.over.getPointAtLength(seg.len * k / n);
                     seg.pts.push(p.x, p.y);
                 }
+                seg.base.setAttribute('visibility', seg.jump ? 'hidden' : 'visible');
                 seg.shown = -1;
             });
             reached = -1;
@@ -862,7 +863,7 @@
                 seg.shown = part;
                 const n = seg.len * part;
                 seg.over.setAttribute('stroke-dasharray', part >= 1 ? 'none' : `${n} ${seg.len + 10}`);
-                seg.over.setAttribute('visibility', part > 0 ? 'visible' : 'hidden');
+                seg.over.setAttribute('visibility', part > 0 && !seg.jump ? 'visible' : 'hidden');
                 if (part > 0 && part < 1 && !seg.jump) tip = along(seg, n);
             });
             if (segments.some(seg => seg.part > 0 && seg.part < 1)) {

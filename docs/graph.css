@@ -808,7 +808,7 @@ main { position: relative; z-index: 1; }
 /* ---------------- skills ---------------- */
 .sk { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 6rem; padding: 2rem; }
 .sk canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.sk__groups { position: relative; display: grid; gap: 1.5rem; align-content: start; }
+.sk__groups { position: relative; display: grid; gap: 1.5rem; align-content: space-between; }
 
 .sk__lede { color: var(--text); }
 .sk__groups h3 {
@@ -866,7 +866,7 @@ button.chip.is-lit::after { background: var(--on-solid); }
 .pj__pic { width: 88px; height: 88px; object-fit: cover; border-radius: 9px; filter: grayscale(1) brightness(0.85); transition: filter 0.35s; }
 .pj:hover .pj__pic, .pj:focus-within .pj__pic, .is-filtered .pj__pic { filter: none; }
 .pj__pic--px { image-rendering: pixelated; }
-.pj__log { padding: 0.7rem 0.45rem; overflow: hidden; color: var(--text); background: var(--bg); border: 1px solid var(--line); font-size: 0.625rem; line-height: 1.65; white-space: nowrap; }
+.pj__log { padding: 0.7rem 0.5rem; overflow: hidden; color: var(--text); background: var(--bg); border: 1px solid var(--line); font-size: 0.625rem; line-height: 1.65; white-space: nowrap; }
 .pj__log b { color: var(--plan); font-weight: 600; }
 .pj:target { box-shadow: -14px 0 0 -10px var(--learn); }
 .rows h3 { color: var(--ink); font: 700 1.125rem/1.25 var(--display); }
@@ -947,9 +947,9 @@ html:not(.js) .places__side { grid-column: 1 / -1; border-right: 0; }
 /* ---------------- interests: every scene has its own plug ---------------- */
 .fun { background: none; border: 0; }
 /* the page wire feeds the rail the plugs hang from, and leaves again below the scenes */
-.fun__feed, .fun__exit { left: 80%; z-index: 2; }
+.fun__feed, .fun__exit { left: calc(80% - 8px); z-index: 2; }
 .fun__feed { bottom: calc(100% - 8px); }
-.fun__exit { top: calc(100% + 14px); left: 74%; }
+.fun__exit { top: calc(100% + 14px); left: calc(74% - 8px); }
 .fun__body { position: relative; }
 .fun__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.7rem 2rem; align-items: end; margin-bottom: 1.75rem; padding-top: 0.5rem; }
 .fun__head h3 { grid-column: 1 / -1; color: var(--ink); font: 750 1.75rem/1.1 var(--display); font-stretch: 106%; }
@@ -1226,6 +1226,7 @@ html:not(.js) .places__side { grid-column: 1 / -1; border-right: 0; }
   .toy__stage { height: 138px; }
   .toy__copy { padding: 0.75rem 0.8rem 0.9rem; }
   .toy__copy .btn { padding-inline: 0.6rem; font-size: 0.8125rem; }
+  .toy__copy .btn .i { display: none; }
   .gamebox__copy { padding: 1.5rem 1.25rem; }
   .gamebox h3 { font-size: 1.75rem; }
   .contact__main { padding: 1.75rem 1.25rem; }

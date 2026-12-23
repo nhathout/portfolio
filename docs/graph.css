@@ -618,6 +618,8 @@ main { position: relative; z-index: 1; }
 .fig i { display: block; height: 5px; margin: 0.45rem 0 0.55rem; overflow: hidden; background: var(--line); border-radius: 3px; }
 .fig i::before { content: ""; display: block; height: 100%; background: var(--learn); border-radius: 3px; transform: scaleX(var(--v)); transform-origin: 0 0; transition: transform 1.3s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .js .block:not(.is-on) .fig i::before { transform: scaleX(0); }
+.row--2 .fig { display: grid; flex: 1 1 100%; grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; align-items: center; }
+.row--2 .fig i { grid-area: 2 / 1 / 3 / 3; margin-bottom: 0.1rem; }
 
 /* ---------------- thesis: a short wire with two stops behind it and one ahead ---------------- */
 .thesis { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }

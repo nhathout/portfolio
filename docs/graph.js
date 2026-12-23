@@ -5,6 +5,15 @@
 (() => {
     'use strict';
 
+    // Some previewers add the stylesheet late. Everything below measures the page,
+    // so it waits until the styles are there.
+    function begin() {
+        if (getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()) start();
+        else setTimeout(begin, 30);
+    }
+
+    function start() {
+
     const root = document.documentElement;
     const $ = (sel, from = document) => from.querySelector(sel);
     const $$ = (sel, from = document) => Array.from(from.querySelectorAll(sel));
@@ -1650,4 +1659,7 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(relay);
 
     $('#copyrightYear').textContent = `2024-${new Date().getFullYear()}`;
+    }
+
+    begin();
 })();

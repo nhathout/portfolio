@@ -179,7 +179,10 @@ html:not(.js) .js-only { display: none !important; }
 .hero__first { white-space: nowrap; }
 .hero__role { color: var(--red); font: 700 clamp(1.6rem, 1.3rem + 1.4vw, 2.4rem)/1.05 var(--display); font-stretch: 76%; letter-spacing: -.005em; }
 .hero__brief { max-width: 36.5rem; color: var(--ink); font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
-.hero__brief a, .hero__text p a { text-decoration-color: var(--paint); text-decoration-thickness: 2px; }
+.hero__brief a { display: block; width: fit-content; text-decoration: none; }
+.hero__brief a:hover { text-decoration: underline; text-decoration-color: var(--paint); }
+.hero__text p a { text-decoration-color: var(--muted); text-decoration-thickness: 1px; }
+.hero__text p a:hover { color: var(--ink); text-decoration-color: var(--paint); text-decoration-thickness: 2px; }
 .now { display: grid; gap: .1rem; }
 .now a { display: inline-flex; align-items: center; gap: .7rem; min-height: 32px; color: var(--ink); font-weight: 600; text-decoration: none; }
 .now a:hover { text-decoration: underline; }
@@ -190,7 +193,7 @@ html:not(.js) .js-only { display: none !important; }
 .rig__hint { color: var(--ink); font-weight: 500; }
 .rig__count { color: var(--muted); font-size: .9375rem; }
 .rig__joints { display: flex; gap: .2rem 1.1em; color: var(--muted); font: 500 .8125rem/1.5 "IBM Plex Mono", ui-monospace, monospace; white-space: pre; }
-html:not(.rig-on) .rig__bar, .rig-on .rig__note, .rig__note:empty { display: none; }
+html:not(.rig-on) .rig__joints, html:not(.rig-on) .rig__bar, .rig-on .rig__note, .rig__note:empty { display: none; }
 .rig__note { color: var(--muted); font-size: .9375rem; text-align: center; }
 .hero__keys .key { padding-inline: .85rem; }
 .rig-on .rig__still { display: none; }
@@ -205,7 +208,7 @@ html:not(.rig-on) .rig__bar, .rig-on .rig__note, .rig__note:empty { display: non
   .rig-on .rig__view { position: relative; height: clamp(250px, 74vw, 420px); margin-inline: -1.25rem; }
   .rig__still { width: min(100%, 460px); height: auto; margin-inline: auto; }
   .rig__bar { gap: .55rem .9rem; }
-  .rig__joints { width: 100%; justify-content: space-between; gap: 0; font-size: clamp(.58rem, 2.6vw, .8125rem); }
+  .rig__joints { margin-top: .5rem; justify-content: space-between; gap: 0; font-size: clamp(.58rem, 2.6vw, .8125rem); }
   .now a { min-height: 40px; }
 }
 @media (max-width: 460px) {
@@ -220,9 +223,9 @@ html:not(.rig-on) .rig__bar, .rig-on .rig__note, .rig__note:empty { display: non
 @media (min-width: 1000px) {
   .hero { display: grid; grid-template-columns: minmax(0, 47%) 1fr; grid-template-rows: repeat(5, auto); align-content: center; align-items: start; min-height: calc(100svh - var(--header)); padding-block: 1rem 2.4rem; column-gap: 2rem; }
   .hero > * { grid-column: 1; }
-  .hero h1 { font-size: clamp(6.6rem, min(14vw, 22vh), 16rem); }
+  .hero h1 { font-size: clamp(6.6rem, min(14vw, 20.5vh), 16rem); }
   .hero__role { margin-top: 1rem; }
-  .hero__brief { margin-top: .5rem; }
+  .hero__brief { margin-top: .55rem; }
   .hero__text { display: grid; gap: .7rem; max-width: 36.5rem; margin-top: .55rem; }
   .hero__keys { margin-top: 1.2rem; }
   .hero > .rig { grid-column: 2; grid-row: 1 / span 5; align-self: end; max-height: calc(100svh - var(--header) - 4rem); }

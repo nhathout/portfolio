@@ -326,11 +326,13 @@
     const path = { samples: [], length: 0, drawn: 0 };
     function layoutRoute() {
         const box = route.getBoundingClientRect();
+        if (!box.height) return;
         const gutter = parseFloat(getComputedStyle(route).getPropertyValue('--gutter'));
         const points = stops.map((stop, i) => ({
             x: gutter * (i % 2 ? 0.7 : 0.3),
             y: $('.role__logo', stop).getBoundingClientRect().top - box.top + 22
         }));
+        if (!points[0].y) return;
         let d = `M${points[0].x} 0L${points[0].x} ${points[0].y}`;
         points.slice(1).forEach((p, i) => {
             const q = points[i];
@@ -494,20 +496,6 @@
         }).join('');
     }
     watch(graph, seen => graph.classList.toggle('is-live', seen));
-
-    // ---------------- the pixel portrait: its scripts load once it is about two screens away ----------------
-    const portrait = $('#aboutPortrait');
-    const nearPortrait = new IntersectionObserver(seen => {
-        if (!seen[0].isIntersecting) return;
-        nearPortrait.disconnect();
-        ['pixel-kit.js?v=28', 'about-portrait.js?v=28'].forEach(src => {
-            const script = element('script');
-            script.async = false;
-            script.src = src;
-            document.body.append(script);
-        });
-    }, { rootMargin: '1600px 0px' });
-    nearPortrait.observe(portrait);
 
     // ---------------- quick note: opens a draft in the visitor's own mail app ----------------
     const note = $('#note');

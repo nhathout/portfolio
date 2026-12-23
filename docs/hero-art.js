@@ -240,7 +240,7 @@
                 orb: { x: 0.8, y: 0.16, r: 0, glow: '#fffbe8', glowR: 0.32 },
                 ridges: [
                     { base: 0.65, amp: 0.09, freq: 70, side: 0.13, ramp: ['#a9cdd2', '#b8d8db', '#c7e1e2'], snow: '#eef8f8', depth: 0.12 },
-                    { base: 0.715, amp: 0.065, freq: 52, side: 0.11, ramp: ['#8fbfba', '#a1cbc4', '#b3d6ce'], depth: 0.25, dome: 0.17 },
+                    { base: 0.715, amp: 0.065, freq: 52, side: 0.11, ramp: ['#8fbfba', '#a1cbc4', '#b3d6ce'], depth: 0.25, dome: 0.29 },
                     { base: 0.78, amp: 0.045, freq: 40, side: 0.08, ramp: ['#6aa699', '#7cb3a5', '#8fc0b1'], pines: 0.34, depth: 0.45 },
                     { base: 0.84, amp: 0.03, freq: 30, side: 0.05, ramp: ['#46877a', '#559486', '#66a293'], pines: 0.44, depth: 0.7 },
                     { base: 0.9, amp: 0.016, freq: 26, side: 0.025, ramp: ['#2c6a5e', '#357466', '#418072'], grass: true, depth: 1 }
@@ -256,7 +256,7 @@
                 orb: { x: 0.8, y: 0.17, r: 9, glow: '#6f92d8', glowR: 0.13, moon: ['#fdfaf0', '#e8e2c8', '#cfc6a6'] },
                 ridges: [
                     { base: 0.65, amp: 0.09, freq: 70, side: 0.13, ramp: ['#0f2140', '#132849', '#173052'], snow: '#2b4874', depth: 0.12 },
-                    { base: 0.715, amp: 0.065, freq: 52, side: 0.11, ramp: ['#0c1a34', '#10203c', '#142744'], depth: 0.25, dome: 0.17 },
+                    { base: 0.715, amp: 0.065, freq: 52, side: 0.11, ramp: ['#0c1a34', '#10203c', '#142744'], depth: 0.25, dome: 0.29 },
                     { base: 0.78, amp: 0.045, freq: 40, side: 0.08, ramp: ['#09142a', '#0c1931', '#0f1f39'], pines: 0.34, depth: 0.45 },
                     { base: 0.84, amp: 0.03, freq: 30, side: 0.05, ramp: ['#060e20', '#091327', '#0c182e'], pines: 0.44, depth: 0.7 },
                     { base: 0.9, amp: 0.016, freq: 26, side: 0.025, ramp: ['#040a18', '#060d1d', '#081122'], grass: true, depth: 1 }
@@ -492,6 +492,156 @@
             fade: null
         };
         const pointer = { x: -1, active: false };
+
+        // -------------------------------------------------------------
+        //  The places I've lived stand on the hills. On a wide screen all
+        //  six are there and the robot drives from one to the next; on a
+        //  phone they come up in pairs. Each one is also a link to its
+        //  stop on the tour further down.
+        // -------------------------------------------------------------
+        const SW = 20;
+        const SH = 24;
+        const marks = [];
+        let marksOn = false;
+        let pairs = false;
+        let pair = 0;
+        let pairClock = 0;
+        let visit = -1;
+
+        const sprite = paintIt => {
+            const c = document.createElement('canvas');
+            c.width = SW;
+            c.height = SH;
+            paintIt(c.getContext('2d'));
+            return c;
+        };
+        // paler, as things are that stand further away
+        const tinted = (full, theme) => sprite(g => {
+            g.drawImage(full, 0, 0);
+            g.globalCompositeOperation = 'source-atop';
+            g.globalAlpha = theme === 'dark' ? 0.72 : 0.42;
+            g.fillStyle = theme === 'dark' ? '#16294a' : '#a9cfc5';
+            g.fillRect(0, 0, SW, SH);
+        });
+
+        function initMarks() {
+            const home = window.homePlaces;
+            if (!home || marks.length) return;
+            const layer = document.createElement('nav');
+            layer.className = 'hero-marks';
+            layer.setAttribute('aria-label', "Places I've lived");
+            [0, 1, 2, 3, 5, 7].forEach(stopIndex => {
+                const stop = home.stops[stopIndex];
+                const rows = home.sprites[stop.sprite];
+                if (!rows) return;
+                // the windmill has a second frame, so its sails turn
+                const looks = [rows, home.sprites[`${stop.sprite}_b`]].filter(Boolean).map(art => {
+                    const full = sprite(g => home.paint(g, art));
+                    return { full, light: tinted(full, 'light'), dark: tinted(full, 'dark') };
+                });
+                const foot = rows.reduce((last, row, y) => (/[^.]/.test(row) ? y : last), 0) + 1;
+                const link = document.createElement('a');
+                link.className = 'hero-mark';
+                link.href = '#aboutTour';
+                const label = document.createElement('span');
+                label.className = 'hero-mark__say px px--s';
+                const name = document.createElement('b');
+                name.textContent = stopIndex === 7 ? 'Boston' : stop.country;
+                const line = document.createElement('span');
+                line.textContent = stopIndex === 7 ? 'Home base' : stop.title;
+                label.append(name, line);
+                link.append(label);
+                const mark = { link, looks, foot, x: 0, up: 0, glow: 0, on: false, held: false, show: false };
+                link.addEventListener('pointerenter', () => { mark.held = true; });
+                link.addEventListener('pointerleave', () => { mark.held = false; });
+                link.addEventListener('focus', () => { mark.held = true; });
+                link.addEventListener('blur', () => { mark.held = false; });
+                link.addEventListener('click', event => {
+                    event.preventDefault();
+                    document.dispatchEvent(new CustomEvent('tour:show', { detail: stopIndex }));
+                });
+                layer.append(link);
+                marks.push(mark);
+            });
+            panel.append(layer);
+            marksOn = true;
+            placeMarks();
+        }
+
+        function placeMarks() {
+            if (!marksOn || !scene) return;
+            const copy = panel.querySelector('.hero__copy').getBoundingClientRect();
+            const room = (panel.clientWidth - copy.width) / 2 / unit;   // free art pixels beside the text
+            const each = room / 3;
+            pairs = each < SW + 5;
+            marks.forEach((mark, i) => {
+                let cx;
+                if (pairs) cx = i % 2 ? W - Math.max(SW * 0.7, W * 0.13) : Math.max(SW * 0.7, W * 0.13);
+                else cx = i < 3 ? each * (i + 0.5) : W - room + each * (i - 3 + 0.5);
+                mark.x = Math.round(cx - SW / 2);
+                mark.layer = pairs ? 3 : 2;
+                const { crest } = scene.ridges[mark.layer];
+                let ground = 0;
+                for (let x = 3; x < SW - 3; x += 1) ground = Math.max(ground, crest[clamp(mark.x + M + x, 0, crest.length - 1)]);
+                mark.y = ground + 1;
+                mark.show = pairs ? (i >> 1) === pair : true;
+                mark.link.hidden = !mark.show;
+                Object.assign(mark.link.style, {
+                    left: `${mark.x * unit}px`,
+                    top: `${(mark.y - mark.foot) * unit}px`,
+                    width: `${SW * unit}px`,
+                    height: `${mark.foot * unit}px`
+                });
+                mark.link.classList.toggle('is-low', pairs);
+                // name tags open away from the text and the screen edge
+                mark.link.dataset.side = ['start', 'mid', 'end', 'start', 'mid', 'end'][i];
+                if (reducedMotion) mark.up = mark.show ? 1 : 0;
+            });
+        }
+
+        function stepMarks(dt) {
+            if (!marksOn) return;
+            if (pairs) {
+                pairClock += dt;
+                if (pairClock > 5.5 && !marks.some(mark => mark.held)) {
+                    pairClock = 0;
+                    pair = (pair + 1) % 3;
+                    marks.forEach((mark, i) => {
+                        mark.show = (i >> 1) === pair;
+                        mark.link.hidden = !mark.show;
+                    });
+                }
+            }
+            const robot = state.bot.x * W + 6;
+            marks.forEach((mark, i) => {
+                const wait = pairs || state.t > 0.5 + i * 0.16;
+                mark.up = clamp(mark.up + (mark.show && wait ? dt * 2.2 : -dt * 4), 0, 1);
+                const near = !pairs && Math.abs(robot - (mark.x + SW / 2)) < SW * 0.62;
+                const on = mark.show && (mark.held || near || pairs);
+                mark.glow = clamp(mark.glow + (on ? dt * 5 : -dt * 3), 0, 1);
+                if (on === mark.on) return;
+                mark.on = on;
+                mark.link.classList.toggle('is-on', on);
+            });
+        }
+
+        function drawMarks(c, S, layer, dx, dy) {
+            marks.forEach(mark => {
+                if (mark.layer !== layer || mark.up <= 0) return;
+                // it grows out of the hill, a row of pixels at a time
+                const h = Math.max(1, Math.round(mark.foot * (1 - (1 - mark.up) ** 2)));
+                const x = mark.x + dx;
+                const y = mark.y - h + dy;
+                const look = mark.looks[Math.floor(state.t * 2.5) % mark.looks.length];
+                c.drawImage(look[S.theme], 0, 0, SW, h, x, y, SW, h);
+                if (mark.glow > 0 || reducedMotion) {
+                    c.globalAlpha = reducedMotion && !mark.glow ? 0.6 : mark.glow;
+                    c.drawImage(look.full, 0, 0, SW, h, x, y, SW, h);
+                    c.globalAlpha = 1;
+                }
+            });
+        }
+
         const rnd = rng(77);
 
         function resize() {
@@ -510,6 +660,7 @@
             canvas.style.height = `${H * unit}px`;
             cache.clear();
             scene = build(isDark() ? 'dark' : 'light');
+            placeMarks();
             draw();
         }
 
@@ -591,6 +742,7 @@
             }
             S.ridges.forEach((R, i) => {
                 c.drawImage(R.c, -M + par(R.depth), sink(R.depth));
+                drawMarks(c, S, i, par(R.depth), sink(R.depth));
                 const m = S.mist[i - 1];
                 if (m) {
                     const x = -(((t * m.speed) % 80) + 80) % 80 + par(R.depth);
@@ -675,16 +827,22 @@
             else {
                 bot.idle -= dt;
                 if (bot.idle <= 0) {
-                    bot.target = 0.06 + rnd() * 0.86;
-                    bot.idle = 5 + rnd() * 7;
+                    // from one place to the next, in the order I lived there
+                    const stops = marksOn && !pairs ? marks : null;
+                    if (stops) {
+                        visit = (visit + 1) % stops.length;
+                        bot.target = clamp((stops[visit].x + SW / 2 - 6) / W, 0.02, 0.96);
+                    } else bot.target = 0.3 + rnd() * 0.4;
+                    bot.idle = stops ? 3.5 + Math.abs(bot.target - bot.x) * 11 : 5 + rnd() * 7;
                 }
             }
             const gap = bot.target - bot.x;
-            const want = Math.abs(gap) < 0.01 ? 0 : Math.sign(gap) * Math.min(0.045, Math.abs(gap) * 1.5 + 0.01);
+            const want = Math.abs(gap) < 0.01 ? 0 : Math.sign(gap) * Math.min(0.1, Math.abs(gap) * 1.5 + 0.01);
             bot.vx += (want - bot.vx) * Math.min(1, dt * 4);
             bot.x += bot.vx * dt;
             if (Math.abs(bot.vx) > 0.004) bot.face = Math.sign(bot.vx);
             if (bot.hop > 0) bot.hop = bot.hop >= 1 ? 0 : bot.hop + dt * 2.2;
+            stepMarks(dt);
 
             state.planes = state.planes.filter(p => {
                 p.age += dt;
@@ -733,6 +891,12 @@
         }
 
         resize();
+        // about.js brings the places; it runs after this file
+        if (window.homePlaces) initMarks();
+        else document.addEventListener('DOMContentLoaded', () => {
+            initMarks();
+            draw();
+        });
         const runner = loop(panel, step, { fps: 30, margin: '0px' });
         let resizeTimer = 0;
         window.addEventListener('resize', () => {

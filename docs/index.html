@@ -23,10 +23,10 @@
   <meta content="https://noahhathout.com/assets/opt/og-card.jpg" name="twitter:image"/>
   <link href="assets/images/pixelme-icon.png" rel="icon" type="image/png"/>
   <link href="assets/images/pixelme-touch.png" rel="apple-touch-icon"/>
-  <link href="assets/css/site.css?v=2026-12-23b" rel="stylesheet"/>
-  <link href="assets/css/about.css?v=2026-12-23b" rel="stylesheet"/>
-  <link href="assets/css/skills.css?v=2026-12-23b" rel="stylesheet"/>
-  <link href="assets/css/home.css?v=2026-12-23b" rel="stylesheet"/>
+  <link href="assets/css/site.css?v=2026-12-23c" rel="stylesheet"/>
+  <link href="assets/css/about.css?v=2026-12-23c" rel="stylesheet"/>
+  <link href="assets/css/skills.css?v=2026-12-23c" rel="stylesheet"/>
+  <link href="assets/css/home.css?v=2026-12-23c" rel="stylesheet"/>
   <script type="application/ld+json">
    {
      "@context": "https://schema.org",
@@ -120,6 +120,17 @@
     <a class="hero-scroll" href="#projects">See the robots<i aria-hidden="true"></i></a>
    </section>
 
+   <!-- THE SHORT VERSION: four links for someone in a hurry -->
+   <section aria-labelledby="glanceTitle" class="glance wrap" id="glance">
+    <h2 class="glance__title" id="glanceTitle">Short on time?</h2>
+    <ul class="glance__row">
+     <li><a class="glance__card px px--live" href="#thesis"><canvas aria-hidden="true" data-sprite-canvas="mortarboard" height="16" width="16"></canvas><b>Thesis done</b><span>M.S. in Robotics &amp; Autonomous Systems at Boston University, GPA 3.88. Defended and submitted.</span></a></li>
+     <li><a class="glance__card px px--live" href="#experience"><canvas aria-hidden="true" data-sprite-canvas="cobot" height="16" width="16"></canvas><b>3 times at Universal Robots</b><span>Boston, then Odense in Denmark, then North Reading for my thesis research.</span></a></li>
+     <li><a class="glance__card px px--live" data-timeline="umg" href="#experience"><canvas aria-hidden="true" data-sprite-canvas="gear" height="16" width="16"></canvas><b>Lead software engineer</b><span>Modernizing an industrial automation platform at UMG Technologies.</span></a></li>
+     <li><a class="glance__card px px--live" href="#aboutTour"><canvas aria-hidden="true" data-sprite-canvas="globe" height="16" width="16"></canvas><b>5 countries, 3 continents</b><span>Everywhere I've lived. My roots are in Egypt, Italy, and the U.S.</span></a></li>
+    </ul>
+   </section>
+
    <!-- ROBOTICS PROJECTS
         A card is an <article class="card">: picture or clip, name, one line, tags, links.
         .card__more holds the longer points; home.js shows them when the card is opened. -->
@@ -133,7 +144,7 @@
       <div class="card__body">
        <h3><button class="card__open" type="button">Pollux</button></h3>
        <p class="card__what">An autonomous robot that disinfects countertops without driving off the edge.</p>
-       <div class="meters"><div class="meter" style="--v:60%"><b>60%+</b><span>of the table covered in simulation</span><i aria-hidden="true"></i></div><div class="meter" style="--v:0%"><b>0</b><span>edge violations in simulation</span><i aria-hidden="true"></i></div></div>
+       <div class="meters"><div class="meter" style="--v:60%"><b>60%+</b><span>of the table covered in simulation</span><i aria-hidden="true"></i></div><div class="meter meter--plain"><b>0</b><span>edge violations in simulation</span></div></div>
        <div class="card__more"><ul><li>Designed a ROS 2 mobile robot that disinfects surfaces with UV-C LEDs while avoiding obstacles and cliffs.</li><li>Developed a custom PPO reward structure that reached over 60% coverage in simulation with zero edge violations.</li><li>Integrated ultrasonic and IMU sensing into a real-time perception stack on a Raspberry Pi 4B.</li></ul></div>
        <ul class="tags"><li>ROS 2</li><li>Reinforcement learning (PPO)</li><li>Raspberry Pi 4B</li><li>Senior design team, 2024 to 2025</li></ul>
        <div class="card__foot"><a class="btn px px--s" href="https://github.com/nhathout/pollux-AMR" rel="noopener" target="_blank"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg><span>Code<span class="vh"> for Pollux</span></span></a></div>
@@ -297,7 +308,7 @@
       </div>
       <ul class="ticks"><li>Led a computer vision project integrating depth-sensing cameras into collaborative robot workflows, and delivered a final live demo.</li><li>Built real-time, containerized robotics software with ROS 2, C++, Python, Docker, and NVIDIA's Nvblox and cuVSLAM.</li></ul>
      </li>
-     <li class="stop px px--live" data-kind="work" data-sprite="chip" data-role="urAp">
+     <li class="stop stop--minor px px--live" data-kind="work" data-sprite="chip" data-role="urAp">
       <div class="stop__top">
        <p class="stop__when">Nov 2023 – Jan 2024</p>
        <h3>Apprentice</h3>
@@ -316,7 +327,7 @@
       </div>
       <ul class="ticks"><li>Concentration in machine learning, with five Dean's List semesters.</li><li>Unity &amp; Social Quality Initiative, and intramural soccer and tennis.</li></ul>
      </li>
-     <li class="stop px px--live" data-kind="work" data-sprite="chalkboard">
+     <li class="stop stop--minor px px--live" data-kind="work" data-sprite="chalkboard">
       <div class="stop__top">
        <p class="stop__when">Jan 2023 – May 2023</p>
        <h3>Teaching Assistant</h3>
@@ -326,7 +337,7 @@
       <p>EK131, Intro to Engineering.</p>
       <details><summary>What I did</summary><ul class="ticks"><li>Held two weekly office hours for EK131, Intro to Engineering.</li><li>Built and maintained the lab's 3D printers.</li></ul></details>
      </li>
-     <li class="stop px px--live" data-kind="work" data-sprite="megaphone">
+     <li class="stop stop--minor px px--live" data-kind="work" data-sprite="megaphone">
       <div class="stop__top">
        <p class="stop__when">Oct 2022 – Jan 2023</p>
        <h3>Campus Representative</h3>
@@ -336,7 +347,7 @@
       <p>The face of the platform on campus.</p>
       <details><summary>What I did</summary><ul class="ticks"><li>Hosted virtual and in-person events at Boston University.</li><li>Promoted social good initiatives.</li></ul></details>
      </li>
-     <li class="stop px px--live" data-kind="work" data-sprite="bag">
+     <li class="stop stop--minor px px--live" data-kind="work" data-sprite="bag">
       <div class="stop__top">
        <p class="stop__when">May 2020 – Dec 2022</p>
        <h3>Founder &amp; Designer</h3>
@@ -346,7 +357,7 @@
       <p>Grip bands for athletes, from idea to store shelves.</p>
       <details><summary>What I did</summary><ul class="ticks"><li>Designed grip bands for several sports.</li><li>Sold them in local sporting goods stores, and gave half the profits to charity.</li></ul></details>
      </li>
-     <li class="stop px px--live" data-kind="school" data-sprite="school">
+     <li class="stop stop--minor px px--live" data-kind="school" data-sprite="school">
       <div class="stop__top">
        <p class="stop__when">Aug 2017 – Jun 2021</p>
        <h3>High school</h3>
@@ -728,19 +739,19 @@
   <dialog aria-label="Search and quick actions" class="pal px" id="palette"><input aria-controls="palList" aria-label="Search projects, sections and actions" autocomplete="off" placeholder="Where to?" spellcheck="false" type="text"/><ul id="palList" role="listbox"></ul></dialog>
   <div class="toast px px--s" id="toast" role="status"></div>
 
-  <script defer="" src="pixel-kit.js?v=2026-12-23b"></script>
-  <script defer="" src="site.js?v=2026-12-23b"></script>
-  <script defer="" src="locale.js?v=2026-12-23b"></script>
-  <script defer="" src="hero-art.js?v=2026-12-23b"></script>
-  <script defer="" src="home.js?v=2026-12-23b"></script>
-  <script defer="" src="tabletop.js?v=2026-12-23b"></script>
-  <script defer="" src="nodes.js?v=2026-12-23b"></script>
-  <script defer="" src="timeline.js?v=2026-12-23b"></script>
-  <script defer="" src="about-portrait.js?v=2026-12-23b"></script>
-  <script defer="" src="about.js?v=2026-12-23b"></script>
-  <script defer="" src="skills.js?v=2026-12-23b"></script>
-  <script defer="" src="tv-channels.js?v=2026-12-23b"></script>
-  <script defer="" src="contact.js?v=2026-12-23b"></script>
-  <script defer="" src="egg.js?v=2026-12-23b"></script>
+  <script defer="" src="pixel-kit.js?v=2026-12-23c"></script>
+  <script defer="" src="site.js?v=2026-12-23c"></script>
+  <script defer="" src="locale.js?v=2026-12-23c"></script>
+  <script defer="" src="hero-art.js?v=2026-12-23c"></script>
+  <script defer="" src="home.js?v=2026-12-23c"></script>
+  <script defer="" src="tabletop.js?v=2026-12-23c"></script>
+  <script defer="" src="nodes.js?v=2026-12-23c"></script>
+  <script defer="" src="timeline.js?v=2026-12-23c"></script>
+  <script defer="" src="about-portrait.js?v=2026-12-23c"></script>
+  <script defer="" src="about.js?v=2026-12-23c"></script>
+  <script defer="" src="skills.js?v=2026-12-23c"></script>
+  <script defer="" src="tv-channels.js?v=2026-12-23c"></script>
+  <script defer="" src="contact.js?v=2026-12-23c"></script>
+  <script defer="" src="egg.js?v=2026-12-23c"></script>
  </body>
 </html>

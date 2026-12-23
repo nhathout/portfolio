@@ -1037,7 +1037,8 @@
             maxShift = Math.max(0, track.offsetWidth + sidePadding - viewport.clientWidth);
             travel = 0;
             if (mode === 'pin') {
-                travel = maxShift;
+                // the cards move a little faster than the page, so the flight takes less scrolling
+                travel = Math.round(maxShift * 0.72);
                 tour.style.height = `${pin.offsetHeight + travel}px`;
                 // the strip may have snapped sideways before it was pinned; the slide starts at 0
                 viewport.scrollLeft = 0;
@@ -1136,6 +1137,12 @@
             }, { threshold: 0.15 }).observe(tour);
         }
 
+        // the landmarks on the landing page link here
+        document.addEventListener('tour:show', event => {
+            if (mode !== 'pin') tour.scrollIntoView({ block: 'start' });
+            goToStop(event.detail);
+        });
+
         applyMode();
         // fonts and lazy images can change the panel height after first layout
         window.addEventListener('load', applyMode, { once: true });
@@ -1170,11 +1177,11 @@
             body.append(title, text);
             if (quest.link) {
                 const link = document.createElement('a');
-                link.className = 'about-quest__action';
+                link.className = 'about-quest__action btn px px--s';
                 link.href = quest.link.href;
                 link.target = '_blank';
                 link.rel = 'noopener noreferrer';
-                link.textContent = `${quest.link.label} ↗`;
+                link.textContent = quest.link.label;
                 body.appendChild(link);
             }
 
@@ -1196,6 +1203,9 @@
             }
         });
     }
+
+    // hero-art.js puts these on the hills of the landing page
+    window.homePlaces = { sprites: SPRITES, stops: aboutStops, paint };
 
     initDeck();
     initTour();

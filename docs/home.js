@@ -46,7 +46,7 @@
 
     // ---------------- things below the fold rise into place once ----------------
     if (!reducedMotion && 'IntersectionObserver' in window) {
-        const rising = $$('.rv, .card, .stop').filter(el => el.getBoundingClientRect().top > innerHeight * 0.92);
+        const rising = $$('.rv, .card, .stop, .glance li').filter(el => el.getBoundingClientRect().top > innerHeight * 0.92);
         const watcher = new IntersectionObserver(entries => {
             entries.filter(entry => entry.isIntersecting).forEach((entry, i) => {
                 const el = entry.target;
@@ -64,6 +64,12 @@
         // something the keyboard reaches early must be visible
         document.addEventListener('focusin', event => event.target.closest('.rv-wait')?.classList.remove('rv-wait'));
     }
+
+    // the short version can point at one stop on the timeline
+    $$('a[data-timeline]').forEach(link => link.addEventListener('click', event => {
+        event.preventDefault();
+        document.dispatchEvent(new CustomEvent('timeline:show', { detail: link.dataset.timeline }));
+    }));
 
     // ---------------- resume pop-up ----------------
     (() => {

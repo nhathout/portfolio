@@ -185,6 +185,24 @@
             '.DDDDDDDDDDDDD..',
             '................'
         ],
+        globe: [
+            '................',
+            '.....DDDDDD.....',
+            '...DDsssggsDD...',
+            '..DssggggggssD..',
+            '..DsggggggsssD..',
+            '.DssgggggsssssD.',
+            '.DsssgggsssggsD.',
+            '.DssssgssssgggD.',
+            '.DsssssssssgggD.',
+            '.DbsssgggsssggD.',
+            '.DbbssggggssssD.',
+            '..DbbsggggsssD..',
+            '..DbbbsggsssbD..',
+            '...DDbbsssbDD...',
+            '.....DDDDDD.....',
+            '................'
+        ],
         walk_0: [
             '...kkkkkk...',
             '..kkMkkkMkk.',

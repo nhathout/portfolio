@@ -344,6 +344,66 @@
   to { transform: translateY(16vh); opacity: 0.15; }
 }
 
+/* ---------------- the places on the hills (hero-art.js draws them) ---------------- */
+.hero__drift { position: relative; z-index: 2; max-width: 100%; }
+
+.hero-marks {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hero-mark {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.hero-mark__say {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  display: grid;
+  width: max-content;
+  max-width: 10.5rem;
+  padding: 0.35rem 0.6rem 0.4rem;
+  background: var(--surface-strong);
+  color: var(--ink-soft);
+  font-size: 0.7rem;
+  line-height: 1.35;
+  text-align: left;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 8px;
+  transition: opacity 120ms ease, translate 180ms steps(3, end), visibility 0s linear 180ms;
+}
+
+.hero-mark__say b { color: var(--ink); font-size: 0.82rem; }
+.hero-mark[data-side="start"] .hero-mark__say { left: 0; }
+.hero-mark[data-side="mid"] .hero-mark__say { left: 50%; margin-left: -4.6rem; }
+.hero-mark[data-side="end"] .hero-mark__say { right: 0; }
+
+.hero-mark:is(.is-on, :hover, :focus-visible) .hero-mark__say {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0s;
+}
+
+/* on a phone: just the name, on the ground under it */
+.hero-mark.is-low .hero-mark__say {
+  top: calc(100% + 5px);
+  bottom: auto;
+  left: 50%;
+  right: auto;
+  margin: 0;
+  padding: 0.1rem 0.4rem;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.hero-mark.is-low .hero-mark__say span { display: none; }
+.hero-mark.is-low .hero-mark__say b { font-size: 0.7rem; }
+
 /* ---------------- the resume pop-up ---------------- */
 .resume-pop {
   position: fixed;
@@ -638,6 +698,66 @@
   width: 8px;
   height: 8px;
   background: var(--accent);
+}
+
+/* ================================================================== */
+/*  The short version                                                 */
+/* ================================================================== */
+.glance { padding-top: clamp(1.6rem, 1rem + 2vw, 2.8rem); }
+
+.glance__title {
+  margin-bottom: 1rem;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.glance__row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.3rem;
+}
+
+.glance__card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 0.9rem;
+  align-content: start;
+  align-items: center;
+  height: calc(100% - 6px);
+  margin: 3px;
+  padding: 1.05rem 1.1rem 1.15rem;
+  background: var(--surface-strong);
+}
+
+.glance__card canvas {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+
+.glance__card b {
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.glance__card span {
+  grid-column: 1 / -1;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.glance__card:is(:hover, :focus-visible) canvas { animation: tray 520ms steps(5, end); }
+
+@media (max-width: 1080px) {
+  .glance__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .glance__row { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
 }
 
 /* a figure from the project with a bar of ten pixels */
@@ -1167,6 +1287,23 @@
   0%, 60% { background: color-mix(in srgb, var(--accent-warm) 40%, var(--surface-strong)); }
 }
 
+/* short early roles: one row each on a wide screen */
+@media (min-width: 821px) {
+  .stop--minor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 0 2rem;
+    align-items: start;
+    padding-block: 1rem 1.05rem;
+  }
+
+  .stop--minor .stop__top { grid-row: 1 / span 2; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.1rem; }
+  .stop--minor :is(.stop__when, h3, .stop__org) { grid-column: 2; }
+  .stop--minor .stop__logo { grid-column: 1; }
+  .stop--minor > p { margin-top: 0.1rem; }
+  .stop--minor details { grid-column: 2; margin-top: 0.2rem; }
+}
+
 .stop a:not(.btn),
 .text a:not(.btn) {
   color: var(--accent-strong);
@@ -1343,6 +1480,10 @@ html.darkmode .thesis__stamp { border-color: #ff9fb0; color: #ff9fb0; }
 #about :is(.about-stop, .about-quest, .about-portrait__btn):is(:hover, :focus-visible),
 #about .about-stop.is-active,
 #about .about-portrait__btn[aria-pressed="true"] { --px-c: var(--px-frame-hover); }
+/* the colours of the sky until the portrait is painted */
+#about .about-portrait .about-portrait__frame { background: linear-gradient(#2a1c4a, #7a3568 38%, #ef8a4e 56%, #3a2148 60%, #140f28); }
+#about .about-portrait[data-mode="night"] .about-portrait__frame { background: linear-gradient(#060818, #19244c 38%, #415678 56%, #10162c 60%, #06070f); }
+
 #about :is(.about-stop__scene, .about-quest__art, .about-route__pin, .about-stop__region, .about-stop__stamp, .about-tour__dot) { border-radius: 0; }
 
 .arcade {
@@ -1591,6 +1732,7 @@ html.darkmode .thesis__stamp { border-color: #ff9fb0; color: #ff9fb0; }
   .product,
   .arcade { grid-template-columns: minmax(0, 1fr); }
 
+  .meters { grid-template-columns: minmax(0, 1fr); }
   .card--lead .card__media { min-height: 0; aspect-ratio: 1 / 1; max-height: 70svh; width: 100%; }
   .board { min-height: 400px; }
 }
@@ -1606,6 +1748,10 @@ html.darkmode .thesis__stamp { border-color: #ff9fb0; color: #ff9fb0; }
   .awards { grid-template-columns: minmax(0, 1fr); }
 
   .card p, .card__more li, .ticks li, .stop > p { font-size: 0.92rem; }
+  /* on a phone the details wait in the pop-up, as on every other card */
+  .js .card--lead .card__more { display: none; }
+  .table__read { flex-wrap: wrap; gap: 0.4rem 0.9rem; }
+  .table__read > span { white-space: nowrap; }
   .table__head, .table__foot { padding-inline: 1rem; }
   .table__stage { height: 320px; }
   .table__foot .btn { flex: 1 1 auto; }

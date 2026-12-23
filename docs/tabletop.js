@@ -40,6 +40,7 @@
     let driving = false;
     let finished = 0;
     let stuck = false;
+    let boxed = false;      // things around it leave it little room
     let aim = null;         // where the finger or mouse points while driving
     let sayTimer = 0;
     const keys = new Set();
@@ -70,7 +71,29 @@
         free = new Uint8Array(n);
         goal = new Uint8Array(n);
         for (let i = 0; i < n; i += 1) free[i] = fits(cx(i), cy(i)) ? 1 : 0;
-        for (let i = 0; i < n; i += 1) if (free[i]) around(i, j => { goal[j] = 1; });
+        // only the part it can drive to counts: a corner behind a mug is not its job
+        const seen = new Uint8Array(n);
+        let open = 0;
+        let reach = 0;
+        const queue = [cellAt(bot.x, bot.y)];
+        seen[queue[0]] = 1;
+        while (queue.length) {
+            const i = queue.pop();
+            reach += 1;
+            around(i, j => { goal[j] = 1; });
+            const x = i % cols;
+            const y = Math.floor(i / cols);
+            [[1, 0], [0, 1], [-1, 0], [0, -1]].forEach(([dx, dy]) => {
+                const nx = x + dx;
+                const ny = y + dy;
+                const j = ny * cols + nx;
+                if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || seen[j] || !free[j]) return;
+                seen[j] = 1;
+                queue.push(j);
+            });
+        }
+        for (let i = 0; i < n; i += 1) open += free[i];
+        boxed = open > 0 && reach < open * 0.3;
         goals = goal.reduce((sum, v) => sum + v, 0);
         bot.next = null;
         finished = 0;
@@ -161,7 +184,7 @@
             if (bot.next === null) {
                 const step = route();
                 if (step === -1) {
-                    if (count() >= 0.999) {
+                    if (count() >= 0.999 && !boxed) {
                         finished = 2.4;
                         say('All clean, and still on the table.', 2400);
                     } else if (!stuck) {

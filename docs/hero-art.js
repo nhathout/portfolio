@@ -614,11 +614,12 @@
                 }
             }
             const robot = state.bot.x * W + 6;
+            const held = marks.some(mark => mark.held);     // one name tag at a time
             marks.forEach((mark, i) => {
                 const wait = pairs || state.t > 0.5 + i * 0.16;
                 mark.up = clamp(mark.up + (mark.show && wait ? dt * 2.2 : -dt * 4), 0, 1);
                 const near = !pairs && Math.abs(robot - (mark.x + SW / 2)) < SW * 0.62;
-                const on = mark.show && (mark.held || near || pairs);
+                const on = mark.show && (mark.held || pairs || (near && !held));
                 mark.glow = clamp(mark.glow + (on ? dt * 5 : -dt * 3), 0, 1);
                 if (on === mark.on) return;
                 mark.on = on;

@@ -461,74 +461,36 @@ const projectCategories = [
 ];
 const projectEntries = [
     {
-        id: 'thesis',
-        title: "Master's Thesis",
-        categories: ['robotics', 'ai'],
-        description: 'M.S. thesis, defended in December 2026. The title, visuals, summary, and links unlock once it is published.',
-        upcoming: {
-            label: 'Thesis defended',
-            note: 'Defended Dec 2026. This block unlocks once the thesis is published.',
-            placeholderMark: '?'
-        },
-        links: []
-    },
-    {
-        id: 'untitled-game',
-        title: 'Untitled Game',
-        categories: ['games', 'software'],
-        description: 'My first video game: a 3D title in Godot 4, built with an AI-assisted workflow and its own automated test suite. The concept stays under wraps until it is ready to show.',
-        tags: ['Godot 4', 'GDScript', '3D'],
-        upcoming: {
-            label: 'In development',
-            note: 'Codename redacted. Unlocks at announcement.',
-            placeholderMark: 'P1'
-        },
-        links: []
-    },
-    {
-        id: 'sunny',
-        title: 'Sunny',
-        subtitle: 'Local-first multi-agent assistant',
-        categories: ['ai', 'software'],
-        status: 'private',
-        description: 'A crew of AI agents that runs on my PC on a schedule: each one does a chore, files an honest report, and never acts on the outside world without my approval.',
-        terminal: [
-            ['07:00', 'crew wakes (task scheduler)', ''],
-            ['07:01', 'backups', 'ok'],
-            ['07:03', 'repo health', '2 warn'],
-            ['07:09', 'research', 'report filed'],
-            ['07:12', 'captain', 'digest ready'],
-            ['', 'model: local · spent $0.00', '']
-        ],
+        id: 'pollux',
+        title: 'Pollux',
+        categories: ['robotics', 'ai', 'embedded'],
+        description: 'An autonomous countertop-cleaning robot with reinforcement learning to avoid cliffs and obstacles.',
+        video: 'assets/opt/pollux.mp4',
+        poster: 'assets/opt/pollux-poster.webp',
         details: [
-            'Specialist agents wake on a schedule (Windows Task Scheduler can wake the PC from sleep), do one job each, and write a structured report; a captain agent turns them into a single daily digest.',
-            'Local-first: runs on local models through Ollama by default and escalates to Claude only where it is worth it, inside a monthly budget that falls back to local models on its own.',
-            'Anything that touches the outside world goes through an approval queue first.',
-            'A pixel-art control room UI that only shows what the harness can actually prove from real process and file state.',
-            'Python 3.12, pydantic, httpx, and the Claude Agent SDK, backed by 1,400+ pytest tests.'
+            'ROS 2 mobile robot that disinfects surfaces with UV-C LEDs while avoiding obstacles and cliffs.',
+            'Custom PPO reward structure reaching 60%+ simulated coverage with zero edge violations.',
+            'Ultrasonic and IMU sensing in a real-time perception stack on a Raspberry Pi 4B.'
         ],
-        tags: ['Python', 'Multi-agent', 'Ollama', 'Claude Agent SDK', 'pytest'],
-        links: []
-    },
-    {
-        id: 'umgtinc-website',
-        title: 'UMG Technologies Website',
-        subtitle: 'umgtinc.com',
-        categories: ['software'],
-        status: 'live',
-        description: 'The corporate site for UMG Technologies, the industrial-automation company where I lead software. I designed, built, and deployed it on my own: product and industry pages up front, and a customer portal for software delivery behind the login.',
-        video: 'assets/opt/umgtinc.mp4',
-        poster: 'assets/opt/umgtinc-poster.webp',
-        details: [
-            'Solo build, 200+ commits since June 2025: 30+ pages covering the pin-insertion product line (spec tables, photo galleries), six industries, careers, and contact.',
-            'Plain HTML, CSS, and JavaScript with no build step; sized in rem so it keeps its proportions from phones up to 2560px monitors, plus a language menu that translates the page in place.',
-            'Customer accounts on an AWS Amplify Gen 2 backend (Cognito, AppSync, S3, Lambda): customers register their machines and receive one-time, time-limited software downloads.',
-            'An internal dashboard where employees send releases, manage team roles, and share files.',
-            'The code is company property, so the repository is private.'
-        ],
-        tags: ['HTML', 'CSS', 'JavaScript', 'AWS Amplify', 'Cognito'],
+        tags: ['ROS 2', 'PPO (RL)', 'Raspberry Pi 4B'],
         links: [
-            { label: 'Live', href: 'https://www.umgtinc.com/' }
+            { label: 'Repository', href: 'https://github.com/nhathout/pollux-AMR' }
+        ]
+    },
+    {
+        id: 'trashformer',
+        title: 'Trashformer',
+        categories: ['robotics', 'ai'],
+        description: 'Open-source 3D-printed tabletop sorting arm with vision-driven classification and trajectory planning to sort waste.',
+        image: 'assets/opt/trashformer.webp',
+        details: [
+            'Real-time perception pipeline for an open-source sorting arm: YOLOv8 detections mapped into four waste bins.',
+            'Detections stream as per-frame JSON with visual overlays, ready for control integration.'
+        ],
+        tags: ['3D printing', 'Computer Vision', 'Motion planning'],
+        links: [
+            { label: 'Report', href: 'assets/files/EK505_Transformer_Final_Report__2_.pdf' },
+            { label: 'Repository', href: 'https://github.com/nhathout/trashformer' }
         ]
     },
     {
@@ -566,20 +528,51 @@ const projectEntries = [
         ]
     },
     {
-        id: 'pollux',
-        title: 'Pollux',
-        categories: ['robotics', 'ai', 'embedded'],
-        description: 'An autonomous countertop-cleaning robot with reinforcement learning to avoid cliffs and obstacles.',
-        video: 'assets/opt/pollux.mp4',
-        poster: 'assets/opt/pollux-poster.webp',
-        details: [
-            'ROS 2 mobile robot that disinfects surfaces with UV-C LEDs while avoiding obstacles and cliffs.',
-            'Custom PPO reward structure reaching 60%+ simulated coverage with zero edge violations.',
-            'Ultrasonic and IMU sensing in a real-time perception stack on a Raspberry Pi 4B.'
+        id: 'thesis',
+        title: "Master's Thesis",
+        categories: ['robotics', 'ai'],
+        description: 'M.S. thesis, defended in December 2026. The title, visuals, summary, and links unlock once it is published.',
+        upcoming: {
+            label: 'Thesis defended',
+            note: 'Defended Dec 2026. This block unlocks once the thesis is published.',
+            placeholderMark: '?'
+        },
+        links: []
+    },
+    {
+        id: 'sunny',
+        title: 'Sunny',
+        subtitle: 'Local-first multi-agent assistant',
+        categories: ['ai', 'software'],
+        status: 'private',
+        description: 'A crew of AI agents that runs on my PC on a schedule: each one does a chore, files an honest report, and never acts on the outside world without my approval.',
+        terminal: [
+            ['07:00', 'crew wakes (task scheduler)', ''],
+            ['07:01', 'backups', 'ok'],
+            ['07:03', 'repo health', '2 warn'],
+            ['07:09', 'research', 'report filed'],
+            ['07:12', 'captain', 'digest ready'],
+            ['', 'model: local · spent $0.00', '']
         ],
-        tags: ['ROS 2', 'PPO (RL)', 'Raspberry Pi 4B'],
+        details: [
+            'Specialist agents wake on a schedule (Windows Task Scheduler can wake the PC from sleep), do one job each, and write a structured report; a captain agent turns them into a single daily digest.',
+            'Local-first: runs on local models through Ollama by default and escalates to Claude only where it is worth it, inside a monthly budget that falls back to local models on its own.',
+            'Anything that touches the outside world goes through an approval queue first.',
+            'A pixel-art control room UI that only shows what the harness can actually prove from real process and file state.',
+            'Python 3.12, pydantic, httpx, and the Claude Agent SDK, backed by 1,400+ pytest tests.'
+        ],
+        tags: ['Python', 'Multi-agent', 'Ollama', 'Claude Agent SDK', 'pytest'],
+        links: []
+    },
+    {
+        id: 'pira',
+        title: 'PIRA · Personal Indoor Robot Assistant',
+        categories: ['robotics', 'embedded'],
+        description: 'Optitrack navigation, WASD teleop, Node.js coordination, and Streamlit visualization for multi-robot control.',
+        image: 'assets/opt/pira.webp',
+        tags: ['ESP32', 'RTOS', 'OptiTrack', 'Node.js'],
         links: [
-            { label: 'Repository', href: 'https://github.com/nhathout/pollux-AMR' }
+            { label: 'Repository', href: 'https://github.com/nhathout/PIRA' }
         ]
     },
     {
@@ -600,16 +593,38 @@ const projectEntries = [
         ]
     },
     {
-        id: 'trashformer',
-        title: 'Trashformer',
-        categories: ['robotics', 'ai'],
-        description: 'Open-source 3D-printed tabletop sorting arm with vision-driven classification and trajectory planning to sort waste.',
-        image: 'assets/opt/trashformer.webp',
-        tags: ['3D printing', 'Computer Vision', 'Motion planning'],
+        id: 'umgtinc-website',
+        title: 'UMG Technologies Website',
+        subtitle: 'umgtinc.com',
+        categories: ['software'],
+        status: 'live',
+        description: 'The corporate site for UMG Technologies, the industrial-automation company where I lead software. I designed, built, and deployed it on my own: product and industry pages up front, and a customer portal for software delivery behind the login.',
+        video: 'assets/opt/umgtinc.mp4',
+        poster: 'assets/opt/umgtinc-poster.webp',
+        details: [
+            'Solo build, 200+ commits since June 2025: 30+ pages covering the pin-insertion product line (spec tables, photo galleries), six industries, careers, and contact.',
+            'Plain HTML, CSS, and JavaScript with no build step; sized in rem so it keeps its proportions from phones up to 2560px monitors, plus a language menu that translates the page in place.',
+            'Customer accounts on an AWS Amplify Gen 2 backend (Cognito, AppSync, S3, Lambda): customers register their machines and receive one-time, time-limited software downloads.',
+            'An internal dashboard where employees send releases, manage team roles, and share files.',
+            'The code is company property, so the repository is private.'
+        ],
+        tags: ['HTML', 'CSS', 'JavaScript', 'AWS Amplify', 'Cognito'],
         links: [
-            { label: 'Report', href: 'assets/files/EK505_Transformer_Final_Report__2_.pdf' },
-            { label: 'Repository', href: 'https://github.com/nhathout/trashformer' }
+            { label: 'Live', href: 'https://www.umgtinc.com/' }
         ]
+    },
+    {
+        id: 'untitled-game',
+        title: 'Untitled Game',
+        categories: ['games', 'software'],
+        description: 'My first video game: a 3D title in Godot 4, built with an AI-assisted workflow and its own automated test suite. The concept stays under wraps until it is ready to show.',
+        tags: ['Godot 4', 'GDScript', '3D'],
+        upcoming: {
+            label: 'In development',
+            note: 'Codename redacted. Unlocks at announcement.',
+            placeholderMark: 'P1'
+        },
+        links: []
     },
     {
         id: 'supertuxsmart',
@@ -632,17 +647,6 @@ const projectEntries = [
         tags: ['Detectron2', 'PyTorch', 'Segmentation'],
         links: [
             { label: 'Repository', href: 'https://github.com/nhathout/AreYoutTrieulyPayingAttentionOrJustJoshingNoahmNotButHilarioIsNET' }
-        ]
-    },
-    {
-        id: 'pira',
-        title: 'PIRA · Personal Indoor Robot Assistant',
-        categories: ['robotics', 'embedded'],
-        description: 'Optitrack navigation, WASD teleop, Node.js coordination, and Streamlit visualization for multi-robot control.',
-        image: 'assets/opt/pira.webp',
-        tags: ['ESP32', 'RTOS', 'OptiTrack', 'Node.js'],
-        links: [
-            { label: 'Repository', href: 'https://github.com/nhathout/PIRA' }
         ]
     },
     {

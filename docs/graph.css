@@ -1005,7 +1005,7 @@ html:not(.js) .places__side { grid-column: 1 / -1; border-right: 0; }
 /* the page wire feeds the rail the plugs hang from, and leaves again below the scenes */
 .fun__feed, .fun__exit { left: calc(80% - 8px); z-index: 2; }
 .fun__feed { bottom: calc(100% - 8px); }
-.fun__exit { top: calc(100% + 14px); left: calc(74% - 8px); }
+.fun__exit { top: calc(100% + 5px); left: calc(74% - 8px); }
 .fun__body { position: relative; }
 .fun__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.4rem 2rem; align-items: end; margin-bottom: 1.4rem; padding-top: 0.25rem; }
 .fun__head .btn { grid-area: 1 / 2 / 3 / 3; }

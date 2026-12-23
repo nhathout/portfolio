@@ -895,30 +895,43 @@
     //  Build (and cache) every static layer for a mode
     // -----------------------------------------------------------------
     const built = {};
-    function layersFor(mode) {
-        if (built[mode]) return built[mode];
-        const P = MODES[mode];
-        const seed = mode === 'dusk' ? 11 : 23;
-        built[mode] = {
-            P,
-            sky: paintSky(P),
-            stars: makeStars(P),
-            back: CLOUDS.back.map((s, i) => paintCloud(P, s, seed + i)),
-            front: CLOUDS.front.map((s, i) => paintCloud(P, s, seed + 40 + i)),
-            fuji: paintFuji(P),
-            torii: paintTorii(P),
-            ship: paintShip(P),
-            ground: paintGround(P),
-            lantern: paintLantern(P),
-            lampGlow: paintGlow(26, P.lamp[1], P.lampGlow),
-            figure: [0, 1, 2].map(pose => paintFigure(P, pose)),
-            robot: [paintRobot(P, false), paintRobot(P, true)],
-            pad: paintPad(P),
-            tree: paintTree(P),
-            tint: paintTint(P),
-            petal: P.petal
-        };
-        return built[mode];
+    const seedOf = mode => (mode === 'dusk' ? 11 : 23);
+    // one entry per layer, so that they can be painted one at a time
+    const PAINT = {
+        sky: P => paintSky(P),
+        stars: P => makeStars(P),
+        back: (P, seed) => CLOUDS.back.map((s, i) => paintCloud(P, s, seed + i)),
+        front: (P, seed) => CLOUDS.front.map((s, i) => paintCloud(P, s, seed + 40 + i)),
+        fuji: P => paintFuji(P),
+        torii: P => paintTorii(P),
+        ship: P => paintShip(P),
+        ground: P => paintGround(P),
+        lantern: P => paintLantern(P),
+        lampGlow: P => paintGlow(26, P.lamp[1], P.lampGlow),
+        figure: P => [0, 1, 2].map(pose => paintFigure(P, pose)),
+        robot: P => [paintRobot(P, false), paintRobot(P, true)],
+        pad: P => paintPad(P),
+        tree: P => paintTree(P),
+        tint: P => paintTint(P)
+    };
+    const layersFor = mode => built[mode];
+    // Painting everything takes a while, so each layer gets its own idle moment
+    // and scrolling stays smooth.
+    const pause = window.requestIdleCallback
+        ? () => new Promise(done => window.requestIdleCallback(done, { timeout: 120 }))
+        : () => new Promise(done => setTimeout(done, 16));
+    const preparing = {};
+    function prepare(mode) {
+        preparing[mode] = preparing[mode] || (async () => {
+            const P = MODES[mode];
+            const layers = { P, petal: P.petal };
+            for (const [name, paint] of Object.entries(PAINT)) {
+                await pause();
+                layers[name] = paint(P, seedOf(mode));
+            }
+            built[mode] = layers;
+        })();
+        return preparing[mode];
     }
     const seal = paintSeal();
     const flash = paintGlow(14, '#fff2d0', 0.7);
@@ -1355,6 +1368,7 @@
     function render(dt = 0) {
         step(dt);
         const now = layersFor(state.mode);
+        if (!now) return;
         drawScene(ctx, now, dt);
         if (state.fade) {
             // dither-dissolve from the old palette to the new one
@@ -1376,20 +1390,36 @@
     // -----------------------------------------------------------------
     //  Loop: ~30 fps while on screen, still under reduced motion
     // -----------------------------------------------------------------
-    let started = false;   // layers are only built once the portrait nears the viewport
-    const runner = loop(canvas, render, {
-        margin: '300px',
-        onVisible() {
-            started = true;
-            // build the other time of day while the browser is idle, so the switch is instant
-            const later = window.requestIdleCallback || (fn => setTimeout(fn, 1500));
-            later(() => layersFor(state.mode === 'dusk' ? 'night' : 'dusk'));
-            if (reducedMotion) render(0);
-        }
+    // The layers are only painted once the portrait nears the viewport; until then the
+    // frame shows the plain colours of the sky behind it.
+    let started = false;
+    let runner = { visible: false };
+    const start = () => prepare(state.mode).then(() => {
+        if (!built[state.mode]) return start();     // the theme changed in the meantime
+        started = true;
+        runner = loop(canvas, render, {
+            margin: '80px',
+            onVisible() {
+                if (reducedMotion) render(0);
+                root.classList.add('is-drawn');
+                // the other time of day too, so that the switch is instant
+                prepare(state.mode === 'dusk' ? 'night' : 'dusk');
+            }
+        });
     });
+    if ('IntersectionObserver' in window) {
+        const near = new IntersectionObserver(entries => {
+            if (!entries[entries.length - 1].isIntersecting) return;
+            near.disconnect();
+            start();
+        }, { rootMargin: '700px 0px' });
+        near.observe(root);
+    } else {
+        start();
+    }
     function nudge() {
         // one-off redraw for reduced motion (a tap, a mode switch)
-        if (reducedMotion) render(0);
+        if (reducedMotion && started) render(0);
     }
     // reduced motion: nothing animates, but a tap still leaves a still frame of what it set off
     function still(seconds) {
@@ -1402,7 +1432,7 @@
     // -----------------------------------------------------------------
     const frameEl = root.querySelector('[data-portrait-frame]') || canvas.parentElement;
     function fit() {
-        const avail = root.clientWidth;
+        const avail = root.clientWidth - (frameEl.offsetWidth - frameEl.clientWidth);     // without the frame's border
         if (avail) frameEl.style.width = `${crispWidth(avail, W)}px`;
     }
     fit();
@@ -1489,6 +1519,11 @@
     const modeButtons = Array.from(root.querySelectorAll('[data-portrait-mode]'));
     function setMode(mode, animate = true) {
         if (!MODES[mode]) return;
+        if (started && !built[mode]) {
+            // not painted yet: switch once it is
+            prepare(mode).then(() => setMode(mode, animate));
+            return;
+        }
         if (mode !== state.mode) {
             state.fade = animate && !reducedMotion ? { from: state.mode, start: performance.now() } : null;
             state.mode = mode;

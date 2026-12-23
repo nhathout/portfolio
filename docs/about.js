@@ -1019,7 +1019,7 @@
         }
 
         function applyMode() {
-            pinTop = (document.getElementById('topNav')?.offsetHeight || 80) + 16;
+            pinTop = (document.getElementById('siteHeader')?.offsetHeight || 64) + 12;
             tour.style.setProperty('--about-pin-top', `${pinTop}px`);
             tour.style.height = '';
             track.style.transform = '';
@@ -1163,7 +1163,7 @@
 
             const body = document.createElement('div');
             body.className = 'about-quest__body';
-            const title = document.createElement('h4');
+            const title = document.createElement('h3');
             title.textContent = quest.title;
             const text = document.createElement('p');
             text.textContent = quest.text;

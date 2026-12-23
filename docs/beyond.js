@@ -1,6 +1,43 @@
-// Small helpers for beyond.html: the flag-emoji fallback for Windows, and the
-// Boston clock under the TV. The bigger pieces have their own files.
+// beyond.html, apart from the bigger pieces that have their own files: theme, menu,
+// the flag-emoji fallback for Windows, and the Boston clock under the TV.
 (() => {
+    const root = document.documentElement;
+
+    // ---------------- theme: same storage key as the first page, dark unless light was picked ----------------
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    const themeButton = document.querySelector('[data-theme-toggle]');
+    function applyTheme(light) {
+        root.classList.toggle('light', light);
+        root.classList.toggle('darkmode', !light);
+        themeColor.setAttribute('content', light ? '#eceeed' : '#121517');
+        themeButton.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+        themeButton.title = themeButton.getAttribute('aria-label');
+    }
+    applyTheme(root.classList.contains('light'));
+    themeButton.addEventListener('click', () => {
+        const light = !root.classList.contains('light');
+        applyTheme(light);
+        try { localStorage.setItem('graph-theme', light ? 'light' : 'dark'); } catch (error) {}
+    });
+
+    // ---------------- header and menu ----------------
+    const menuButton = document.getElementById('menuButton');
+    const menu = document.getElementById('siteNav');
+    function setMenu(open) {
+        menu.classList.toggle('is-open', open);
+        menuButton.setAttribute('aria-expanded', String(open));
+    }
+    menuButton.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
+    menu.addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
+    document.addEventListener('click', event => { if (!event.target.closest('#siteHeader')) setMenu(false); });
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || !menu.classList.contains('is-open')) return;
+        setMenu(false);
+        menuButton.focus();
+    });
+
+    document.getElementById('copyrightYear').textContent = `2024-${new Date().getFullYear()}`;
+
     // Windows ships no flag glyphs, so 🇺🇸 renders as "US". Detection adapted from
     // country-flag-emoji-polyfill (MIT); the font is Twemoji Country Flags (graphics
     // CC-BY 4.0, Twitter, Inc. and contributors), limited to flags by unicode-range.

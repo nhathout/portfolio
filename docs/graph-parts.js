@@ -41,7 +41,7 @@
         (() => {
             const panel = $('#aboutMe');
             const canvas = $('#rootsCanvas');
-            const face = $('.about__me', panel);
+            const face = $('#aboutFrame');
             const pairs = [...$$('.roots li', panel).map(li => [li, face]), [face, $('.about__home', panel)]];
             let clock = 0;
             addTask(face, dt => {

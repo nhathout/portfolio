@@ -25,18 +25,22 @@
         const target = link => document.getElementById(link.hash.slice(1));
         const calm = media('(prefers-reduced-motion: reduce)').matches;
         const store = {
-            get(key) { try { return localStorage.getItem(key); } catch (error) { return null; } },
-            set(key, value) { try { localStorage.setItem(key, value); } catch (error) {} },
-            drop(key) { try { localStorage.removeItem(key); } catch (error) {} }
+            set(key, value) { try { localStorage.setItem(key, value); } catch (error) {} }
         };
 
         // ---------------- colours for the canvases, read from the stylesheet ----------------
         const KINDS = ['see', 'learn', 'plan', 'build'];
         const ink = {};
+        const quiet = {}; // the four kinds, dimmed for the wires at rest
         function readInk() {
             const css = getComputedStyle(root);
             ['bg', 'panel', 'raised', 'line', 'edge', 'ink', 'muted', 'now', ...KINDS].forEach(name => {
                 ink[name] = css.getPropertyValue(`--${name}`).trim();
+            });
+            const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+            const ground = rgb(ink.bg);
+            KINDS.forEach(kind => {
+                quiet[kind] = `rgb(${rgb(ink[kind]).map((v, i) => Math.round(ground[i] + (v - ground[i]) * 0.42)).join()})`;
             });
         }
 
@@ -197,40 +201,28 @@
             store.set('graph-theme', light ? 'light' : 'dark');
             showTheme();
         }
-        // The second page keeps its theme under a key of its own and starts light. It gets
-        // this page's theme on the way there, so the light does not change between the two.
-        const handOver = event => {
-            const link = event.target.closest && event.target.closest('a[href*="beyond.html"]');
-            if (!link) return;
-            if (root.classList.contains('light')) store.drop('darkmode'); else store.set('darkmode', 'active');
-        };
-        ['pointerdown', 'click', 'auxclick'].forEach(name => document.addEventListener(name, handOver, true));
         themeButton.addEventListener('click', flipTheme);
         showTheme();
 
         // ================================================================
         // Opening screen: blocks and wires
+        // Every kind has one rail, and every project taps the rails it uses. The wires are
+        // quiet at rest. One project's path is lit at a time: the one under the pointer,
+        // or else the next one of the tour.
         // ================================================================
         const hero = $('#top');
         const graph = $('#graph');
         const graphSay = $('#graphSay');
         const graphReset = $('#graphReset');
+        const graphPlay = $('#graphPlay');
         const me = $('#me');
         const heroCanvas = $('#heroCanvas');
-        const narrow = media('(max-width: 999px)');
+        const narrow = media('(max-width: 819px)');
         const hint = graphSay.textContent;
 
-        // Side by side: where each block sits, as a share of the graph's box. The middle column
-        // is stacked with even gaps, because the wires to the right column run through them.
-        const SPOTS = {
-            see: [0.125, 0.13], learn: [0.115, 0.355], plan: [0.115, 0.58], build: [0.125, 0.805],
-            pixelpose: [0.475, 0], pollux: [0.485, 0], tiltgolf: [0.47, 0],
-            trashformerpro: [0.88, 0.2], trashformer: [0.888, 0.5], pira: [0.872, 0.79]
-        };
-        const MIDDLE = ['pixelpose', 'pollux', 'tiltgolf'];
-        // Stacked: the four kinds run down the middle as rails, and every project taps its own.
-        const SIDES = [['pollux', 'pixelpose', 'tiltgolf'], ['trashformerpro', 'trashformer', 'pira']];
-        const RAIL = 9;
+        const PROJECTS = $$('.gn--proj', graph).map(el => el.dataset.key); // top to bottom, and the order of the tour
+        // Stacked, the projects stand on both sides of the rails.
+        const SIDES = [['thesis', 'pollux', 'pixelpose', 'tiltgolf'], ['trashformerpro', 'trashformer', 'pira']];
         const SAYS = {
             see: 'See: the projects that sense the world.',
             learn: 'Learn: the projects that run a trained model.',
@@ -249,16 +241,13 @@
         const wires = [];
         function addWire(from, to, kind) {
             wires.push({
-                from, to, kind,
-                a: { x: 0, y: 0, vx: 0, vy: 0 }, b: { x: 0, y: 0, vx: 0, vy: 0 }, fresh: true,
-                packets: from === 'noah' ? [Math.random()] : [Math.random() * 0.5, 0.5 + Math.random() * 0.5], pts: [], len: 1, lane: null, ly: 0, vy: 0,
-                slotFrom: 0, slotTo: 0
+                from, to, kind, trunk: from === 'noah', rank: KINDS.indexOf(kind),
+                packets: from === 'noah' ? [Math.random()] : [Math.random() * 0.5, 0.5 + Math.random() * 0.5],
+                parts: [], pts: [], len: 1, slot: 0
             });
         }
         KINDS.forEach(kind => addWire('noah', kind, kind));
-        Object.values(nodes).filter(n => n.project).forEach(n => {
-            n.el.dataset.from.split(' ').forEach(kind => addWire(kind, n.key, kind));
-        });
+        PROJECTS.forEach(key => nodes[key].el.dataset.from.split(' ').forEach(kind => addWire(kind, key, kind)));
 
         let box = { x: 0, y: 0, w: 0, h: 0, cw: 0, ch: 0 };
         const source = { x: 0, y: 0 };
@@ -273,22 +262,24 @@
         function placeGraph() {
             const isNarrow = narrow.matches;
             const all = Object.values(nodes);
+            const caps = KINDS.map(kind => nodes[kind]);
+            const projects = PROJECTS.map(key => nodes[key]);
+            const read = () => all.forEach(node => { node.w = node.el.offsetWidth; node.h = node.el.offsetHeight; });
             if (isNarrow) {
                 // two columns with a gutter for the rails; the height follows from the blocks
                 const w = graph.clientWidth;
                 const gutter = clamp(w * 0.19, 60, 130);
                 graph.style.setProperty('--card', `${Math.min(300, Math.floor((w - gutter) / 2))}px`);
-                all.forEach(node => { node.w = node.el.offsetWidth; node.h = node.el.offsetHeight; });
-                const caps = KINDS.map(kind => nodes[kind]);
+                read();
                 const capY = 46 + caps[0].h / 2;
-                const start = 46 + caps[0].h + 66;
+                const start = 46 + caps[0].h + 58;
                 let low = 0;
                 SIDES.forEach((side, i) => {
                     let y = start + i * 24;
                     side.forEach(key => {
                         const node = nodes[key];
                         node.home = [w / 2 + (i ? 1 : -1) * (gutter + node.w) / 2, y + node.h / 2];
-                        y += node.h + 16;
+                        y += node.h + 14;
                     });
                     low = Math.max(low, y);
                 });
@@ -297,10 +288,12 @@
                 caps.forEach(c => { c.home = [x + c.w / 2, capY]; x += c.w + slack; });
                 graph.style.height = `${Math.round(low + 46)}px`;
                 box.gutter = gutter;
-                box.railTop = 46 + caps[0].h + 44;
+                box.pitch = 9;
+                box.rail = w / 2 - 13.5;
+                box.railTop = 46 + caps[0].h + 40;
             } else {
                 graph.style.removeProperty('height');
-                all.forEach(node => { node.w = node.el.offsetWidth; node.h = node.el.offsetHeight; });
+                read();
             }
             const h = hero.getBoundingClientRect();
             const g = graph.getBoundingClientRect();
@@ -310,11 +303,22 @@
             if (isNarrow) { source.x = box.x + box.w / 2; source.y = box.y + 8; }
             else { source.x = m.right - h.left + 2; source.y = m.top - h.top + m.height / 2; }
             if (!isNarrow) {
-                const room = box.h - 62;
-                const gap = (room - 14 - MIDDLE.reduce((sum, key) => sum + nodes[key].h, 0)) / 2;
-                let y = 14;
-                all.forEach(node => { node.home = [SPOTS[node.key][0] * box.w, SPOTS[node.key][1] * box.h]; });
-                MIDDLE.forEach(key => { nodes[key].home[1] = y + nodes[key].h / 2; y += nodes[key].h + gap; });
+                // two columns, spread evenly; the rails stand in the gap between them
+                const spread = (list, from, to, x) => {
+                    const gap = Math.min(40, (to - from - list.reduce((sum, n) => sum + n.h, 0)) / (list.length - 1));
+                    let y = (from + to - list.reduce((sum, n) => sum + n.h, gap * (list.length - 1))) / 2;
+                    list.forEach(n => { n.home = [x(n), y + n.h / 2]; y += n.h + gap; });
+                };
+                const low = box.h - 58;
+                spread(projects, 18, low, n => box.w - n.w / 2);
+                const reach = low - 18;
+                caps.forEach((c, i) => {
+                    c.home = [c.w / 2, 18 + reach * 0.09 + (reach * 0.82 - c.h) * (i / 3) + c.h / 2];
+                });
+                const left = Math.max(...caps.map(c => c.w));
+                const right = box.w - Math.max(...projects.map(n => n.w));
+                box.pitch = clamp((right - left) / 6.4, 9, 24);
+                box.rail = (left + right - box.pitch * 3) / 2;
             }
             all.forEach(node => {
                 if (changed) node.moved = false;
@@ -324,17 +328,12 @@
                 if (!graph.classList.contains('is-ready') || changed) { node.x = node.ax; node.y = node.ay; }
             });
             if (changed) graphReset.hidden = true;
-            // wires that share a block meet it side by side
-            const along = isNarrow ? 'ax' : 'ay';
-            [['to', 'slotTo'], ['from', 'slotFrom']].forEach(([end, slot]) => {
-                const other = end === 'to' ? 'from' : 'to';
-                Object.keys(nodes).concat('noah').forEach(key => {
-                    const list = wires.filter(w => w[end] === key);
-                    list.sort((p, q) => (nodes[p[other]]?.[along] ?? 0) - (nodes[q[other]]?.[along] ?? 0));
-                    list.forEach((w, i) => { w[slot] = (i - (list.length - 1) / 2) * 11; });
-                });
+            // wires that share a project meet it one below the other
+            PROJECTS.forEach(key => {
+                const list = wires.filter(w => w.to === key);
+                const pitch = isNarrow ? 12 : Math.min(12, (nodes[key].h - 14) / Math.max(1, list.length - 1));
+                list.forEach((w, i) => { w.slot = (i - (list.length - 1) / 2) * pitch; });
             });
-            wires.forEach(w => { if (changed) w.fresh = true; });
             stirred = true;
             graph.classList.add('is-ready');
             heroTask?.wake(4);
@@ -342,135 +341,78 @@
         function keepIn(node) {
             const top = box.narrow ? 0 : 6;
             node.ax = clamp(node.ax, node.w / 2, box.w - node.w / 2);
-            node.ay = clamp(node.ay, node.h / 2 + top, box.h - node.h / 2 - (box.narrow ? 46 : 56));
+            node.ay = clamp(node.ay, node.h / 2 + top, box.h - node.h / 2 - (box.narrow ? 46 : 52));
         }
 
-        const sideOf = node => (node.x < box.w / 2 ? -1 : 1);
-        function endpoints(w) {
-            const to = nodes[w.to];
-            const from = nodes[w.from];
-            const p = {};
-            if (!from) {
-                p.x0 = source.x + (box.narrow ? w.slotFrom : 0); p.y0 = source.y + (box.narrow ? 4 : w.slotFrom * 1.6);
-            } else if (box.narrow) { p.x0 = box.x + from.x; p.y0 = box.y + from.y + from.h / 2 + 3; }
-            else { p.x0 = box.x + from.x + from.w / 2 + 3; p.y0 = box.y + from.y + w.slotFrom; }
-            if (!box.narrow) { p.x1 = box.x + to.x - to.w / 2 - 4; p.y1 = box.y + to.y + w.slotTo; }
-            else if (!from) { p.x1 = box.x + to.x; p.y1 = box.y + to.y - to.h / 2 - 4; }
-            else { p.x1 = box.x + to.x - sideOf(to) * (to.w / 2 + 4); p.y1 = box.y + to.y - to.h * 0.12 + w.slotTo * 1.15; }
-            return p;
-        }
         const curve = (q, t) => {
             const u = 1 - t;
             const k0 = u * u * u, k1 = 3 * u * u * t, k2 = 3 * u * t * t, k3 = t * t * t;
             return [k0 * q[0] + k1 * q[2] + k2 * q[4] + k3 * q[6], k0 * q[1] + k1 * q[3] + k2 * q[5] + k3 * q[7]];
         };
-        function reachOf(p) {
-            const far = Math.hypot(p.x1 - p.x0, p.y1 - p.y0);
-            return [clamp(far * 0.45, 34, 190), Math.min(16, far * 0.05)];
-        }
 
-        // Side by side only: a wire that would pass behind another block takes the nearest gap
-        // between the blocks instead. Wires in the same gap run next to each other.
-        function findLanes() {
-            const groups = {};
-            wires.forEach(w => {
-                w.goLane = null;
-                const from = nodes[w.from];
-                if (box.narrow || !from) return;
-                const to = nodes[w.to];
-                const p = w.p;
-                const [reach, sag] = reachOf(p);
-                const q = [p.x0, p.y0, p.x0 + reach, p.y0 + sag, p.x1 - reach, p.y1 + sag, p.x1, p.y1].map((v, i) => v - (i % 2 ? box.y : box.x));
-                const between = Object.values(nodes).filter(n => n !== from && n !== to
-                    && n.x + n.w / 2 > q[0] + 10 && n.x - n.w / 2 < q[6] - 10);
-                let blocked = false;
-                for (let i = 1; i < 24 && !blocked; i += 1) {
-                    const [x, y] = curve(q, i / 24);
-                    blocked = between.some(n => Math.abs(x - n.x) < n.w / 2 + 3 && Math.abs(y - n.y) < n.h / 2 + 3);
-                }
-                if (!blocked) return;
-                const spans = between.map(n => [n.y - n.h / 2 - 5, n.y + n.h / 2 + 5]).sort((a, b) => a[0] - b[0]);
-                const gaps = [];
-                let edge = -30;
-                spans.forEach(([a, b]) => { if (a - edge > 12) gaps.push([edge, a]); edge = Math.max(edge, b); });
-                if (box.h - 48 - edge > 12) gaps.push([edge, box.h - 48]); // the hint sits below that
-                const want = q[1] * 0.4 + q[7] * 0.6;
-                const miss = gap => Math.max(gap[0] - want, want - gap[1], 0) + (gap[1] - gap[0] < 26 ? 60 : 0) + (gap[0] < 0 ? 70 : 0);
-                const gap = gaps.sort((a, b) => miss(a) - miss(b))[0];
-                if (!gap) return;
-                w.goLane = {
-                    a: box.x + Math.max(q[0] + 14, Math.min(...between.map(n => n.x - n.w / 2)) - 16),
-                    b: box.x + Math.min(q[6] - 14, Math.max(...between.map(n => n.x + n.w / 2)) + 16)
-                };
-                const key = gap.map(Math.round).join();
-                (groups[key] = groups[key] || { gap, list: [] }).list.push(w);
-            });
-            Object.values(groups).forEach(({ gap, list }) => {
-                list.sort((v, w) => nodes[v.to].y - nodes[w.to].y || nodes[v.from].y - nodes[w.from].y);
-                const pitch = Math.min(9, (gap[1] - gap[0] - 8) / Math.max(1, list.length - 1));
-                list.forEach((w, i) => { w.goLane.y = box.y + (gap[0] + gap[1]) / 2 + (i - (list.length - 1) / 2) * pitch; });
-            });
-        }
-
-        // Each wire is one to three pieces: curves (8 numbers) and straight runs (4 numbers).
-        // The loose parts hang on springs, so a wire swings when its block moves.
-        function shapeWire(w, dt) {
-            const p = w.p;
-            const [reach, sag] = reachOf(p);
-            let moving = false;
-            const spring = (c, gx, gy) => {
-                if (w.fresh || calm) { c.x = gx; c.y = gy; c.vx = c.vy = 0; return; }
-                c.vx += ((gx - c.x) * 120 - c.vx * 8) * dt;
-                c.vy += ((gy - c.y) * 120 - c.vy * 8) * dt;
-                c.x += c.vx * dt;
-                c.y += c.vy * dt;
-                if (Math.abs(c.vx) + Math.abs(c.vy) > 0.5 || Math.hypot(gx - c.x, gy - c.y) > 0.2) moving = true;
-            };
-            const lane = w.goLane;
-            if (box.narrow && w.from !== 'noah') {
-                const rail = box.x + box.w / 2 + (KINDS.indexOf(w.kind) - 1.5) * RAIL;
-                const top = box.y + box.railTop;
-                const dir = sideOf(nodes[w.to]);
-                const y = Math.max(p.y1, top + 12);
-                const c = Math.min(10, Math.abs(p.x1 - rail) * 0.6);
-                w.tap = [rail, y - c];
-                w.parts = [
-                    [p.x0, p.y0, p.x0, p.y0 + 26, rail, top - 24, rail, top],
-                    [rail, top, rail, y - c],
-                    [rail, y - c, rail, y - c * 0.4, rail + dir * c * 0.4, y, rail + dir * c, y],
-                    [rail + dir * c, y, p.x1, y]
-                ];
-            } else if (lane) {
-                if (!w.lane) { w.ly = lane.y; w.vy = 0; }
-                if (calm || w.fresh) w.ly = lane.y;
-                w.vy += ((lane.y - w.ly) * 120 - w.vy * 9) * dt;
-                w.ly += w.vy * dt;
-                if (Math.abs(w.vy) > 0.5 || Math.abs(lane.y - w.ly) > 0.2) moving = true;
-                const r0 = (lane.a - p.x0) * 0.55, r1 = (p.x1 - lane.b) * 0.55;
-                w.parts = [
-                    [p.x0, p.y0, p.x0 + r0, p.y0, lane.a - r0, w.ly, lane.a, w.ly],
-                    [lane.a, w.ly, lane.b, w.ly],
-                    [lane.b, w.ly, lane.b + r1, w.ly, p.x1 - r1, p.y1, p.x1, p.y1]
-                ];
-                w.a.x = p.x0 + reach; w.a.y = p.y0 + sag; w.b.x = p.x1 - reach; w.b.y = p.y1 + sag;
-            } else {
-                if (box.narrow) {
-                    const drop = Math.max(14, (p.y1 - p.y0) * 0.6);
-                    spring(w.a, p.x0, p.y0 + drop);
-                    spring(w.b, p.x1, p.y1 - drop);
-                } else {
-                    spring(w.a, p.x0 + reach, p.y0 + sag);
-                    spring(w.b, p.x1 - reach, p.y1 + sag);
-                }
-                w.parts = [[p.x0, p.y0, w.a.x, w.a.y, w.b.x, w.b.y, p.x1, p.y1]];
+        // A path through the points with rounded corners: straight runs (4 numbers) and curves (8).
+        function corners(points, radius) {
+            const parts = [];
+            let [x, y] = points[0];
+            for (let i = 1; i < points.length; i += 1) {
+                const [px, py] = points[i];
+                const next = points[i + 1];
+                const len = Math.hypot(px - x, py - y);
+                if (!next) { if (len > 0.5) parts.push([x, y, px, py]); break; }
+                const after = Math.hypot(next[0] - px, next[1] - py);
+                const r = Math.min(radius, len, after / (i + 2 < points.length ? 2 : 1));
+                if (r < 0.5) { if (len > 0.5) parts.push([x, y, px, py]); x = px; y = py; continue; }
+                const ax = px - (px - x) / len * r, ay = py - (py - y) / len * r;
+                const bx = px + (next[0] - px) / after * r, by = py + (next[1] - py) / after * r;
+                if (len - r > 0.5) parts.push([x, y, ax, ay]);
+                parts.push([ax, ay, ax + (px - ax) * 0.6, ay + (py - ay) * 0.6, bx + (px - bx) * 0.6, by + (py - by) * 0.6, bx, by]);
+                x = bx; y = by;
             }
-            w.lane = lane;
-            w.fresh = false;
+            return parts;
+        }
+
+        const sideOf = node => (node.x < box.w / 2 ? -1 : 1);
+        function shapeWire(w) {
+            const to = nodes[w.to];
+            const from = nodes[w.from];
+            const rail = box.x + box.rail + w.rank * box.pitch;
+            w.tap = null;
+            if (box.narrow) {
+                if (w.trunk) {
+                    const x0 = source.x + (w.rank - 1.5) * 11, y0 = source.y + 4;
+                    const x1 = box.x + to.x, y1 = box.y + to.y - to.h / 2 - 4;
+                    const drop = Math.max(12, (y1 - y0) * 0.6);
+                    w.parts = [[x0, y0, x0, y0 + drop, x1, y1 - drop, x1, y1]];
+                } else {
+                    const x0 = box.x + from.x, y0 = box.y + from.y + from.h / 2 + 3;
+                    const railTop = box.y + box.railTop;
+                    const dir = sideOf(to);
+                    const x1 = box.x + to.x - dir * (to.w / 2 + 4);
+                    const y1 = Math.max(box.y + to.y + (to.key === 'thesis' ? 0 : -to.h * 0.14) + w.slot, railTop + 14);
+                    w.tap = [rail, y1];
+                    w.parts = [[x0, y0, x0, y0 + 24, rail, railTop - 22, rail, railTop], ...corners([[rail, railTop], [rail, y1], [x1, y1]], 9)];
+                }
+            } else if (w.trunk) {
+                // from the portrait's edge into four lanes, the farthest block on the nearest lane
+                const y0 = source.y + (w.rank - 1.5) * 16;
+                const x1 = box.x + to.x - to.w / 2 - 4, y1 = box.y + to.y;
+                const order = KINDS.map(k => Math.abs(box.y + nodes[k].y - source.y)).filter(d => d > Math.abs(y1 - source.y)).length;
+                const room = Math.max(24, box.x - source.x - 18);
+                const x = source.x + 14 + order * Math.min(9, room / 4);
+                w.parts = corners([[source.x, y0], [x, y0], [x, y1], [x1, y1]], 10);
+            } else {
+                const out = rail > box.x + from.x ? 1 : -1;
+                const x0 = box.x + from.x + out * (from.w / 2 + 3), y0 = box.y + from.y;
+                const dir = box.x + to.x > rail ? 1 : -1;
+                const x1 = box.x + to.x - dir * (to.w / 2 + 4), y1 = box.y + to.y + w.slot;
+                w.tap = [rail, y1];
+                w.parts = corners([[x0, y0], [rail, y0], [rail, y1], [x1, y1]], 10);
+            }
             // points along it, for the packets
             const pts = [];
             let len = 0;
             w.parts.forEach(q => {
-                const n = q.length === 4 ? 1 : 14;
+                const n = q.length === 4 ? 1 : 10;
                 for (let i = pts.length ? 1 : 0; i <= n; i += 1) {
                     const [x, y] = q.length === 4 ? [q[0] + (q[2] - q[0]) * i / n, q[1] + (q[3] - q[1]) * i / n] : curve(q, i / n);
                     if (pts.length) len += Math.hypot(x - pts[pts.length - 1][0], y - pts[pts.length - 1][1]);
@@ -479,7 +421,6 @@
             });
             w.pts = pts;
             w.len = Math.max(1, len);
-            return moving;
         }
         // the spot at share t of a wire, and its direction there
         function at(w, t) {
@@ -490,8 +431,8 @@
             const f = d1 > d0 ? (goal - d0) / (d1 - d0) : 0;
             return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, Math.atan2(y1 - y0, x1 - x0)];
         }
-        const lit = w => !focus || w.to === focus || w.from === focus
-            || (w.from === 'noah' && nodes[focus].project && nodes[focus].el.dataset.from.split(' ').includes(w.to));
+        const lit = w => Boolean(focus) && (w.to === focus || w.from === focus
+            || (w.trunk && nodes[focus].project && nodes[focus].el.dataset.from.split(' ').includes(w.to)));
 
         function packet(ctx, x, y, angle, size) {
             ctx.save();
@@ -501,11 +442,50 @@
             ctx.restore();
         }
 
+        const flat = q => q.length === 4 && Math.abs(q[1] - q[3]) < 0.5;
+        function trace(ctx, parts) {
+            let x = NaN, y = NaN;
+            ctx.beginPath();
+            parts.forEach(q => {
+                if (Math.abs(q[0] - x) > 0.5 || Math.abs(q[1] - y) > 0.5 || x !== x) ctx.moveTo(q[0], q[1]);
+                if (q.length === 4) ctx.lineTo(q[2], q[3]);
+                else ctx.bezierCurveTo(q[2], q[3], q[4], q[5], q[6], q[7]);
+                [x, y] = q.slice(-2);
+            });
+        }
+        // a level run is drawn over the rails it crosses, with a small break in them
+        function drawLevel(ctx, w, colour, width) {
+            const level = w.parts.filter(flat);
+            if (!level.length) return;
+            ctx.strokeStyle = ink.bg;
+            ctx.lineWidth = width + 6;
+            ctx.lineCap = 'butt';
+            level.forEach(q => {
+                const s = Math.sign(q[2] - q[0]);
+                if (Math.abs(q[2] - q[0]) > 14) trace(ctx, [[q[0] + s * 3, q[1], q[2] - s * 5, q[3]]]), ctx.stroke();
+            });
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = colour;
+            ctx.lineWidth = width;
+            trace(ctx, level);
+            ctx.stroke();
+        }
+        function sockets(ctx, w, colour, r) {
+            ctx.fillStyle = colour;
+            ctx.beginPath();
+            const [x1, y1] = w.pts[w.pts.length - 1];
+            ctx.arc(x1, y1, r, 0, 7);
+            if (!w.trunk) { const [x0, y0] = w.pts[0]; ctx.moveTo(x0 + r, y0); ctx.arc(x0, y0, r, 0, 7); }
+            if (w.tap) { ctx.moveTo(w.tap[0] + r, w.tap[1]); ctx.arc(w.tap[0], w.tap[1], r, 0, 7); }
+            ctx.fill();
+        }
+
         function stepHero(dt) {
             const ctx = fit(heroCanvas, box.cw, box.ch);
             ctx.clearRect(0, 0, box.cw, box.ch);
-            if (grown < 1) grown = Math.min(1, grown + dt / 1.5);
+            if (grown < 1) grown = Math.min(1, grown + dt / 1.2);
             burst = Math.max(0, burst - dt);
+            tour(dt);
             Object.values(nodes).forEach(node => {
                 const k = held === node ? 420 : 150;
                 const c = held === node ? 34 : 15;
@@ -526,88 +506,106 @@
                     if (node.hit <= 0) node.el.classList.remove('is-hit');
                 }
             });
-            if (stirred) {
-                wires.forEach(w => { w.p = endpoints(w); });
-                findLanes();
-                stirred = wires.filter(w => shapeWire(w, dt)).length > 0;
-            }
+            if (stirred) { wires.forEach(shapeWire); stirred = false; }
             ctx.lineCap = 'round';
-            [false, true].forEach(front => wires.forEach(w => {
-                const on = lit(w);
-                if (on !== front) return;
-                const strong = on && focus;
-                const trunk = w.from === 'noah';
-                const railed = box.narrow && !trunk;
-                const g = clamp(trunk ? grown * 2.2 : grown * 2.2 - 1.1, 0, 1);
-                if (!g) return;
-                ctx.globalAlpha = on ? (strong || railed ? 1 : 0.8) : railed ? 0.07 : 0.16;
-                ctx.strokeStyle = ink[w.kind];
-                ctx.lineWidth = strong ? 3 : trunk ? 2.4 : railed ? 2.2 : 1.9;
-                ctx.beginPath();
-                w.parts.forEach((q, i) => {
-                    if (!i) ctx.moveTo(q[0], q[1]);
-                    if (q.length === 4) ctx.lineTo(q[2], q[3]);
-                    else ctx.bezierCurveTo(q[2], q[3], q[4], q[5], q[6], q[7]);
-                });
-                if (g < 1) ctx.setLineDash([g * w.len, 9999]);
+            // at rest: thin and dim, rails first
+            ctx.globalAlpha = clamp(grown * 1.4, 0, 1);
+            wires.forEach(w => {
+                ctx.strokeStyle = quiet[w.kind];
+                ctx.lineWidth = 1.6;
+                trace(ctx, w.parts.filter(q => !flat(q)));
                 ctx.stroke();
-                ctx.setLineDash([]);
-                if (g < 1) return;
-                // sockets
-                ctx.fillStyle = ink[w.kind];
-                ctx.beginPath();
-                ctx.arc(w.p.x1, w.pts[w.pts.length - 1][1], strong ? 5 : 4, 0, 7);
-                if (!trunk) { ctx.moveTo(w.p.x0 + 4, w.p.y0); ctx.arc(w.p.x0, w.p.y0, 4, 0, 7); }
-                if (railed) { ctx.moveTo(w.tap[0] + 3, w.tap[1]); ctx.arc(w.tap[0], w.tap[1], 3, 0, 7); }
-                ctx.fill();
-                ctx.globalAlpha = on ? 1 : 0.16;
-                const speed = (strong ? 260 : 105) * (1 + burst * 4.5) / Math.max(90, w.len);
+            });
+            wires.forEach(w => drawLevel(ctx, w, quiet[w.kind], 1.6));
+            wires.forEach(w => sockets(ctx, w, quiet[w.kind], 3));
+            ctx.globalAlpha = 1;
+            // the lit path, in full colour and with packets
+            const on = wires.filter(w => burst > 0 || lit(w));
+            on.forEach(w => {
+                ctx.strokeStyle = ink[w.kind];
+                ctx.lineWidth = 3;
+                trace(ctx, w.parts.filter(q => !flat(q)));
+                ctx.stroke();
+            });
+            on.forEach(w => drawLevel(ctx, w, ink[w.kind], 3));
+            on.forEach(w => {
+                sockets(ctx, w, ink[w.kind], 4.5);
+                const speed = 230 * (1 + burst * 2.2) / Math.max(90, w.len);
                 w.packets.forEach((t, i) => {
                     if (!calm) t += speed * dt;
                     if (t > 1) {
                         t -= 1;
                         const node = nodes[w.to];
-                        if ((node.project || burst) && on) {
-                            node.hit = 0.16;
-                            node.el.style.setProperty('--hit', `var(--${w.kind})`);
-                            node.el.classList.add('is-hit');
-                        }
+                        node.hit = 0.16;
+                        node.el.style.setProperty('--hit', `var(--${w.kind})`);
+                        node.el.classList.add('is-hit');
                     }
                     w.packets[i] = t;
                     const [x, y, angle] = at(w, t);
-                    packet(ctx, x, y, angle, strong || burst > 0.3 ? 7 : 5.5);
+                    ctx.fillStyle = ink.ink;
+                    packet(ctx, x, y, angle, 6.5);
                 });
-            }));
-            ctx.globalAlpha = 1;
+            });
             // the socket the four wires come out of: the portrait's edge, or a bar under the buttons
             ctx.fillStyle = box.narrow ? ink.edge : ink.panel;
             ctx.strokeStyle = ink.edge;
             ctx.lineWidth = 2;
             ctx.beginPath();
             if (box.narrow) ctx.rect(source.x - 29, source.y - 6, 58, 11);
-            else ctx.rect(source.x - 1, source.y - 36, 9, 72);
+            else ctx.rect(source.x - 1, source.y - 34, 9, 68);
             ctx.fill();
             ctx.stroke();
         }
 
-        function setFocus(key) {
+        // soft: lit by the tour, so the other blocks stay as they are
+        function setFocus(key, soft = false) {
             focus = key;
             const on = new Set();
-            if (key) {
-                wires.filter(lit).forEach(w => { on.add(w.to); on.add(w.from); });
-            }
+            if (key) wires.filter(lit).forEach(w => { on.add(w.to); on.add(w.from); });
             Object.values(nodes).forEach(n => n.el.classList.toggle('is-lit', on.has(n.key)));
-            graph.classList.toggle('has-focus', Boolean(key));
-            if (!key) graphSay.textContent = hint;
+            graph.classList.toggle('has-focus', Boolean(key) && !soft);
+            if (!key || soft) graphSay.textContent = hint;
             else if (nodes[key].project) graphSay.textContent = $(`#${key} .what`).textContent;
             else graphSay.textContent = SAYS[key];
             heroTask?.wake();
         }
 
         let pinned = null;
+        // the tour: one project after another, whenever nobody is pointing at the graph
+        let touring = !calm;
+        let busy = false;
+        let stop = -1;
+        let wait = 0.5;
+        function tour(dt) {
+            if (!touring || busy || held || pinned || grown < 1) return;
+            wait -= dt;
+            if (wait > 0) return;
+            stop = (stop + 1) % PROJECTS.length;
+            wait = 3.6;
+            setFocus(PROJECTS[stop], true);
+        }
+        function point(key) { busy = true; setFocus(key); }
+        function unpoint() {
+            busy = false;
+            wait = 1.4;
+            setFocus(pinned);
+        }
+        function showTour() {
+            graphPlay.classList.toggle('is-stopped', !touring);
+            graphPlay.setAttribute('aria-label', touring ? 'Pause the tour of the graph' : 'Play the tour of the graph');
+        }
+        graphPlay.hidden = calm;
+        graphPlay.addEventListener('click', () => {
+            touring = !touring;
+            wait = 0;
+            showTour();
+            if (!pinned) setFocus(null);
+        });
+
         function pin(key) {
             pinned = key;
             Object.values(nodes).forEach(n => { if (!n.project) n.el.setAttribute('aria-pressed', String(n.key === key)); });
+            wait = 1.4;
             setFocus(key);
         }
         Object.values(nodes).forEach(node => {
@@ -645,15 +643,15 @@
                     if (!calm && !box.narrow) { node.ax += node.vx * 0.07; node.ay += node.vy * 0.07; keepIn(node); }
                     el.classList.remove('is-held');
                     graphReset.hidden = false;
-                    setFocus(pinned);
+                    unpoint();
                 }
             });
-            el.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse' && !held) setFocus(key); });
-            el.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse' && !held) setFocus(pinned); });
-            el.addEventListener('focus', () => { if (el.matches(':focus-visible')) setFocus(key); });
-            el.addEventListener('blur', () => { if (!held) setFocus(pinned); });
+            el.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse' && !held) point(key); });
+            el.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse' && !held) unpoint(); });
+            el.addEventListener('focus', () => { if (el.matches(':focus-visible')) point(key); });
+            el.addEventListener('blur', () => { if (!held) unpoint(); });
             el.addEventListener('click', () => {
-                if (node.project) { setFocus(key); setTimeout(() => setFocus(pinned), 900); }
+                if (node.project) { point(key); setTimeout(unpoint, 900); }
                 else pin(pinned === key ? null : key);
             });
         });
@@ -666,7 +664,7 @@
         }
         graphReset.addEventListener('click', tidy);
         me.addEventListener('click', () => {
-            burst = 1.6;
+            burst = 1.8;
             me.classList.remove('is-sending');
             void me.offsetWidth;
             me.classList.add('is-sending');
@@ -783,7 +781,7 @@
                 }
                 s.rect = { left: r.left, right: r.right };
             });
-            roleTops = roles.map(role => role.getBoundingClientRect().top + sy);
+            roleTops = roles.map(role => Math.round(role.getBoundingClientRect().top + sy));
             // a block on the same row is reached sideways
             stops.forEach((s, i) => {
                 s.at = s.top + (s.block ? 30 : 0);
@@ -929,10 +927,10 @@
         function followRoles(y) {
             const line = y + viewH * 0.42;
             let now = 0;
-            roleTops.forEach((top, i) => { if (top < line) now = i; });
+            roleTops.forEach((top, i) => { if (top < line && top !== roleTops[now]) now = i; });
             if (now === current) return;
             current = now;
-            runs.forEach((run, i) => run.classList.toggle('is-now', i === now));
+            runs.forEach((run, i) => run.classList.toggle('is-now', roleTops[i] === roleTops[now]));
             const css = runs[now].style;
             const month = Number(css.getPropertyValue('--a')) + Number(css.getPropertyValue('--n')) / 2;
             playhead.style.transform = `translateX(${(month / 84 * 100).toFixed(2)}%)`;
@@ -1688,8 +1686,20 @@
             };
             const press = sel => () => $(sel).click();
             const ENTRIES = [
+                ['Go to', [
+                    ['down', 'Robotics projects', '', go('#projects')],
+                    ['down', 'Experience', '', go('#experience')],
+                    ['down', 'About me', 'Pixel portrait', go('#about')],
+                    ['globe', "Where I've lived", 'Places, map', go('#places')],
+                    ['plug', 'Hobbies', "What I'm into", go('#interests')],
+                    ['game', 'Play', 'Game, pixel art, TV', press('.foot a[href*="beyond.html"]')],
+                    ['down', 'Skills', '', go('#skills')],
+                    ['down', 'Software and other projects', '', go('#more-projects')],
+                    ['down', 'Education and awards', '', go('#education')],
+                    ['down', 'Contact', '', go('#contact')]
+                ]],
                 ['Quick actions', [
-                    ['download', 'Download resume', 'PDF', () => { const a = $('.hero__btns [data-resume]'); a.click(); }],
+                    ['download', 'Download resume', 'PDF', press('.hero__btns [data-resume]')],
                     ['copy', 'Copy email', 'nhathout@bu.edu', copyEmail],
                     ['github', 'Open GitHub', '', press('.hero__btns a[href*="github"]')],
                     ['linkedin', 'Open LinkedIn', '', press('.hero__btns a[href*="linkedin"]')],
@@ -1702,22 +1712,9 @@
                     ['down', 'TrashformerPro', 'Smart bin', go('#trashformerpro')],
                     ['down', 'Trashformer', 'Sorting arm', go('#trashformer')],
                     ['down', 'PixelPose', 'Camera position', go('#pixelpose')],
-                    ['down', 'PIRA', 'Indoor robots', go('#pira')],
                     ['down', 'TiltGolf', 'Handheld game', go('#tiltgolf')],
+                    ['down', 'PIRA', 'Indoor robots', go('#pira')],
                     ['down', 'BROS2', 'Visual builder for ROS 2', go('#products')]
-                ]],
-                ['Sections', [
-                    ['down', 'Robotics projects', '', go('#projects')],
-                    ['down', 'Experience', '', go('#experience')],
-                    ['down', 'Education and awards', '', go('#education')],
-                    ['down', 'About', '', go('#about')],
-                    ['down', "Where I've lived", 'Map', go('#places')],
-                    ['down', "What I'm into", 'Interests', go('#interests')],
-                    ['down', 'Skills', '', go('#skills')],
-                    ['down', 'Software and other projects', '', go('#more-projects')],
-                    ['down', 'Contact', '', go('#contact')],
-                    ['game', 'Play Atari [Course]out', 'Second page', press('#game a')],
-                    ['external', 'Beyond work', 'Second page', press('.foot a[href*="beyond.html"]')]
                 ]],
                 ['Page', [
                     ['sun', 'Switch between light and dark', '', flipTheme],

@@ -3,177 +3,160 @@
  <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
-  <title>Beyond work · Noah Hathout</title>
-  <meta content="The places Noah Hathout has lived, what he does away from work, and a brick-breaker built from his Boston University courses." name="description"/>
+  <title>Play · Noah Hathout</title>
+  <meta content="A brick-breaker built from Noah Hathout's Boston University courses, and the places he has lived in pixel art." name="description"/>
   <meta content="Noah Hathout" name="author"/>
   <link href="https://noahhathout.com/beyond.html" rel="canonical"/>
-  <meta content="#f6f8f3" name="theme-color"/>
+  <meta content="#121517" name="theme-color"/>
   <meta content="website" property="og:type"/>
   <meta content="https://noahhathout.com/beyond.html" property="og:url"/>
-  <meta content="Beyond work · Noah Hathout" property="og:title"/>
-  <meta content="The places I've lived, what I do away from work, and a brick-breaker built from my courses." property="og:description"/>
+  <meta content="Play · Noah Hathout" property="og:title"/>
+  <meta content="A brick-breaker built from my courses, the places I've lived in pixel art, and a small TV." property="og:description"/>
   <meta content="https://noahhathout.com/assets/opt/og-card.jpg" property="og:image"/>
   <link href="assets/images/pixelme-icon.png" rel="icon" type="image/png"/>
   <link href="assets/images/pixelme-touch.png" rel="apple-touch-icon"/>
   <link as="font" crossorigin="" href="assets/fonts/IBMPlexSans-latin.woff2" rel="preload" type="font/woff2"/>
-  <link href="assets/css/beyond-base.css?v=2026-12-23" rel="stylesheet"/>
-  <link href="assets/css/about.css?v=2026-12-23" rel="stylesheet"/>
-  <link href="assets/css/game.css?v=2026-12-23" rel="stylesheet"/>
-  <link href="assets/css/beyond-theme.css?v=2026-12-23" rel="stylesheet"/>
-  <link href="assets/css/site.css?v=2026-12-23" rel="stylesheet"/>
-  <link href="assets/css/beyond.css?v=2026-12-23" rel="stylesheet"/>
+  <link as="font" crossorigin="" href="assets/fonts/Archivo-latin-wdth.woff2" rel="preload" type="font/woff2"/>
+  <link href="graph.css?v=2026-12-23c" rel="stylesheet"/>
+  <link href="graph-play.css?v=2026-12-23c" rel="stylesheet"/>
   <script>
    (() => {
      const root = document.documentElement;
+     let light = false;
+     try { light = localStorage.getItem('graph-theme') === 'light'; } catch (error) {}
      root.classList.add('js');
-     try {
-       if (localStorage.getItem('darkmode') === 'active') root.classList.add('darkmode');
-     } catch (error) {}
+     // the game reads .darkmode, the stylesheet reads .light
+     root.classList.toggle('light', light);
+     root.classList.toggle('darkmode', !light);
    })();
   </script>
  </head>
- <body class="site-shell beyond" id="top">
-  <a class="s-skip" href="#main">Skip to content</a>
+ <body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <svg aria-hidden="true" height="0" style="position:absolute" width="0">
+   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></symbol>
+   <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 5.5h18v13H3zM3.5 6l8.5 7 8.5-7"/></symbol>
+   <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2.500M12 19.500V22M2 12h2.500M19.5 12H22M5 5l1.7 1.700M17.3 17.300L19 19M5 19l1.7-1.700M17.3 6.700L19 5"/></symbol>
+   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.500z"/></symbol>
+   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></symbol>
+   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+   <symbol id="i-instagram" viewBox="0 0 24 24"><path d="M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM17.2 6.8v.01"/></symbol>
+   <symbol id="i-twitch" viewBox="0 0 24 24"><path d="M5 3h15v11l-4 4h-4l-3 3v-3H4V6zM11 7.5v5M15.5 7.5v5"/></symbol>
+   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13.500l6 6 6-6"/></symbol>
+   <symbol id="i-game" viewBox="0 0 24 24"><path d="M3 5h5v3H3zM10 5h5v3h-5zM17 5h4v3h-4zM7 19h10M13 13.5v.01"/></symbol>
+   <symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9.500h17M3.5 14.500h17M12 3c-5 5.500-5 12.500 0 18M12 3c5 5.500 5 12.500 0 18"/></symbol>
+   <symbol id="i-plug" viewBox="0 0 24 24"><path d="M3 12h5M8 7.500h5v9H8zM13 10h4M13 14h4M20 7v10"/></symbol>
+   <symbol id="i-play" viewBox="0 0 24 24"><path class="fill" d="M7 4.500v15l12.5-7.500z"/></symbol>
+  </svg>
 
-  <header class="s-header">
-   <div class="s-wrap s-header__row">
-    <a class="s-brand" href="./">[Noah Hathout]</a>
-    <nav aria-label="Main" class="s-nav" id="siteNav">
+  <header class="top" id="siteHeader">
+   <div class="wrap top__row">
+    <a class="brand" href="./">Noah Hathout</a>
+    <nav aria-label="Main" class="nav" id="siteNav">
      <a href="./#projects">Projects</a>
      <a href="./#experience">Experience</a>
-     <a href="./#skills">Skills</a>
      <a href="./#about">About</a>
+     <a href="./#places">Places</a>
+     <a href="./#interests">Hobbies</a>
+     <a href="./#skills">Skills</a>
      <a href="./#contact">Contact</a>
-     <a aria-current="page" href="beyond.html">Beyond work</a>
+     <a aria-current="page" href="beyond.html">Play</a>
     </nav>
-    <button aria-label="Switch to dark mode" class="s-iconbtn" data-theme-toggle="" type="button">
-     <svg aria-hidden="true" class="s-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
-     <svg aria-hidden="true" class="s-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
-    </button>
-    <a class="s-btn s-btn--small" download="Noah_Hathout_Resume.pdf" href="assets/files/noah_hathout_resume.pdf">Resume</a>
-    <button aria-controls="siteNav" aria-expanded="false" aria-label="Menu" class="s-iconbtn s-menubtn" id="menuButton" type="button">
-     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
+    <button aria-label="Switch to light theme" class="iconbtn js-only" data-theme-toggle="" type="button"><svg aria-hidden="true" class="i"><use href="#i-sun"/></svg><svg aria-hidden="true" class="i"><use href="#i-moon"/></svg></button>
+    <a class="btn btn--solid btn--s" download="Noah_Hathout_Resume.pdf" href="assets/files/noah_hathout_resume.pdf"><svg aria-hidden="true" class="i"><use href="#i-download"/></svg><span>Resume</span></a>
+    <button aria-controls="siteNav" aria-expanded="false" aria-label="Menu" class="iconbtn navbtn js-only" id="menuButton" type="button"><svg aria-hidden="true" class="i"><use href="#i-menu"/></svg></button>
    </div>
   </header>
 
   <main id="main" tabindex="-1">
-   <!-- the landscape behind this title is drawn by hero-art.js -->
-   <div class="hero-panel beyond-hero">
-    <div class="s-wrap beyond-hero__copy">
-     <h1>Beyond work</h1>
-     <p>The places I've lived, what I do for fun, and a small game built from my courses.</p>
+   <!-- a small graph of this page: the portrait feeds the four blocks below -->
+   <div class="hero hub">
+    <div class="wrap hub__row">
+     <h1>Play</h1>
+     <div class="hub__graph">
+      <img alt="Pixel-art portrait of me in sunglasses" class="hub__me" height="78" src="assets/opt/PixelMe.webp" width="78"/>
+      <i aria-hidden="true" class="hub__wire"></i>
+      <ul class="hub__nodes">
+       <li><a class="gn c-build" href="#mini-game"><b>Game</b><small>made from my courses</small></a></li>
+       <li><a class="gn c-see" href="#aboutTour"><b>Moves</b><small>five countries, in pixels</small></a></li>
+       <li><a class="gn c-plan" href="#aboutQuests"><b>Hobbies</b><small>in pixels</small></a></li>
+       <li><a class="gn c-learn" href="#tv"><b>TV</b><small>flip the channel</small></a></li>
+      </ul>
+     </div>
     </div>
    </div>
 
-   <section id="about">
-    <div class="container">
-     <div class="about-intro">
-      <div class="about-intro__copy">
-       <h2>Roots in Egypt, Italy, and the U.S., home in Boston
-        <span aria-hidden="true" class="about-flags"><span>🇪🇬</span><span>🇮🇹</span><span>🇺🇸</span></span>
-       </h2>
-       <p class="about-lede">I'm all about combining serious technical work with a bit of fun. This page is the fun part.</p>
-       <p class="about-lede about-lede--soft">When I'm not building robots, you'll find me on a climbing wall, on a tennis court, or working on my first video game: a 3D title in Godot 4. I'll show it when it's ready.</p>
-       <p class="beyond-links"><a class="s-btn" href="./#projects">Back to my robots</a> <a href="https://www.instagram.com/noahhathout/?hl=en" rel="noopener noreferrer" target="_blank">Instagram</a> <a href="https://www.twitch.tv/sernawa" rel="noopener noreferrer" target="_blank">Twitch</a></p>
-      </div>
-      <!-- pixel portrait, drawn in code by about-portrait.js -->
-      <div class="about-intro__portrait">
-       <div class="about-portrait" data-mode="dusk" id="aboutPortrait">
-        <figure class="about-portrait__figure">
-         <div class="about-portrait__frame" data-portrait-frame="">
-          <canvas aria-label="Pixel-art portrait of me from behind in a straw hat, sitting on a cliff with my robot buddy, watching the sun set behind Mt. Fuji. A floating torii stands in the sea, a pirate ship sails the horizon, and a sakura tree drops petals." class="about-portrait__canvas" data-portrait-canvas="" height="300" role="img" width="240">
-          </canvas>
-          <p aria-live="polite" class="about-portrait__bubble" data-portrait-bubble="">
-          </p>
+   <!-- the game: game.js -->
+   <section class="wrap">
+    <i aria-hidden="true" class="cable"></i>
+    <div class="block is-on edex-sidequest" id="mini-game">
+     <header class="block__bar"><i class="lamp"></i><h2 class="edex-sidequest__title">Atari [Course]out</h2></header>
+       <div class="edex-sidequest__play">
+        <div class="game-stage" id="gameStage">
+         <div aria-labelledby="gamePanelTitle" class="edex-game-panel" id="start-screen" role="region">
+          <div class="game-panel__head">
+           <p class="game-panel__eyebrow" id="gamePanelEyebrow">
+            High scores
+           </p>
+           <h3 class="game-panel__title" id="gamePanelTitle">
+            Leaderboard
+           </h3>
+           <p class="game-panel__summary" hidden="" id="gamePanelSummary">
+           </p>
+          </div>
+          <form autocomplete="off" class="game-score-form" hidden="" id="gameScoreForm" novalidate="">
+           <label class="game-score-form__label" for="gameInitials">
+            Put your initials on the board (1–4 letters or numbers)
+           </label>
+           <div class="game-score-form__row">
+            <input autocapitalize="characters" class="game-score-form__input" id="gameInitials" inputmode="text" maxlength="4" name="initials" pattern="[A-Za-z0-9]{1,4}" placeholder="NJPH" spellcheck="false" type="text"/>
+            <button class="game-btn game-btn-primary" type="submit">
+             Save score
+            </button>
+            <button class="game-btn game-btn-ghost" id="gameSkip" type="button">
+             Skip
+            </button>
+           </div>
+           <p aria-live="polite" class="game-score-form__msg" id="gameFormMessage" role="status">
+           </p>
+          </form>
+          <div aria-live="polite" class="game-leaderboard-wrap" id="leaderboard">
+          </div>
+          <button aria-controls="leaderboard" aria-expanded="false" class="game-board-toggle" hidden="" id="gameBoardToggle" type="button">
+           See all scores
+          </button>
+          <div class="edex-game-actions">
+           <button class="game-btn game-btn-primary" id="startBtn" type="button">
+            Start Game
+           </button>
+           <button class="game-btn game-btn-ghost" id="resetLeaderboardBtn" type="button">
+            Reset<span class="game-btn__more"> leaderboard</span>
+           </button>
+          </div>
          </div>
-         <figcaption class="about-portrait__caption">
-          <span data-portrait-caption="">
-           夕焼け · golden hour
+         <canvas aria-describedby="gameControls" aria-label="Atari Courseout game board. Arrow keys or the mouse move the paddle, Space launches the ball, P or Escape pauses." class="edex-game-canvas" id="gameCanvas" style="display:none;" tabindex="0">
+         </canvas>
+        </div>
+        <div aria-label="Game controls" class="game-toolbar" role="toolbar">
+         <button aria-pressed="false" class="game-toolbar__btn" hidden="" id="gamePause" type="button">
+          Pause
+         </button>
+         <button class="game-toolbar__btn" hidden="" id="gameQuit" type="button">
+          End run
+         </button>
+         <button aria-pressed="false" class="game-toolbar__btn game-toolbar__btn--sound" id="gameMute" type="button">
+          <span aria-hidden="true" class="game-toolbar__icon">
           </span>
-         </figcaption>
-        </figure>
-        <div class="about-portrait__controls">
-         <div aria-label="Time of day" class="about-portrait__modes" role="group">
-          <button aria-pressed="true" class="about-portrait__btn" data-portrait-mode="dusk" type="button">
-           <span aria-hidden="true" lang="ja">夕</span>
-           Dusk
-          </button>
-          <button aria-pressed="false" class="about-portrait__btn" data-portrait-mode="night" type="button">
-           <span aria-hidden="true" lang="ja">夜</span>
-           Night
-          </button>
-         </div>
-         <button class="about-portrait__btn about-portrait__btn--hanabi" data-portrait-hanabi="" type="button">
-          <span aria-hidden="true">🎆</span>
-          Hanabi
+          <span data-sound-label="">
+           Sound on
+          </span>
          </button>
         </div>
-        <p class="about-portrait__hint">
-         Tap the sky for fireworks · tap me or my robot to say hi
+        <p aria-live="polite" class="vh" id="gameLive">
         </p>
        </div>
-      </div>
-     </div>
-     <!-- world tour: pinned horizontal journey on desktop, swipeable on mobile -->
-     <div aria-labelledby="aboutTourTitle" class="about-tour" id="aboutTour" role="region">
-      <div class="about-tour__pin">
-       <header class="about-tour__head">
-        <div>
-         <p class="about-kicker">
-          Five countries, three continents
-         </p>
-         <h3 class="about-tour__title" id="aboutTourTitle">
-          Where I've lived
-         </h3>
-        </div>
-        <p class="about-tour__lede">
-         Having lived and studied in five countries across three continents, I've gained a unique global perspective and a love for cross-cultural collaboration. It keeps fueling my drive to work on projects that positively impact our world.
-        </p>
-       </header>
-       <p class="about-tour__fallback">
-        [🇺🇸 → 🇩🇪 → 🇹🇷 → 🇳🇱 → 🇹🇷 → 🇨🇳 → 🇩🇪 → 🇺🇸📍]
-       </p>
-       <div aria-hidden="true" class="about-route" data-route="">
-       </div>
-       <div class="about-tour__viewport" data-tour-viewport="">
-        <ol class="about-tour__track" data-tour-track="">
-        </ol>
-       </div>
-       <div class="about-tour__footer">
-        <p aria-live="polite" class="about-tour__status" data-tour-status="">
-        </p>
-        <div aria-label="Jump to a stop" class="about-tour__dots" data-tour-dots="" role="group">
-        </div>
-        <p class="about-tour__hint" data-tour-hint="">
-         Keep scrolling to fly
-        </p>
-       </div>
-      </div>
-     </div>
-     <!-- hobbies: the cards come from aboutQuests in about.js -->
-     <div class="about-quests" id="aboutQuests">
-      <header class="about-quests__head">
-       <h2 class="about-quests__title">What I do for fun</h2>
-      </header>
-      <ul class="about-quests__grid" data-quests=""></ul>
-     </div>
-    </div>
-   </section>
-
-   <section class="beyond-game">
-    <div class="container">
-     <div class="edex-sidequest" id="mini-game">
        <div class="edex-sidequest__copy">
-        <p class="edex-sidequest__kicker">
-         A game built from my coursework
-        </p>
-        <h3 class="edex-sidequest__title">
-         Atari [Course]out
-        </h3>
-        <p class="edex-sidequest__desc">
-         Destroy the classes I destroyed :) Every brick is a real course, the combos stack up, and from the second semester on, the thesis fights back.
-        </p>
+        <p class="edex-sidequest__desc">Destroy the classes I destroyed :) Every brick is a real course I took at BU. The combos stack up, and from the second semester on, the thesis fights back.</p>
         <dl aria-label="Controls" class="game-controls" id="gameControls">
          <div>
           <dt>
@@ -227,89 +210,54 @@
          </li>
         </ul>
        </div>
-       <div class="edex-sidequest__play">
-        <div class="game-stage" id="gameStage">
-         <div aria-labelledby="gamePanelTitle" class="edex-game-panel" id="start-screen" role="region">
-          <div class="game-panel__head">
-           <p class="game-panel__eyebrow" id="gamePanelEyebrow">
-            High scores
-           </p>
-           <h4 class="game-panel__title" id="gamePanelTitle">
-            Leaderboard
-           </h4>
-           <p class="game-panel__summary" hidden="" id="gamePanelSummary">
-           </p>
-          </div>
-          <form autocomplete="off" class="game-score-form" hidden="" id="gameScoreForm" novalidate="">
-           <label class="game-score-form__label" for="gameInitials">
-            Put your initials on the board (1–4 letters or numbers)
-           </label>
-           <div class="game-score-form__row">
-            <input autocapitalize="characters" class="game-score-form__input" id="gameInitials" inputmode="text" maxlength="4" name="initials" pattern="[A-Za-z0-9]{1,4}" placeholder="NJPH" spellcheck="false" type="text"/>
-            <button class="game-btn game-btn-primary" type="submit">
-             Save score
-            </button>
-            <button class="game-btn game-btn-ghost" id="gameSkip" type="button">
-             Skip
-            </button>
-           </div>
-           <p aria-live="polite" class="game-score-form__msg" id="gameFormMessage" role="status">
-           </p>
-          </form>
-          <div aria-live="polite" class="game-leaderboard-wrap" id="leaderboard">
-          </div>
-          <button aria-controls="leaderboard" aria-expanded="false" class="game-board-toggle" hidden="" id="gameBoardToggle" type="button">
-           See all scores
-          </button>
-          <div class="edex-game-actions">
-           <button class="game-btn game-btn-primary" id="startBtn" type="button">
-            Start Game
-           </button>
-           <button class="game-btn game-btn-ghost" id="resetLeaderboardBtn" type="button">
-            Reset<span class="game-btn__more"> leaderboard</span>
-           </button>
-          </div>
-         </div>
-         <canvas aria-describedby="gameControls" aria-label="Atari Courseout game board. Arrow keys or the mouse move the paddle, Space launches the ball, P or Escape pauses." class="edex-game-canvas" id="gameCanvas" style="display:none;" tabindex="0">
-         </canvas>
+    </div>
+   </section>
+
+   <!-- the moves and the hobbies: about.js -->
+   <section class="wrap" id="about">
+    <i aria-hidden="true" class="cable cable--see"></i>
+     <!-- pinned horizontal journey on desktop, swipeable on mobile -->
+     <div aria-labelledby="aboutTourTitle" class="about-tour" id="aboutTour" role="region">
+      <div class="about-tour__pin">
+       <header class="about-tour__head">
+        <h2 class="about-tour__title" id="aboutTourTitle">My moves, in pixels</h2>
+        <p class="about-tour__lede">
+         Eight stops in five countries, and one summer in Denmark. Scroll or swipe to fly the plane.
+        </p>
+       </header>
+       <p class="about-tour__fallback">
+        [🇺🇸 → 🇩🇪 → 🇹🇷 → 🇳🇱 → 🇹🇷 → 🇨🇳 → 🇩🇪 → 🇺🇸📍]
+       </p>
+       <div aria-hidden="true" class="about-route" data-route="">
+       </div>
+       <div class="about-tour__viewport" data-tour-viewport="">
+        <ol class="about-tour__track" data-tour-track="">
+        </ol>
+       </div>
+       <div class="about-tour__footer">
+        <p aria-live="polite" class="about-tour__status" data-tour-status="">
+        </p>
+        <div aria-label="Jump to a stop" class="about-tour__dots" data-tour-dots="" role="group">
         </div>
-        <div aria-label="Game controls" class="game-toolbar" role="toolbar">
-         <button aria-pressed="false" class="game-toolbar__btn" hidden="" id="gamePause" type="button">
-          Pause
-         </button>
-         <button class="game-toolbar__btn" hidden="" id="gameQuit" type="button">
-          End run
-         </button>
-         <button aria-pressed="false" class="game-toolbar__btn game-toolbar__btn--sound" id="gameMute" type="button">
-          <span aria-hidden="true" class="game-toolbar__icon">
-          </span>
-          <span data-sound-label="">
-           Sound on
-          </span>
-         </button>
-        </div>
-        <p aria-live="polite" class="sr-only" id="gameLive">
+        <p class="about-tour__hint" data-tour-hint="">
+         Keep scrolling to fly
         </p>
        </div>
       </div>
-    </div>
+     </div>
+    <i aria-hidden="true" class="cable cable--plan"></i>
+     <!-- the cards come from aboutQuests in about.js -->
+     <div class="block is-on about-quests" id="aboutQuests">
+      <header class="block__bar"><i class="lamp"></i><h2>Hobbies, in pixels</h2><a class="btn btn--s" href="./#interests"><svg aria-hidden="true" class="i"><use href="#i-plug"/></svg><span>Plug them in on the first page</span></a></header>
+      <ul class="about-quests__grid" data-quests=""></ul>
+     </div>
    </section>
 
-   <section class="beyond-early">
-    <div class="container">
-     <h2>Before university, and early on</h2>
-     <dl>
-      <div><dt>Ardrey Kell High School, Charlotte, NC</dt><dd>2017 to 2021. Varsity tennis for four years, two as captain. National Honor Society, French Honor Society, and Junior Marshal.</dd></div>
-      <div><dt>Campus Representative, Course Hero</dt><dd>2022 to 2023. Hosted virtual and in-person events at Boston University.</dd></div>
-      <div><dt>Boston University</dt><dd>Unity &amp; Social Quality Initiative, and intramural soccer and tennis.</dd></div>
-     </dl>
-    </div>
-   </section>
-
-   <section class="beyond-tv">
-    <div class="container">
-     <div class="contact-stage">
-<figure class="crt">
+   <!-- the TV: tv-channels.js -->
+   <section class="wrap" id="tv">
+    <i aria-hidden="true" class="cable cable--learn"></i>
+    <div class="block is-on tv">
+     <figure class="crt">
        <button aria-label="Flip the channel" class="crt__screen" data-crt-screen="" type="button">
         <canvas aria-label="NJPH·TV, a pixel-art TV: me, my robot and a camel walking like Egyptians in front of the pyramids. Tap to change the channel." class="crt__canvas" data-crt-canvas="" height="126" role="img" width="168">
         </canvas>
@@ -344,18 +292,21 @@
         local time
        </figcaption>
       </figure>
-     </div>
-     <div>
+     <div class="tv__copy">
       <h2>Come say hi</h2>
       <p>If you're into robots, games, or good climbing gyms, I'd like to hear from you.</p>
-      <p class="beyond-links"><a class="s-btn s-btn--solid" href="./#contact">Contact me</a></p>
+      <div class="btns">
+       <a class="btn btn--solid btn--l" href="./#contact"><svg aria-hidden="true" class="i"><use href="#i-mail"/></svg><span>Contact me</span></a>
+       <a class="btn btn--l" href="https://www.twitch.tv/sernawa" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-twitch"/></svg><span>Twitch</span></a>
+       <a class="btn btn--l" href="https://www.instagram.com/noahhathout/?hl=en" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-instagram"/></svg><span>Instagram</span></a>
+      </div>
      </div>
     </div>
    </section>
   </main>
 
-  <footer class="s-footer">
-   <div class="s-wrap s-footer__row">
+  <footer class="foot">
+   <div class="wrap foot__row">
     <p>© <span id="copyrightYear">2024-2026</span> Noah Hathout</p>
     <a href="./">Home</a>
     <a href="#top">Back to top</a>
@@ -363,14 +314,11 @@
    </div>
   </footer>
 
-  <script defer="" src="pixel-kit.js?v=2026-10-02"></script>
-  <script defer="" src="site.js?v=2026-12-23"></script>
-  <script defer="" src="beyond.js?v=2026-12-23"></script>
-  <script defer="" src="hero-art.js?v=2026-10-02b"></script>
-  <script defer="" src="about-portrait.js?v=2026-10-02"></script>
-  <script defer="" src="about.js?v=2026-12-23"></script>
-  <script defer="" src="game.js?v=2026-12-17"></script>
-  <script defer="" src="tv-channels.js?v=2026-10-02"></script>
-  <script defer="" src="egg.js"></script>
+  <script defer="" src="pixel-kit.js?v=2026-12-23c"></script>
+  <script defer="" src="beyond.js?v=2026-12-23c"></script>
+  <script defer="" src="about.js?v=2026-12-23c"></script>
+  <script defer="" src="game.js?v=2026-12-23c"></script>
+  <script defer="" src="tv-channels.js?v=2026-12-23c"></script>
+  <script defer="" src="egg.js?v=2026-12-23c"></script>
  </body>
 </html>

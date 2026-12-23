@@ -706,8 +706,8 @@ html.darkmode #about .about-quest__art {
 }
 
 #about .about-tour.is-pinned .about-tour__pin {
-  height: calc(100vh - var(--about-pin-top, 96px) - 20px);
-  justify-content: center;
+  height: min(calc(100vh - var(--about-pin-top, 96px) - 20px), 780px);
+  justify-content: space-between;
 }
 
 #about .about-tour.is-pinned .about-stop {

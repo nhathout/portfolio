@@ -69,7 +69,9 @@
     }
 
     // ---------------- geometry helpers ----------------
-    function helpers(T) {
+    // detail: 1 for WebGL, less for the software renderer
+    function helpers(T, detail = 1) {
+        const round = n => Math.max(6, Math.round(n * detail));
         // rounded outline around two circles of different size
         function taper(length, r1, r2, holes = []) {
             const shape = new T.Shape();
@@ -89,13 +91,13 @@
         function plate(shape, thickness, bevel = 0.025, z = 0) {
             const geometry = new T.ExtrudeGeometry(shape, {
                 depth: thickness - bevel * 2, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel,
-                bevelSegments: 3, curveSegments: 28
+                bevelSegments: detail < 1 ? 1 : 3, curveSegments: round(28)
             });
             geometry.translate(0, 0, z - thickness / 2 + bevel);
             return T.toCreasedNormals(geometry, 0.7);
         }
         // turned part with rounded rims. profile: [[radius, height], ...]; axis y
-        function turned(profile, segments = 56) {
+        function turned(profile, segments = round(56)) {
             const geometry = new T.LatheGeometry(profile.map(([r, y]) => new T.Vector2(r, y)), segments);
             return T.toCreasedNormals(geometry, 0.6);
         }
@@ -120,13 +122,14 @@
                 return g.translate(x + Math.cos(a) * ring, y + Math.sin(a) * ring, z);
             });
         }
-        return { taper, plate, turned, drum, alongZ, alongX, merge, bolts };
+        return { taper, plate, turned, drum, alongZ, alongX, merge, bolts, round };
     }
 
     // ---------------- the arm ----------------
     // Returns { root, joints, setPose(pose), setGrip(gap), materials }
-    function build(T, colors) {
-        const { taper, plate, turned, drum, alongZ, alongX, merge, bolts } = helpers(T);
+    function build(T, colors, detail = 1) {
+        const { taper, plate, turned, drum, alongZ, alongX, merge, bolts, round } = helpers(T, detail);
+        const corners = detail < 1 ? 1 : 3;
         const paint = new T.MeshStandardMaterial({ color: colors.paint, roughness: 0.38, metalness: 0.02 });
         const shell = new T.MeshStandardMaterial({ color: colors.shell, roughness: 0.46, metalness: 0.02 });
         const dark = new T.MeshStandardMaterial({ color: colors.dark, roughness: 0.5, metalness: 0.25 });
@@ -185,7 +188,7 @@
             alongZ(drum(0.045, 0.12)).translate(0.46, 0, 0),
             alongZ(drum(0.045, 0.12)).translate(1.3, 0, 0)
         ]);
-        add(shoulder, steel, [alongX(new T.CylinderGeometry(0.03, 0.03, 0.95, 18)).translate(0.88, 0, 0)]);
+        add(shoulder, steel, [alongX(new T.CylinderGeometry(0.03, 0.03, 0.95, round(18))).translate(0.88, 0, 0)]);
 
         // forearm: two light plates with a dark drive between them
         const elbow = node(shoulder, UPPER, 0, 0);
@@ -193,7 +196,7 @@
         add(elbow, shell, [plate(side(), 0.075, 0.02, 0.19), plate(side(), 0.075, 0.02, -0.19)]);
         add(elbow, dark, [
             alongZ(drum(0.15, 0.5, 0.022)),
-            new T.RoundedBoxGeometry(0.86, 0.2, 0.29, 3, 0.04).translate(0.78, 0, 0),
+            new T.RoundedBoxGeometry(0.86, 0.2, 0.29, corners, 0.04).translate(0.78, 0, 0),
             alongZ(drum(0.105, 0.46, 0.018)).translate(FORE, 0, 0)
         ]);
         add(elbow, paint, [alongZ(turned([[0.152, -0.24], [0.185, -0.24], [0.19, -0.235], [0.19, 0.235], [0.185, 0.24], [0.152, 0.24]]))]);
@@ -205,7 +208,7 @@
         // wrist: pitch, side, roll
         const pitch = node(elbow, FORE, 0, 0);
         add(pitch, shell, [
-            new T.RoundedBoxGeometry(0.3, 0.17, 0.2, 3, 0.05).translate(0.11, 0, 0),
+            new T.RoundedBoxGeometry(0.3, 0.17, 0.2, corners, 0.05).translate(0.11, 0, 0),
             drum(0.115, 0.3, 0.02).translate(WRIST, 0, 0)
         ]);
         const sideJoint = node(pitch, WRIST, 0, 0);
@@ -213,7 +216,7 @@
         add(sideJoint, paint, [alongX(drum(0.125, 0.07, 0.015)).translate(0.2, 0, 0)]);
         const roll = node(sideJoint);
         add(roll, shell, [alongX(drum(0.12, 0.05, 0.012)).translate(0.265, 0, 0)]);
-        add(roll, dark, [new T.RoundedBoxGeometry(0.11, 0.17, 0.5, 3, 0.03).translate(0.34, 0, 0)]);
+        add(roll, dark, [new T.RoundedBoxGeometry(0.11, 0.17, 0.5, corners, 0.03).translate(0.34, 0, 0)]);
 
         // two parallel fingers with soft pads
         const blade = new T.Shape();
@@ -258,12 +261,13 @@
     const TRAY = { angle: -0.56, slots: [2.36, 1.93, 1.5] };
     TRAY.at = r => ({ x: Math.cos(TRAY.angle) * r, z: -Math.sin(TRAY.angle) * r });
 
-    function buildProps(T, colors) {
-        const { merge } = helpers(T);
+    function buildProps(T, colors, detail = 1) {
+        const { merge, round } = helpers(T, detail);
+        const corners = detail < 1 ? 1 : 3;
         const material = (color, roughness = 0.45) => new T.MeshStandardMaterial({ color, roughness, metalness: 0.02 });
         const shapes = [
-            () => new T.RoundedBoxGeometry(0.34, 0.34, 0.34, 4, 0.035),
-            () => new T.CylinderGeometry(0.17, 0.17, 0.34, 48),
+            () => new T.RoundedBoxGeometry(0.34, 0.34, 0.34, corners + 1, 0.035),
+            () => new T.CylinderGeometry(0.17, 0.17, 0.34, round(48)),
             () => T.toCreasedNormals(new T.CylinderGeometry(0.179, 0.179, 0.34, 6), 0.3)
         ];
         const blocks = BLOCKS.map((block, i) => {
@@ -278,11 +282,11 @@
         tray.position.set(centre.x, 0, centre.z);
         tray.rotation.y = TRAY.angle;
         const base = new T.Mesh(merge([
-            new T.RoundedBoxGeometry(1.5, 0.05, 0.62, 3, 0.02).translate(0, 0.026, 0),
-            new T.RoundedBoxGeometry(1.5, 0.12, 0.05, 3, 0.02).translate(0, 0.06, 0.3),
-            new T.RoundedBoxGeometry(1.5, 0.12, 0.05, 3, 0.02).translate(0, 0.06, -0.3),
-            new T.RoundedBoxGeometry(0.05, 0.12, 0.62, 3, 0.02).translate(0.74, 0.06, 0),
-            new T.RoundedBoxGeometry(0.05, 0.12, 0.62, 3, 0.02).translate(-0.74, 0.06, 0)
+            new T.RoundedBoxGeometry(1.5, 0.05, 0.62, corners, 0.02).translate(0, 0.026, 0),
+            new T.RoundedBoxGeometry(1.5, 0.12, 0.05, corners, 0.02).translate(0, 0.06, 0.3),
+            new T.RoundedBoxGeometry(1.5, 0.12, 0.05, corners, 0.02).translate(0, 0.06, -0.3),
+            new T.RoundedBoxGeometry(0.05, 0.12, 0.62, corners, 0.02).translate(0.74, 0.06, 0),
+            new T.RoundedBoxGeometry(0.05, 0.12, 0.62, corners, 0.02).translate(-0.74, 0.06, 0)
         ]), material(colors.dark, 0.55));
         base.castShadow = base.receiveShadow = true;
         tray.add(base);

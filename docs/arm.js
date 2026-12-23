@@ -488,8 +488,8 @@
         // ---- layout ----
         function heroView() {
             if (slot.kind === 'stage') {
-                const s = Math.min(H * 0.2, W * 0.112);
-                return { cx: W * 0.735, cy: H * 0.79, s, az: 0.24, el: 0.28 };
+                const s = Math.min(H * 0.19, W * 0.108);
+                return { cx: W * 0.735, cy: H * 0.695, s, az: 0.24, el: 0.28 };
             }
             if (slot.kind === 'rig') {
                 const s = Math.min(W / 4.75, (H - 40) / 3.35);
@@ -998,7 +998,9 @@
             const dt = clamp((now - last) / 1000 || 0.016, 0.001, 0.05);
             // lower the resolution when the device cannot keep up
             if (now - last < 400) { spent += now - last; frames++; }
-            if (frames === 40) {
+            if (frames === 40 || spent > 1500) {
+                // still far too slow at the lowest setting: show the still picture instead
+                if (slow === 4 && spent / frames > 90) return retire();
                 if (spent / frames > 26 && slow < 4) {
                     slow++;
                     ratio = Math.max(0.6, ratio * 0.75);
@@ -1075,6 +1077,7 @@
         }
         // pick the slot that is on screen; positions are cached by measure()
         function choose() {
+            if (!slots.length) return;
             const top = window.scrollY, bottom = top + window.innerHeight, middle = (top + bottom) / 2;
             let best = null, near = Infinity;
             marks.slots.forEach(item => {
@@ -1121,11 +1124,14 @@
         }
         window.addEventListener('scroll', choose, { passive: true });
         document.addEventListener('visibilitychange', wake);
-        canvas.addEventListener('webglcontextlost', () => {
-            // give the page back its still picture and its normal layout
+        // give the page back its still picture and its normal layout
+        function retire() {
+            if (!rig) return;
             onScreen = false;
-            slots.shift();
+            slots.length = 0;
+            wide = false;
             root.classList.remove('rig-on', 'stage-on');
+            document.body.classList.remove('can-grab');
             panels.forEach((panel, i) => {
                 $('.step__media', steps[i]).append(panel.box);
                 ['transform', 'visibility', 'width', 'height'].forEach(name => panel.box.style.removeProperty(name));
@@ -1134,7 +1140,8 @@
             });
             canvas.remove();
             rig = null;
-        });
+        }
+        canvas.addEventListener('webglcontextlost', retire);
 
         root.classList.add('rig-on');
         return {

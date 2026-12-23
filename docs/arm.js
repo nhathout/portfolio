@@ -18,7 +18,7 @@
     const themeButton = $('[data-theme-toggle]');
     function applyTheme(dark) {
         root.classList.toggle('darkmode', dark);
-        themeColor?.setAttribute('content', dark ? '#14171a' : '#ebedee');
+        themeColor?.setAttribute('content', dark ? '#14171a' : '#e3e9ec');
         themeButton?.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
         rig?.setTheme(dark);
     }

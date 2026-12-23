@@ -651,16 +651,21 @@
         emit('layout');
         layoutRoute();
         drawGraph();
+        linked?.scrollIntoView({ behavior: 'instant' });
     }
     const later = () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(layout, 120);
     };
+    // The arm changes the length of the page, so a shared link to a part of it is held in
+    // place while the page settles, until the visitor does something.
+    const arrived = performance.getEntriesByType?.('navigation')[0]?.type;
+    let linked = (!arrived || arrived === 'navigate') && /^#[\w-]+$/.test(location.hash) && $(location.hash);
+    const letGo = () => { linked = null; };
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(type => window.addEventListener(type, letGo, { once: true, passive: true }));
     window.addEventListener('load', () => {
         layout();
-        // the arm changes the length of the page, so a shared link to a part of it is found again
-        const target = /^#[\w-]+$/.test(location.hash) && $(location.hash);
-        if (target) target.scrollIntoView({ behavior: 'instant' });
+        setTimeout(letGo, 4000);
     });
     document.fonts?.ready.then(layout);
     new ResizeObserver(later).observe(document.body);

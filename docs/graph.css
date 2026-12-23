@@ -1190,10 +1190,13 @@ html:not(.js) .places__side { grid-column: 1 / -1; border-right: 0; }
   .bros__copy .btn { width: 100%; }
   .role { padding: 0 0 2.4rem 2.2rem; }
   .sk { display: block; padding: 1.35rem 1.1rem; }
+  /* the answer box floats at the foot of the screen; the two margins keep it off the first rows */
   .sk__groups { margin-bottom: 2.2rem; }
+  .js .sk__groups { margin-bottom: -8.8rem; }
   .js .sk__uses {
     position: sticky;
     bottom: 0.75rem;
+    margin-top: 11rem;
     z-index: 2;
     padding: 0.8rem;
     background: var(--panel);

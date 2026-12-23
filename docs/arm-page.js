@@ -651,7 +651,7 @@
         emit('layout');
         layoutRoute();
         drawGraph();
-        linked?.scrollIntoView({ behavior: 'instant' });
+        if (linked) linked.scrollIntoView({ behavior: 'instant' });
     }
     const later = () => {
         clearTimeout(resizeTimer);

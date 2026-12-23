@@ -1301,8 +1301,8 @@ html:not(.js) .places__side { grid-column: 1 / -1; border-right: 0; }
   .pj { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 0.6rem 0.8rem; align-items: center; }
   .pj > div { display: contents; }
   .pj > div > h3 { grid-column: 2; }
-  .pj > div > .btns { grid-area: 1 / 3; }
-  .pj .btns .btn { padding-inline: 0.6rem; }
+  .pj > div > .btns { grid-area: 1 / 3; flex-direction: column; gap: 0.35rem; }
+  .pj .btns .btn { padding-inline: 0.6rem; justify-content: flex-start; }
   .pj__pic { width: 56px; height: 56px; }
   .pj__log { padding: 0.35rem 0.3rem; font-size: 0.4375rem; line-height: 1.65; }
   .thesis__copy { padding: 1.2rem 1.25rem 0.8rem; }

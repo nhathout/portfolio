@@ -86,7 +86,7 @@ h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 img, video, canvas { display: block; }
 a { color: var(--ink); text-underline-offset: 0.2em; }
-main:focus { outline: none; }
+main:focus, [tabindex="-1"]:focus { outline: none; }
 [hidden] { display: none !important; }
 html:not(.js) .js-only { display: none; }
 

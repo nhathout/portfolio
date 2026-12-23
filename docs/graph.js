@@ -1684,6 +1684,9 @@
                 const fold = place.closest('details');
                 if (fold) fold.open = true;
                 place.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+                // the keyboard goes on from there
+                if (!place.hasAttribute('tabindex')) place.setAttribute('tabindex', '-1');
+                place.focus({ preventScroll: true });
                 try { history.replaceState(null, '', hash); } catch (error) {}
             };
             const press = sel => () => $(sel).click();

@@ -1714,6 +1714,14 @@ html.darkmode .thesis__stamp { border-color: #ff9fb0; color: #ff9fb0; }
   .resume-pop:not(.is-small) { right: 16px; width: 272px; padding-inline: 1.1rem; }
 }
 
+/* on a laptop it stays low enough to leave the landmarks in view */
+@media (min-width: 1280px) and (max-height: 920px) {
+  .resume-pop:not(.is-small) { padding-block: 0.8rem 1rem; }
+  .resume-pop:not(.is-small) p:not(.resume-pop__head) { display: none; }
+  .resume-pop:not(.is-small) .btn { margin-top: 0.7rem; }
+  .resume-pop:not(.is-small) .resume-pop__close { top: 0; }
+}
+
 @media (min-width: 641px) {
   /* the hint is shorter while you drive; keep the box the same height */
   .table__foot p { min-height: 3.7rem; }

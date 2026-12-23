@@ -10,6 +10,8 @@
     const $$ = (sel, from = document) => Array.from(from.querySelectorAll(sel));
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     const media = query => window.matchMedia ? window.matchMedia(query) : { matches: false };
+    // the part of the page a link points to, also when a viewer has rewritten the address
+    const target = link => document.getElementById(link.hash.slice(1));
     const calm = media('(prefers-reduced-motion: reduce)').matches;
     const store = {
         get(key) { try { return localStorage.getItem(key); } catch (error) { return null; } },
@@ -745,7 +747,7 @@
     // ================================================================
     const playhead = $('#playhead');
     const runs = $$('.run');
-    const roles = runs.map(run => $(run.getAttribute('href')));
+    const roles = runs.map(target);
     let current = -1;
     let roleTops = [];
     function followRoles(y) {
@@ -1431,8 +1433,8 @@
             u.addEventListener('focus', () => { if (u.matches(':focus-visible')) { stopCycle(); pickUse(u); } });
             u.addEventListener('click', () => {
                 // older projects sit in a closed list
-                const target = $(u.getAttribute('href'));
-                const fold = target && target.closest('details');
+                const place = target(u);
+                const fold = place && place.closest('details');
                 if (fold) fold.open = true;
             });
         });
@@ -1495,10 +1497,10 @@
         const input = $('#menuInput');
         const list = $('#menuList');
         const go = hash => () => {
-            const target = $(hash);
-            const fold = target.closest('details');
+            const place = $(hash);
+            const fold = place.closest('details');
             if (fold) fold.open = true;
-            target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+            place.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
             try { history.replaceState(null, '', hash); } catch (error) {}
         };
         const press = sel => () => $(sel).click();

@@ -497,7 +497,7 @@
                 return { cx: W * 0.475, cy: H - s * 0.95, s, az: 0.24, el: 0.3 };
             }
             if (slot.kind === 'perch') return { cx: W * 0.7, cy: H - 5, s: H / 3.25, az: 0.32, el: 0.1 };
-            const s = Math.min(W / 4.4, H / 3.5);
+            const s = Math.min(W / 4.4, H / 3.7);
             return { cx: W * 0.6, cy: H - s * 0.55, s, az: 0.3, el: 0.22 };
         }
         function panelBox(panel) {

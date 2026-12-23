@@ -1541,7 +1541,7 @@
 
     if ('IntersectionObserver' in window) {
         new IntersectionObserver(entries => {
-            if (!entries[0].isIntersecting && mode === 'play') pause();
+            if (!entries[entries.length - 1].isIntersecting && mode === 'play') pause();
         }, { threshold: 0.35 }).observe(canvas);
     }
 

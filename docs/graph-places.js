@@ -442,7 +442,7 @@
         setPlaying(false);
         if (!calm && 'IntersectionObserver' in window) {
             const watch = new IntersectionObserver(entries => {
-                if (!entries[0].isIntersecting) return;
+                if (!entries[entries.length - 1].isIntersecting) return;
                 watch.disconnect();
                 setTimeout(() => { if (!touched && !playing) setPlaying(true); }, 500);
             }, { threshold: 0.55 });

@@ -1820,7 +1820,7 @@
         try { offered = sessionStorage.getItem('resume-offered') === '1'; } catch (error) {}
         if (!offered && 'IntersectionObserver' in window) {
             const watch = new IntersectionObserver(entries => {
-                if (!entries[0].isIntersecting) return;
+                if (!entries[entries.length - 1].isIntersecting) return;
                 watch.disconnect();
                 setTimeout(() => {
                     if (resumeTaken || !note.hidden) return;

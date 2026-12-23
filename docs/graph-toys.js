@@ -735,7 +735,7 @@
         // the first two switch on by themselves, so it is clear what the plugs do
         if (!calm && 'IntersectionObserver' in window) {
             const watch = new IntersectionObserver(entries => {
-                if (!entries[0].isIntersecting) return;
+                if (!entries[entries.length - 1].isIntersecting) return;
                 watch.disconnect();
                 [0, 4].forEach((n, i) => setTimeout(() => { if (toys[n] && !toys.some(t => t.on && t !== toys[0])) toys[n].set(true); }, 500 + i * 700));
             }, { threshold: 0.25 });

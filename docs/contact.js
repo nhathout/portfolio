@@ -757,7 +757,7 @@
 
         if ('IntersectionObserver' in window) {
             new IntersectionObserver(entries => {
-                visible = entries[0].isIntersecting;
+                visible = entries[entries.length - 1].isIntersecting;
                 if (visible) start();
                 else stop();
             }, { threshold: 0.05 }).observe(host);

@@ -1116,7 +1116,8 @@
             beltSight = null;
             layBelt();
             marks.slots = slots.filter(s => s.box.offsetWidth > 0 && (['contact', 'belt', 'table'].includes(s.kind) || (s.kind === 'stage') === wide)).map(s => {
-                const area = s.kind === 'stage' ? arc : s.box;
+                // the hobby view is sticky, so its whole block counts, not its resting place
+                const area = s.kind === 'stage' ? arc : s.kind === 'table' ? s.box.parentElement : s.box;
                 s.top = pageTop(area);
                 return { slot: s, top: s.top, end: s.top + area.offsetHeight };
             });

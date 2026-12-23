@@ -91,11 +91,18 @@ figure, h4 { margin: 0; }
   #mini-game [data-layout="tall"] .edex-game-panel { aspect-ratio: auto; min-height: calc(100cqw * 600 / 420); }
 }
 @media (min-width: 1000px) { #mini-game { grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); } }
-@media (max-width: 999px) { #mini-game .edex-sidequest__play { order: -1; } }
+@media (max-width: 999px) {
+  /* title, board, then how to play */
+  #mini-game .edex-sidequest__copy { display: contents; }
+  #mini-game .edex-sidequest__title { order: -2; margin-bottom: -.3rem; }
+  #mini-game .edex-sidequest__play { order: -1; }
+  #mini-game :is(.edex-sidequest__desc, .game-controls, .game-powerups) { margin-top: 0; }
+}
 
 /* ---------- pixel art: the moves and the hobbies ---------- */
 #about .about-tour__head { display: grid; gap: .7rem; }
 #about .about-tour__lede { max-width: 34rem; }
+#about :is(.about-tour, .about-quests) { scroll-margin-top: calc(var(--header) + 1.5rem); }
 @media (min-width: 860px) { #about .about-tour__head { grid-template-columns: auto minmax(0, 34rem); justify-content: space-between; align-items: end; } }
 #about .about-tour.is-pinned .about-tour__title { font-size: clamp(2.7rem, 7.5vh, 5rem); }
 

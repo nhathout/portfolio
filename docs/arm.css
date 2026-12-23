@@ -220,6 +220,10 @@ html:not(.rig-on) .rig__joints, html:not(.rig-on) .rig__bar, .rig-on .rig__note,
   .top .brand { font-size: 1.35rem; }
   .top .key--paint .ic { display: none; }
 }
+@media (max-width: 345px) {
+  .top .brand { font-size: 1.2rem; }
+  .top .key--s { padding-inline: .7rem; }
+}
 @media (min-width: 1000px) {
   .hero { display: grid; grid-template-columns: minmax(0, 47%) 1fr; grid-template-rows: repeat(5, auto); align-content: center; align-items: start; min-height: calc(100svh - var(--header)); padding-block: 1rem 2.4rem; column-gap: 2rem; }
   .hero > * { grid-column: 1; }

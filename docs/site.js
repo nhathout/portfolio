@@ -1,4 +1,4 @@
-// Shared by index.html and beyond.html: theme switch, small-screen menu,
+// Shared by index.html and play.html: theme switch, small-screen menu,
 // copy-email button, and looping clips that play only while they are on screen.
 (() => {
     const root = document.documentElement;
@@ -17,14 +17,33 @@
     }
 
     applyTheme(root.classList.contains('darkmode'));
-    themeButton?.addEventListener('click', () => {
+
+    // the new theme spreads out from the button, where the browser can do that
+    function switchTheme() {
         const dark = !root.classList.contains('darkmode');
-        applyTheme(dark);
-        try {
-            if (dark) localStorage.setItem('darkmode', 'active');
-            else localStorage.removeItem('darkmode');
-        } catch (error) {}
-    });
+        const change = () => {
+            applyTheme(dark);
+            try {
+                if (dark) localStorage.setItem('darkmode', 'active');
+                else localStorage.removeItem('darkmode');
+            } catch (error) {}
+        };
+        if (reducedMotion || !document.startViewTransition) {
+            change();
+            return;
+        }
+        const box = themeButton.getBoundingClientRect();
+        const x = box.left + box.width / 2;
+        const y = box.top + box.height / 2;
+        const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        document.startViewTransition(change).ready.then(() => {
+            root.animate(
+                { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+                { duration: 520, easing: 'steps(14, end)', pseudoElement: '::view-transition-new(root)' }
+            );
+        }).catch(() => {});
+    }
+    themeButton?.addEventListener('click', switchTheme);
 
     // ---------------- menu ----------------
     const menuButton = document.getElementById('menuButton');
@@ -48,21 +67,33 @@
         if (!event.target.closest('.s-header')) setMenu(false);
     });
 
-    // ---------------- copy email ----------------
+    // ---------------- small message at the bottom, and copying ----------------
+    const toast = document.getElementById('toast');
+    let toastTimer = 0;
+
+    function say(message) {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add('is-on');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('is-on'), 2600);
+    }
+
+    async function copy(text, done, failed) {
+        try {
+            await navigator.clipboard.writeText(text);
+            say(done);
+        } catch (error) {
+            say(failed);
+        }
+    }
+
     document.querySelectorAll('[data-copy-email]').forEach(button => {
-        const original = button.textContent;
-        let timer = 0;
-        button.addEventListener('click', async () => {
-            try {
-                await navigator.clipboard.writeText(button.dataset.copyEmail);
-                button.textContent = 'Copied';
-            } catch (error) {
-                button.textContent = 'Copy failed';
-            }
-            clearTimeout(timer);
-            timer = setTimeout(() => { button.textContent = original; }, 2000);
-        });
+        const email = button.dataset.copyEmail;
+        button.addEventListener('click', () => copy(email, `Copied ${email}`, `My email is ${email}`));
     });
+
+    window.site = { say, copy, switchTheme, reducedMotion };
 
     // ---------------- clips ----------------
     // Each clip loads when it comes near the screen and stops when it leaves.

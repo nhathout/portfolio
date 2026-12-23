@@ -1,4 +1,4 @@
-// Small helpers for beyond.html: the flag-emoji fallback for Windows, and the
+// Small helpers for the home page: the flag-emoji fallback for Windows, and the
 // Boston clock under the TV. The bigger pieces have their own files.
 (() => {
     // Windows ships no flag glyphs, so 🇺🇸 renders as "US". Detection adapted from

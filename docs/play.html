@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>Atari [Course]out · Noah Hathout</title>
+  <meta content="A brick-breaker built from Noah Hathout's Boston University courses, with a shared leaderboard." name="description"/>
+  <meta content="Noah Hathout" name="author"/>
+  <link href="https://noahhathout.com/play.html" rel="canonical"/>
+  <meta content="#f6f8f3" name="theme-color"/>
+  <meta content="website" property="og:type"/>
+  <meta content="https://noahhathout.com/play.html" property="og:url"/>
+  <meta content="Atari [Course]out · Noah Hathout" property="og:title"/>
+  <meta content="A brick-breaker built from Noah Hathout's Boston University courses, with a shared leaderboard." property="og:description"/>
+  <meta content="https://noahhathout.com/assets/opt/og-card.jpg" property="og:image"/>
+  <link href="assets/images/pixelme-icon.png" rel="icon" type="image/png"/>
+  <link href="assets/images/pixelme-touch.png" rel="apple-touch-icon"/>
+  <link href="assets/css/site.css?v=2026-12-23b" rel="stylesheet"/>
+  <link href="assets/css/game.css?v=2026-12-23b" rel="stylesheet"/>
+  <link href="assets/css/play.css?v=2026-12-23b" rel="stylesheet"/>
+  <script>
+   (() => {
+     const root = document.documentElement;
+     root.classList.add('js');
+     try {
+       if (localStorage.getItem('darkmode') === 'active') root.classList.add('darkmode');
+     } catch (error) {}
+   })();
+  </script>
+ </head>
+  <body class="play" id="top">
+  <a class="s-skip" href="#main">Skip to content</a>
+
+  <header class="s-header" id="topNav">
+   <div class="wrap s-header__row">
+    <a class="s-brand" href="./">[Noah Hathout]</a>
+    <span aria-hidden="true" class="s-path" id="path">/ ~/play</span>
+    <nav aria-label="Main" class="s-nav" id="siteNav">
+     <a href="./#projects">Projects</a>
+     <a href="./#experience">Experience</a>
+     <a href="./#about">About</a>
+     <a href="./#skills">Skills</a>
+     <a href="./#more-projects">More</a>
+     <a href="./#contact">Contact</a>
+     <a class="btn btn--main px px--s" href="assets/files/noah_hathout_resume.pdf" download="Noah_Hathout_Resume.pdf"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5V2Zm2 2v16h10V8h-4V4H7Zm2 7h6v2H9v-2Zm0 4h6v2H9v-2Z"/></svg><span>Download resume</span></a>
+    </nav>
+    <div class="s-tools">
+     <button aria-label="Switch to dark mode" class="btn px px--s s-tool" data-theme-toggle="" type="button">
+      <svg aria-hidden="true" class="s-moon" viewBox="0 0 24 24"><path d="M20.5 14.8A9 9 0 0 1 9.2 3.5a9 9 0 1 0 11.3 11.3Z"/></svg>
+      <svg aria-hidden="true" class="s-sun" viewBox="0 0 24 24"><path d="M8 8h8v8H8zM11 2h2v4h-2zM11 18h2v4h-2zM2 11h4v2H2zM18 11h4v2h-4zM4 4h3v3H4zM17 4h3v3h-3zM4 17h3v3H4zM17 17h3v3h-3z"/></svg>
+     </button>
+     <button aria-controls="siteNav" aria-expanded="false" aria-label="Menu" class="btn px px--s s-tool s-menubtn" id="menuButton" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v3H3zM3 10.5h18v3H3zM3 16h18v3H3z"/></svg>
+     </button>
+    </div>
+   </div>
+   <div aria-hidden="true" class="s-progress" id="progress"></div>
+  </header>
+
+  <main id="main" tabindex="-1">
+   <section class="wrap play-game">
+    <h1 class="vh">Atari [Course]out</h1>
+    <div class="edex-sidequest" id="mini-game">
+       <div class="edex-sidequest__copy">
+        <p class="edex-sidequest__kicker">
+         A game built from my coursework
+        </p>
+        <h3 class="edex-sidequest__title">
+         Atari [Course]out
+        </h3>
+        <p class="edex-sidequest__desc">
+         Destroy the classes I destroyed :) Every brick is a real course, the combos stack up, and from the second semester on, the thesis fights back.
+        </p>
+        <dl aria-label="Controls" class="game-controls" id="gameControls">
+         <div>
+          <dt>
+           Move
+          </dt>
+          <dd>
+           <kbd>←</kbd> <kbd>→</kbd>, mouse, or drag
+          </dd>
+         </div>
+         <div>
+          <dt>
+           Launch
+          </dt>
+          <dd>
+           <kbd>Space</kbd>, click, or tap
+          </dd>
+         </div>
+         <div>
+          <dt>
+           Pause
+          </dt>
+          <dd>
+           <kbd>Esc</kbd> or <kbd>P</kbd>, or the Pause button
+          </dd>
+         </div>
+        </dl>
+        <ul aria-label="Power-ups" class="game-powerups">
+         <li>
+          <span aria-hidden="true" class="game-cap game-cap--wide">
+           W
+          </span>
+          Wide paddle
+         </li>
+         <li>
+          <span aria-hidden="true" class="game-cap game-cap--multi">
+           M
+          </span>
+          Multiball
+         </li>
+         <li>
+          <span aria-hidden="true" class="game-cap game-cap--slow">
+           S
+          </span>
+          Slow-mo
+         </li>
+         <li>
+          <span aria-hidden="true" class="game-cap game-cap--life">
+           ♥
+          </span>
+          Extra life
+         </li>
+        </ul>
+       </div>
+       <div class="edex-sidequest__play">
+        <div class="game-stage" id="gameStage">
+         <div aria-labelledby="gamePanelTitle" class="edex-game-panel" id="start-screen" role="region">
+          <div class="game-panel__head">
+           <p class="game-panel__eyebrow" id="gamePanelEyebrow">
+            High scores
+           </p>
+           <h4 class="game-panel__title" id="gamePanelTitle">
+            Leaderboard
+           </h4>
+           <p class="game-panel__summary" hidden="" id="gamePanelSummary">
+           </p>
+          </div>
+          <form autocomplete="off" class="game-score-form" hidden="" id="gameScoreForm" novalidate="">
+           <label class="game-score-form__label" for="gameInitials">
+            Put your initials on the board (1–4 letters or numbers)
+           </label>
+           <div class="game-score-form__row">
+            <input autocapitalize="characters" class="game-score-form__input" id="gameInitials" inputmode="text" maxlength="4" name="initials" pattern="[A-Za-z0-9]{1,4}" placeholder="NJPH" spellcheck="false" type="text"/>
+            <button class="game-btn game-btn-primary" type="submit">
+             Save score
+            </button>
+            <button class="game-btn game-btn-ghost" id="gameSkip" type="button">
+             Skip
+            </button>
+           </div>
+           <p aria-live="polite" class="game-score-form__msg" id="gameFormMessage" role="status">
+           </p>
+          </form>
+          <div aria-live="polite" class="game-leaderboard-wrap" id="leaderboard">
+          </div>
+          <button aria-controls="leaderboard" aria-expanded="false" class="game-board-toggle" hidden="" id="gameBoardToggle" type="button">
+           See all scores
+          </button>
+          <div class="edex-game-actions">
+           <button class="game-btn game-btn-primary" id="startBtn" type="button">
+            Start Game
+           </button>
+           <button class="game-btn game-btn-ghost" id="resetLeaderboardBtn" type="button">
+            Reset<span class="game-btn__more"> leaderboard</span>
+           </button>
+          </div>
+         </div>
+         <canvas aria-describedby="gameControls" aria-label="Atari Courseout game board. Arrow keys or the mouse move the paddle, Space launches the ball, P or Escape pauses." class="edex-game-canvas" id="gameCanvas" style="display:none;" tabindex="0">
+         </canvas>
+        </div>
+        <div aria-label="Game controls" class="game-toolbar" role="toolbar">
+         <button aria-pressed="false" class="game-toolbar__btn" hidden="" id="gamePause" type="button">
+          Pause
+         </button>
+         <button class="game-toolbar__btn" hidden="" id="gameQuit" type="button">
+          End run
+         </button>
+         <button aria-pressed="false" class="game-toolbar__btn game-toolbar__btn--sound" id="gameMute" type="button">
+          <span aria-hidden="true" class="game-toolbar__icon">
+          </span>
+          <span data-sound-label="">
+           Sound on
+          </span>
+         </button>
+        </div>
+        <p aria-live="polite" class="sr-only" id="gameLive">
+        </p>
+       </div>
+      </div>
+    <p class="play-back"><a class="btn px px--s" href="./#projects">Back to the robots</a></p>
+   </section>
+  </main>
+
+  <footer class="s-footer">
+   <div class="wrap s-footer__row">
+    <a aria-label="Home" class="s-footer__me" href="./"><img alt="" height="52" src="assets/opt/PixelMe.webp" width="52"/>[NH]</a>
+    <p>© <span id="copyrightYear">2024-2026</span> Noah Hathout</p>
+    <a href="./">Home</a>
+   </div>
+  </footer>
+
+  <script defer="" src="pixel-kit.js?v=2026-12-23b"></script>
+  <script defer="" src="site.js?v=2026-12-23b"></script>
+  <script defer="" src="game.js?v=2026-12-23b"></script>
+ </body>
+</html>

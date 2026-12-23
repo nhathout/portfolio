@@ -1,0 +1,46 @@
+/* The game page. Colours, frame, header and footer come from site.css; the game's own look is game.css. */
+
+.play-game { padding-top: clamp(1.5rem, 4vw, 3rem); }
+
+.edex-sidequest { position: relative; }
+
+.play-back { margin-top: 2rem; }
+
+#mini-game {
+  --px-u: 3px;
+  --px-c: var(--px-frame);
+  margin: 3px;
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    0 calc(var(--px-u) * -1) 0 0 var(--px-c),
+    0 var(--px-u) 0 0 var(--px-c),
+    calc(var(--px-u) * -1) 0 0 0 var(--px-c),
+    var(--px-u) 0 0 0 var(--px-c),
+    calc(var(--px-u) * 2) calc(var(--px-u) * 3) 0 0 var(--px-drop);
+}
+
+/* ---------------- the arcade panel ---------------- */
+#mini-game :is(.edex-game-panel, .game-score-form, .game-leaderboard__item, .game-btn, .game-toolbar__btn, .game-powerups li, kbd, .game-score-form__input) {
+  border-radius: 0;
+}
+
+#mini-game :is(.edex-game-panel, .game-btn, .game-toolbar__btn) {
+  --px-c: #2f4858;
+  --px-u: 2px;
+  box-shadow:
+    0 calc(var(--px-u) * -1) 0 0 var(--px-c),
+    0 var(--px-u) 0 0 var(--px-c),
+    calc(var(--px-u) * -1) 0 0 0 var(--px-c),
+    var(--px-u) 0 0 0 var(--px-c),
+    calc(var(--px-u) * 2) calc(var(--px-u) * 3) 0 0 rgba(0, 0, 0, 0.45);
+}
+
+#mini-game :is(.game-btn, .game-toolbar__btn):is(:hover, :focus-visible) {
+  --px-c: #fac123;
+}
+
+/* the playfield keeps a thin rim but loses the rounded corners */
+#mini-game .edex-game-canvas {
+  border-radius: 0;
+}

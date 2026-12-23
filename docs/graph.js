@@ -397,8 +397,7 @@
                 const y0 = source.y + (w.rank - 1.5) * 16;
                 const x1 = box.x + to.x - to.w / 2 - 4, y1 = box.y + to.y;
                 const order = KINDS.map(k => Math.abs(box.y + nodes[k].y - source.y)).filter(d => d > Math.abs(y1 - source.y)).length;
-                const room = Math.max(24, box.x - source.x - 18);
-                const x = source.x + 14 + order * Math.min(9, room / 4);
+                const x = Math.max(source.x + 14, box.x - 48) + order * 9;
                 w.parts = corners([[source.x, y0], [x, y0], [x, y1], [x1, y1]], 10);
             } else {
                 const out = rail > box.x + from.x ? 1 : -1;
@@ -781,7 +780,6 @@
                 }
                 s.rect = { left: r.left, right: r.right };
             });
-            roleTops = roles.map(role => Math.round(role.getBoundingClientRect().top + sy));
             // a block on the same row is reached sideways
             stops.forEach((s, i) => {
                 s.at = s.top + (s.block ? 30 : 0);
@@ -873,7 +871,6 @@
                 if (tip) { headDot.setAttribute('cx', tip[0]); headDot.setAttribute('cy', tip[1]); }
                 headDot.setAttribute('visibility', 'visible');
             } else headDot.setAttribute('visibility', 'hidden');
-            followRoles(y);
         }
 
         let scrollAsked = false;
@@ -917,24 +914,27 @@
         tasks.push(wireTask);
 
         // ================================================================
-        // Experience: the playhead follows the role being read
+        // Experience: the chart is drawn from 2020 to today once it comes into view, and
+        // a role and its bar point at each other
         // ================================================================
-        const playhead = $('#playhead');
-        const runs = $$('.run');
-        const roles = runs.map(target);
-        let current = -1;
-        let roleTops = [];
-        function followRoles(y) {
-            const line = y + viewH * 0.42;
-            let now = 0;
-            roleTops.forEach((top, i) => { if (top < line && top !== roleTops[now]) now = i; });
-            if (now === current) return;
-            current = now;
-            runs.forEach((run, i) => run.classList.toggle('is-now', roleTops[i] === roleTops[now]));
-            const css = runs[now].style;
-            const month = Number(css.getPropertyValue('--a')) + Number(css.getPropertyValue('--n')) / 2;
-            playhead.style.transform = `translateX(${(month / 84 * 100).toFixed(2)}%)`;
-        }
+        (() => {
+            const chart = $('#runs');
+            $$('.run', chart).forEach(run => {
+                const role = target(run);
+                role.addEventListener('pointerenter', () => run.classList.add('is-lit'));
+                role.addEventListener('pointerleave', () => run.classList.remove('is-lit'));
+            });
+            if (calm || !('IntersectionObserver' in window)) return;
+            chart.classList.add('is-waiting');
+            const watch = new IntersectionObserver(entries => {
+                if (!entries[entries.length - 1].isIntersecting) return;
+                watch.disconnect();
+                chart.classList.add('is-sweeping');
+                requestAnimationFrame(() => chart.classList.remove('is-waiting'));
+                setTimeout(() => chart.classList.remove('is-sweeping'), 3200);
+            }, { threshold: 0.6 });
+            watch.observe(chart);
+        })();
 
         // ================================================================
         // Table toy: a small robot covers a table while its range rays keep it

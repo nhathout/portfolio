@@ -175,14 +175,14 @@ html:not(.rig-on) .rig__bar, .rig-on .rig__note, .rig__note:empty { display: non
   .hero__keys .key { padding-inline: .5rem; }
 }
 @media (min-width: 1000px) {
-  .hero { display: grid; grid-template-columns: minmax(0, 47%) 1fr; align-content: center; min-height: calc(100svh - var(--header)); padding-block: 1rem 3rem; column-gap: 2rem; }
+  .hero { display: grid; grid-template-columns: minmax(0, 47%) 1fr; grid-template-rows: repeat(4, auto); align-content: center; align-items: start; min-height: calc(100svh - var(--header)); padding-block: 1rem 3rem; column-gap: 2rem; }
   .hero > * { grid-column: 1; }
   .hero h1 { font-size: clamp(4rem, 7.6vw, 8.2rem); }
   .hero__role { margin-top: 1.3rem; }
   .hero__text { display: grid; gap: .7rem; max-width: 34rem; margin-top: 1rem; }
   .hero__keys { margin-top: 1.7rem; }
-  .hero > .rig { grid-column: 2; grid-row: 1 / span 4; align-self: end; }
-  .rig__still { width: 100%; height: auto; }
+  .hero > .rig { grid-column: 2; grid-row: 1 / span 4; align-self: end; max-height: calc(100svh - var(--header) - 4rem); }
+  .rig__still { width: auto; max-width: 100%; height: auto; max-height: calc(100svh - var(--header) - 7rem); margin-left: auto; }
   .stage-on .rig__view { display: none; }
   .rig-on:not(.stage-on) .rig__view { position: relative; height: 420px; }
   .stage-on .rig__bar { justify-content: flex-end; }

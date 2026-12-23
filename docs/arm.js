@@ -365,7 +365,7 @@
         try {
             renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
         } catch (error) {
-            return without('This browser has WebGL switched off, so this is a still picture of the interactive arm.');
+            return without('This browser cannot show 3D, so this is a still picture of the interactive arm.');
         }
         const coarse = media('(pointer: coarse)');
         const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -392,20 +392,20 @@
         box('#ffffff', 2.4, [5, 3, 0.1], [4, 4, 8]);
         const pmrem = new T.PMREMGenerator(renderer);
         scene.environment = pmrem.fromScene(studio, 0.03).texture;
-        scene.environmentIntensity = 0.62;
+        scene.environmentIntensity = 0.85;
         pmrem.dispose();
 
-        const sun = new T.DirectionalLight('#fff6ea', 2.1);
+        const sun = new T.DirectionalLight('#fff6ea', 1.9);
         sun.position.set(2.6, 5.6, 3.6);
         sun.castShadow = true;
         sun.shadow.mapSize.setScalar(coarse ? 1024 : 2048);
         Object.assign(sun.shadow.camera, { left: -3.4, right: 3.4, top: 4.2, bottom: -2.6, near: 0.5, far: 16 });
-        sun.shadow.radius = 5;
+        sun.shadow.radius = 9;
         sun.shadow.normalBias = 0.02;
         scene.add(sun, new T.HemisphereLight('#ffffff', '#b9bec2', 0.55));
 
         const colors = {
-            paint: '#dc3b19', shell: '#dadedc', dark: '#262b30', steel: '#a9b1b7', grip: '#f0ae22',
+            paint: '#e23c18', shell: '#e4e7e6', dark: '#3a4249', steel: '#a9b1b7', grip: '#f0ae22',
             blocks: ['#1f5fbf', '#f0ae22', '#1f8a70']
         };
         const arm = R.build(T, colors);
@@ -532,7 +532,7 @@
             camera.aspect = W / H;
             camera.setViewOffset(W, H, W / 2 - view.cx, H / 2 - view.cy, W, H);
             camera.updateMatrixWorld(true);
-            floor.material.opacity = (root.classList.contains('darkmode') ? 0.5 : 0.2) * (1 - e);
+            floor.material.opacity = (root.classList.contains('darkmode') ? 0.5 : 0.17) * (1 - e);
             column.visible = e > 0.01;
             column.scale.y = Math.max(0.001, e);
             baseSpot.visible = e < 0.5 && slot.kind !== 'perch';
@@ -1141,7 +1141,7 @@
             measure,
             setTheme(dark) {
                 spotMaterial.opacity = dark ? 0.9 : 0.55;
-                scene.environmentIntensity = dark ? 0.5 : 0.62;
+                scene.environmentIntensity = dark ? 0.7 : 0.85;
                 poke();
             },
             nod() {

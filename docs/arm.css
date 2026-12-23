@@ -71,6 +71,7 @@ body {
   color: var(--text);
   font: 400 1.0625rem/1.6 var(--body);
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 body.can-grab { cursor: grab; }
 main:focus, [tabindex="-1"]:focus { outline: none; }

@@ -144,7 +144,7 @@
         const start = performance.now();
         const step = now => {
             const t = clamp((now - start) / 1100, 0, 1);
-            target.textContent = (end * (1 - (1 - t) ** 3)).toFixed(digits);
+            target.textContent = mix(end * 0.6, end, 1 - (1 - t) ** 3).toFixed(digits);
             if (t < 1) requestAnimationFrame(step);
         };
         requestAnimationFrame(step);
@@ -156,7 +156,7 @@
             watcher.unobserve(entry.target);
             if (entry.target.dataset.count) countUp(entry.target);
             else entry.target.classList.replace('is-dry', 'is-wet');
-        }), { threshold: 1 });
+        }), { threshold: 0.8 });
         $$('[data-ink]').forEach(mark => mark.classList.add('is-dry'));
         $$('[data-count], [data-ink]').forEach(item => watcher.observe(item));
     }
@@ -569,10 +569,10 @@
     new IntersectionObserver(seen => {
         offer.ready = seen[0].boundingClientRect.top < window.innerHeight * 0.5;
         updateOffer();
-    }, { rootMargin: '0px 0px -50% 0px' }).observe($('#products'));
-    // it steps aside where the arm works or where the resume is already in reach
+    }, { rootMargin: '0px 0px -50% 0px' }).observe($('#experience'));
+    // it steps aside where there are things to press, and where the resume is already in reach
     const awayFrom = new Set();
-    ['#places', '#likes', '#contact'].forEach(id => watch($(id), seen => {
+    ['.pendant', '#places', '#likes', '#contact'].forEach(id => watch($(id), seen => {
         awayFrom[seen ? 'add' : 'delete'](id);
         offer.away = awayFrom.size > 0;
         updateOffer();

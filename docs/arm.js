@@ -210,7 +210,7 @@
             camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h);
             camera.updateMatrixWorld(true);
         }
-        function applyView() {
+        function applyView(dt) {
             const a = heroView();
             const e = slot.kind === 'stage' ? smooth(0, 1, k) : 0;
             const b = e > 0 ? stageView() : a;
@@ -218,7 +218,7 @@
             const goal = {};
             ['cx', 'cy', 's', 'az', 'el'].forEach(key => { goal[key] = mix(a[key], b[key], e); });
             goal.az += drift;
-            const ease = view.fresh ? 1 : 0.14;
+            const ease = view.fresh ? 1 : 1 - Math.exp(-dt * 9);
             Object.keys(goal).forEach(key => { view[key] += (goal[key] - view[key]) * ease; });
             view.fresh = false;
             aimCamera(view, W, H);
@@ -589,14 +589,18 @@
             // the clip lags a little behind the arm, like something that hangs
             const speed = clamp((angle - (stage.lastYaw ?? angle)) / Math.max(dt, 0.004), -8, 8);
             stage.lastYaw = angle;
-            const push1 = (speed - stage.lastSpeed) * 0.34;
+            stage.tiltV += (speed - stage.lastSpeed) * 0.34;
             stage.lastSpeed = speed;
-            stage.tiltV += push1 - (stage.tilt * 90 + stage.tiltV * 7) * dt;
-            stage.tilt = clamp(stage.tilt + stage.tiltV * dt, -0.7, 0.7);
             const sway = clamp((view.az - (stage.lastAz ?? view.az)) * 14 + (tool.v.y || 0) * 0.02, -0.4, 0.4);
             stage.lastAz = view.az;
-            stage.rollV += sway - (stage.roll * 60 + stage.rollV * 6) * dt;
-            stage.roll = clamp(stage.roll + stage.rollV * dt, -0.3, 0.3);
+            stage.rollV += sway;
+            const turns = Math.ceil(dt / 0.017), h = dt / turns;
+            for (let i = 0; i < turns; i++) {
+                stage.tiltV -= (stage.tilt * 90 + stage.tiltV * 7) * h;
+                stage.tilt = clamp(stage.tilt + stage.tiltV * h, -0.7, 0.7);
+                stage.rollV -= (stage.roll * 60 + stage.rollV * 6) * h;
+                stage.roll = clamp(stage.roll + stage.rollV * h, -0.3, 0.3);
+            }
 
             right.set(-Math.cos(angle), 0, Math.sin(angle));
             up.set(0, 1, 0);
@@ -770,7 +774,7 @@
                 // hold by hold, up the wall
                 const step = [0.4, 1, 1.6, 2.2].reduce((sum, from) => sum + smooth(from, from + 0.32, t), 0);
                 const top = 1 - smooth(4, 4.8, t);
-                want.p.set(-0.3 + 0.3 * Math.sin(step * Math.PI * 0.5) * top, mix(SHOW.y, 1.1 + step * 0.4, top), 1.35);
+                want.p.set(-0.3 + 0.3 * Math.sin(step * Math.PI * 0.5) * top, mix(SHOW.y, 1.05 + step * 0.27, top), 1.5);
                 want.speed = 13;
             } else if (thing.id === 'tennis' || thing.id === 'soccer') {
                 want.p.set(-0.55, thing.id === 'tennis' ? 1.6 : 1.3, 1.22);
@@ -868,7 +872,7 @@
             arm.root.scale.setScalar(Math.max(0.001, grown));
             baseSpot.scale.setScalar(Math.max(0.001, grown));
 
-            applyView();
+            applyView(dt);
             const presenting = slot.kind === 'stage' && (k > 0.5 || handle.visible);
             if (slot.kind === 'stage') present(dt);
             if (presenting) {
@@ -940,21 +944,30 @@
         // ---- running ----
         let shownAt = 0;
         let raf = 0, last = 0, onScreen = false, slow = 0, frames = 0, spent = 0, still = 0;
-        let ratio = Math.min(window.devicePixelRatio || 1, 2);
+        // sharpness, from best to cheapest: [pixels per CSS pixel, samples per pixel along each side]
+        const dense = Math.min(window.devicePixelRatio || 1, 2);
+        const LEVELS = soft
+            ? [[dense, dense < 1.6 ? 2 : 1], [Math.min(dense * 1.35, 1.5), 1], [1, 1], [0.8, 1], [0.65, 1]]
+            : [1, 0.75, 0.56, 0.42, 0.32].map(part => [Math.max(0.6, dense * part), 1]);
+        const BUDGET = soft ? [45, 150] : [26, 90];     // milliseconds per frame: get cheaper, give up
+        let warmUp = 0;
+        function sharpness() {
+            renderer.samples = LEVELS[slow][1];
+            renderer.setPixelRatio(LEVELS[slow][0]);
+            renderer.setSize(W, H, false);
+        }
         function frame(now) {
             raf = 0;
             if (!onScreen || document.hidden || !slot) return;
-            const dt = clamp((now - last) / 1000 || 0.016, 0.001, 0.05);
+            const dt = clamp((now - last) / 1000 || 0.016, 0.001, soft ? 0.1 : 0.05);
             // lower the resolution when the device cannot keep up
-            if (now - last < 400) { spent += now - last; frames++; }
+            if (now - last < 400 && now > warmUp) { spent += now - last; frames++; }
             if (frames === 40 || spent > 1500) {
                 // still far too slow at the lowest setting: show the still picture instead
-                if (slow === 4 && spent / frames > 90) return retire();
-                if (spent / frames > 26 && slow < 4) {
+                if (slow === 4 && spent / frames > BUDGET[1]) return retire();
+                if (spent / frames > BUDGET[0] && slow < 4) {
                     slow++;
-                    ratio = Math.max(0.6, ratio * 0.75);
-                    renderer.setPixelRatio(ratio);
-                    renderer.setSize(W, H, false);
+                    sharpness();
                 }
                 frames = spent = 0;
             }
@@ -1055,8 +1068,9 @@
         function resize() {
             W = slot.box.clientWidth || 1;
             H = slot.box.clientHeight || 1;
-            renderer.setPixelRatio(ratio);
-            renderer.setSize(W, H, false);
+            sharpness();
+            frames = spent = 0;
+            warmUp = performance.now() + 700;
             view.fresh = true;
             poke();
         }

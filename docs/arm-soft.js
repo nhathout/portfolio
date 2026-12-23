@@ -18,6 +18,7 @@
             this.isSoft = true;
             this.shadowMap = {};
             this.ratio = 1;
+            this.samples = 2;     // along each side of a pixel, 1 or 2
             this.shapes = new Map();
             this.tables = new Map();
             this.full = new T.Matrix4();
@@ -32,7 +33,7 @@
         setSize(w, h) {
             this.w = Math.max(1, Math.round(w * this.ratio));
             this.h = Math.max(1, Math.round(h * this.ratio));
-            this.ss = this.ratio >= 1.6 || this.ratio < 0.9 ? 1 : 2;
+            this.ss = this.samples;
             this.canvas.width = this.w;
             this.canvas.height = this.h;
             const count = this.w * this.h * this.ss * this.ss;

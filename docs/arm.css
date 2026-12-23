@@ -350,8 +350,8 @@ html:not(.js) .graph { display: none; }
 .role li::before { content: ""; position: absolute; left: 0; top: .62em; width: 7px; height: 7px; border-radius: 2px; background: var(--line); transition: background-color .3s; }
 .role.is-on li::before { background: var(--paint); }
 .role__note { margin-top: .9rem; max-width: 34rem; color: var(--ink); font-weight: 500; }
-.done { display: inline-flex; align-items: center; gap: .35rem; margin-right: .35rem; color: var(--green); font-weight: 700; }
-.done .ic { stroke-width: 3; }
+.done { margin-right: .35rem; color: var(--green); font-weight: 700; }
+.done .ic { display: inline-block; margin-right: .3rem; vertical-align: -.25em; stroke-width: 3; }
 .mark { position: absolute; right: 0; top: .2rem; display: grid; justify-items: center; padding: .45rem .9rem .5rem; border: 5px double currentColor; border-radius: 9px; color: var(--green); font: 600 .8125rem/1.3 var(--body); transform: rotate(-7deg); opacity: .9; }
 .mark b { font: 800 1.8rem/1 var(--display); font-stretch: 72%; }
 .mark.is-dry { opacity: 0; }
@@ -645,9 +645,9 @@ html:not(.rig-on) .likes__hint, html:not(.rig-on) .likes__stage { display: none;
 /* ---------- the resume, held out from the side ---------- */
 .handout { position: fixed; right: 0; bottom: 1.4rem; z-index: 15; display: flex; align-items: center; transform: translateX(calc(100% + 1rem)) rotate(4deg); transform-origin: 100% 60%; visibility: hidden; transition: transform .5s cubic-bezier(.4, 0, .7, .3), visibility 0s .5s; }
 .handout.is-on { transform: none; visibility: visible; transition: transform .75s cubic-bezier(.2, 1.35, .4, 1), visibility 0s; }
-.handout__sheet { position: relative; display: grid; gap: .25rem; width: 178px; margin-right: -40px; padding: .8rem 1rem .85rem 1.1rem; background: linear-gradient(-135deg, transparent 15px, #fff 0) no-repeat; color: #14171a; text-decoration: none; filter: drop-shadow(0 8px 12px rgb(10 14 18 / .3)); transition: transform .15s; }
+.handout__sheet { position: relative; display: grid; gap: .25rem; width: 214px; margin-right: -46px; padding: .8rem 3.2rem .85rem 1.1rem; background: linear-gradient(-135deg, transparent 15px, #fff 0) no-repeat; color: #14171a; text-decoration: none; filter: drop-shadow(0 8px 12px rgb(10 14 18 / .3)); transition: transform .15s; }
 .handout__sheet b { font: 800 1.9rem/1 var(--display); font-stretch: 70%; }
-.handout__sheet span { display: flex; align-items: center; gap: .4rem; color: #b12810; font-weight: 600; font-size: .9688rem; }
+.handout__sheet span { white-space: nowrap; display: flex; align-items: center; gap: .4rem; color: #b12810; font-weight: 600; font-size: .9688rem; }
 .handout__sheet:hover { transform: translateX(-6px); }
 .handout__grip { order: 1; position: relative; z-index: 1; width: 96px; pointer-events: none; filter: drop-shadow(0 4px 5px rgb(10 14 18 / .3)); }
 .g-shell { fill: #f1f3f2; } .g-dark { fill: #3a4249; } .g-paint { fill: #e23c18; } .g-steel { fill: #a9b1b7; } .g-pad { fill: #f0ae22; }

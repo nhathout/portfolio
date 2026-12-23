@@ -315,7 +315,9 @@
         function stepWire(w, dt) {
             const p = endpoints(w);
             const far = Math.hypot(p.x1 - p.x0, p.y1 - p.y0);
-            const reach = clamp(far * 0.45, 34, 190);
+            const reach = box.narrow
+                    ? clamp((p.y1 - p.y0) * 0.6, 20, 190) // stays between the rows
+                    : clamp(far * 0.45, 34, 190);
             const sag = Math.min(16, far * 0.05);
             const goals = box.narrow
                 ? [[p.x0, p.y0 + reach], [p.x1, p.y1 - reach]]

@@ -879,6 +879,7 @@ button.chip.is-lit::after { background: var(--on-solid); }
   .wrap { width: min(1200px, 100% - 2.5rem); }
   .hero__grid { display: block; min-height: 0; }
   .hero__copy { padding-block: 2.4rem 0; }
+  h1 { font-size: 5.25rem; }
   .hero__lede { max-width: 38rem; }
   .cue { display: none; }
   .js .graph { height: 700px; margin-top: 1.5rem; }

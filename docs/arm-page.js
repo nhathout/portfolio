@@ -208,7 +208,7 @@
         heading.id = 'viewerTitle';
         title.replaceWith(heading);
         viewerCopy.replaceChildren(...text.childNodes);
-        $('#viewerCount').textContent = `Project ${viewing + 1} of ${entries.length}`;
+        $('#viewerCount').textContent = `${viewing + 1} of ${entries.length}`;
         viewer.scrollTop = 0;
         if (!reducedMotion) {
             viewerMedia.animate?.([{ transform: 'translateY(18px) scale(.97)', opacity: 0.4 }, { transform: 'none', opacity: 1 }],
@@ -656,7 +656,12 @@
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(layout, 120);
     };
-    window.addEventListener('load', layout);
+    window.addEventListener('load', () => {
+        layout();
+        // the arm changes the length of the page, so a shared link to a part of it is found again
+        const target = /^#[\w-]+$/.test(location.hash) && $(location.hash);
+        if (target) target.scrollIntoView({ behavior: 'instant' });
+    });
     document.fonts?.ready.then(layout);
     new ResizeObserver(later).observe(document.body);
     window.addEventListener('resize', later);

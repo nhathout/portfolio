@@ -1054,14 +1054,14 @@
             }
             shownAt = performance.now();
             waveUntil = slot.kind === 'contact' ? shownAt + 3200 : 0;
-            if (slot.kind === 'table' && !table.picked) setTimeout(firstPick, 1100);
+            if (slot.kind === 'table') setTimeout(firstPick, 900);
             pointer.at = -1e9;
             resize();
         }
-        // the first time the table is seen the arm shows what it does
+        // when the table comes into view the arm fetches the chosen object, or starts with one
         function firstPick() {
-            if (slot?.kind !== 'table' || table.picked) return;
-            const thing = things.find(item => item.id === 'climbing');
+            if (slot?.kind !== 'table' || act || queue.length) return;
+            const thing = things.find(item => item.id === (table.picked || 'climbing'));
             table.pick(thing.id);
             fetchThing(thing);
         }

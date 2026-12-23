@@ -348,11 +348,16 @@
 
     // ---------------- robot arm ----------------
     let rig = null;
+    function without(reason) {
+        $('#rigNote').textContent = reason;
+        return null;
+    }
 
     function createRig() {
         const T = window.ArmThree;
         const R = window.RobotArm;
-        if (!T || !R || reducedMotion) return null;
+        if (reducedMotion) return null;
+        if (!T || !R) return without('The interactive arm could not be loaded, so this is a still picture of it.');
         const canvas = document.createElement('canvas');
         canvas.className = 'rig-canvas';
         canvas.setAttribute('aria-hidden', 'true');
@@ -360,7 +365,7 @@
         try {
             renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
         } catch (error) {
-            return null;
+            return without('This browser has WebGL switched off, so this is a still picture of the interactive arm.');
         }
         const coarse = media('(pointer: coarse)');
         const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -1151,7 +1156,7 @@
         rig = createRig();
     } catch (error) {
         root.classList.remove('rig-on', 'stage-on');
-        rig = null;
+        rig = without('The interactive arm could not start, so this is a still picture of it.');
     }
     applyTheme(root.classList.contains('darkmode'));
 

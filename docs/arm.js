@@ -655,7 +655,7 @@
             const depth = belt.box.offsetHeight;
             const s = width / 1.57;
             const x = roomy ? w * 0.575 : w * 0.43 + inkX;
-            const y = h - (roomy ? 26 : 18) - (depth - inkY) * 0.87;
+            const y = h - (roomy ? 18 : 12) - (depth - inkY) * 0.87;
             target.set(roomy ? -1.5 : -0.72, BOX, roomy ? 1.95 : 2.12);
             const sight = { cx: 0, cy: 0, s, az: 0, el: 1 };
             aimCamera(sight, w, h);
@@ -851,13 +851,13 @@
         }
 
         // ---- the six joint angles, as the arm solves them ----
-        const joints = $('#rigJoints');
+        const joints = [1, 2, 3, 4, 5, 6].map(() => $('#rigJoints').appendChild(document.createElement('span')));
         let jointsAt = 0;
         function readJoints(pose, now) {
             if (now - jointsAt < 90 || !(slot.kind === 'rig' || slot.kind === 'stage' && k < 0.4)) return;
             jointsAt = now;
             const angles = [pose.yaw, pose.shoulder, pose.elbow, pose.pitch, pose.side, pose.roll];
-            joints.textContent = angles.map((a, i) => `J${i + 1} ${String(Math.round(a * 180 / Math.PI)).replace('-', '\u2212').padStart(4)}\u00b0`).join('  ');
+            angles.forEach((a, i) => { joints[i].textContent = `J${i + 1} ${String(Math.round(a * 180 / Math.PI)).replace('-', '\u2212').padStart(4)}\u00b0`; });
         }
 
         // ---- one frame ----
@@ -866,6 +866,7 @@
             pop = Math.min(1, pop + dt * 2.6);
             const grown = 1 - (1 - pop) ** 3;
             arm.root.scale.setScalar(Math.max(0.001, grown));
+            baseSpot.scale.setScalar(Math.max(0.001, grown));
 
             applyView();
             const presenting = slot.kind === 'stage' && (k > 0.5 || handle.visible);

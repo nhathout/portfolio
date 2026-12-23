@@ -179,7 +179,7 @@ html:not(.js) .js-only { display: none !important; }
 .rig__bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
 .rig__hint { color: var(--ink); font-weight: 500; }
 .rig__count { color: var(--muted); font-size: .9375rem; }
-.rig__joints { color: var(--muted); font: 500 .8125rem/1.4 "IBM Plex Mono", ui-monospace, monospace; white-space: pre; font-variant-numeric: tabular-nums; }
+.rig__joints { display: flex; gap: .2rem 1.1em; color: var(--muted); font: 500 .8125rem/1.5 "IBM Plex Mono", ui-monospace, monospace; white-space: pre; }
 html:not(.rig-on) .rig__bar, .rig-on .rig__note, .rig__note:empty { display: none; }
 .rig__note { color: var(--muted); font-size: .9375rem; text-align: center; }
 .hero__keys .key { padding-inline: .85rem; }
@@ -194,7 +194,7 @@ html:not(.rig-on) .rig__bar, .rig-on .rig__note, .rig__note:empty { display: non
   .rig-on .rig__view { position: relative; height: clamp(250px, 74vw, 420px); margin-inline: -1.25rem; }
   .rig__still { width: min(100%, 460px); height: auto; margin-inline: auto; }
   .rig__bar { gap: .55rem .9rem; }
-  .rig__joints { width: 100%; font-size: clamp(.62rem, 2.75vw, .8125rem); }
+  .rig__joints { width: 100%; justify-content: space-between; gap: 0; font-size: clamp(.58rem, 2.6vw, .8125rem); }
   .now a { min-height: 40px; }
 }
 @media (max-width: 460px) {
@@ -207,20 +207,21 @@ html:not(.rig-on) .rig__bar, .rig-on .rig__note, .rig__note:empty { display: non
   .top .key--paint .ic { display: none; }
 }
 @media (min-width: 1000px) {
-  .hero { display: grid; grid-template-columns: minmax(0, 47%) 1fr; grid-template-rows: repeat(4, auto); align-content: center; align-items: start; min-height: calc(100svh - var(--header)); padding-block: 1rem 3rem; column-gap: 2rem; }
+  .hero { display: grid; grid-template-columns: minmax(0, 47%) 1fr; grid-template-rows: repeat(4, auto); align-content: center; align-items: start; min-height: calc(100svh - var(--header)); padding-block: 1rem 2.4rem; column-gap: 2rem; }
   .hero > * { grid-column: 1; }
-  .hero h1 { font-size: clamp(7rem, min(14.4vw, 23.6vh), 16rem); }
-  .hero__role { margin-top: 1.1rem; }
-  .hero__text { display: grid; gap: .7rem; max-width: 35rem; margin-top: .8rem; }
-  .hero__keys { margin-top: 1.3rem; }
+  .hero h1 { font-size: clamp(6.6rem, min(14vw, 22vh), 16rem); }
+  .hero__role { margin-top: 1rem; }
+  .hero__text { display: grid; gap: .6rem; max-width: 36.5rem; margin-top: .7rem; }
+  .hero__keys { margin-top: 1.2rem; }
   .hero > .rig { grid-column: 2; grid-row: 1 / span 4; align-self: end; max-height: calc(100svh - var(--header) - 4rem); }
   .rig__still { width: auto; max-width: 100%; height: auto; max-height: calc(100svh - var(--header) - 7rem); margin-left: auto; }
   .stage-on .rig__view { display: none; }
   .rig-on:not(.stage-on) .rig__view { position: relative; height: 420px; }
   .stage-on .rig__bar { justify-content: flex-end; margin-bottom: -1.6rem; }
-  .stage-on .rig__hint, .stage-on .rig__joints { width: 100%; text-align: right; }
-  .stage-on .rig__hint { margin-bottom: -.1rem; }
-  .stage-on .rig__joints { margin-top: -.3rem; }
+  .stage-on .rig__hint { width: 100%; text-align: right; margin-bottom: -.1rem; }
+  .stage-on .hero { position: relative; }
+  .stage-on .rig { position: static; }
+  .stage-on .rig__joints { position: absolute; right: 0; top: calc(var(--header) + 1.4rem); flex-direction: column; }
 }
 
 /* ---------- robotics projects ---------- */
@@ -463,13 +464,14 @@ html:not(.js) .graph { display: none; }
 .places h2 { color: #14171a; }
 .places__copy { position: relative; z-index: 2; }
 .places__lede { margin-top: 1rem; max-width: 33rem; font-weight: 500; }
-.places__stop { display: grid; min-height: 7.4rem; align-content: start; }
+.places__stop { display: grid; min-height: 7.2rem; align-content: start; }
 .places__no { font-weight: 600; }
 .places__stop b { font: 800 clamp(2.6rem, 2rem + 2vw, 3.8rem)/.95 var(--display); font-stretch: 68%; letter-spacing: -.012em; }
 .places__line { margin-top: .35rem; font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
 .places__note { margin-top: .25rem; max-width: 30rem; line-height: 1.4; }
-.places__now { margin-top: 1.4rem; }
-.places__now .keys { align-items: center; margin-top: .9rem; }
+.places__now { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .9rem 2rem; margin-top: 1.4rem; }
+.places__stop { flex: 1 1 15rem; }
+.places__now .keys { align-items: center; }
 .places .key { --key: #fff; --key-text: #14171a; --key-edge: #a87510; }
 .places__stage { position: relative; }
 .belt { --box: 236px; --lid: 226px; --side: 40px; --pad: 26px; position: relative; height: calc(var(--lid) + var(--side) + var(--pad) * 2); background: #22272c; }
@@ -525,8 +527,10 @@ html:not(.rig-on) .places__stage { margin-top: 2rem; }
 }
 @media (min-width: 1000px) {
   .places__copy { pointer-events: none; }
-  .places__copy > * { max-width: 34rem; pointer-events: auto; }
-  .rig-on .places { min-height: 700px; }
+  .places__copy > * { max-width: 36rem; pointer-events: auto; }
+  .places__now { min-height: 9.6rem; align-items: flex-start; }
+  .places__now .keys { margin-top: 1.7rem; }
+  .rig-on .places { min-height: max(660px, min(100svh - var(--header), 760px)); }
   .rig-on .places__stage { position: absolute; inset: 0; }
   html:not(.rig-on) .places__copy { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4rem; }
   html:not(.rig-on) .places__now { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }

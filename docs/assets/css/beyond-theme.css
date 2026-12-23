@@ -385,11 +385,6 @@ html.darkmode {
        the viewport: 16px on a 2560x1440 monitor, ~14px on a 13" MacBook
        (1470x~830 in Chrome). Whichever axis is tighter wins, so short
        laptop screens shrink too. Phones and tablets keep 16px. */
-    @media (min-width: 1024px) {
-      html {
-        font-size: clamp(13px, min(calc(12.57px + 0.134vw), calc(8.67px + 0.667vh)), 16px);
-      }
-    }
 
     /* ---- hero fits the viewport ----
        The copy sits between the fixed nav and the scroll cue rather than

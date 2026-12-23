@@ -119,7 +119,7 @@ main :focus-visible {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 1.5rem clamp(2rem, 6vw, 5rem);
   align-items: center;
-  padding-top: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+  padding-top: clamp(2rem, 1.5rem + 2vw, 3rem);
 }
 
 .intro h1 {
@@ -156,7 +156,16 @@ main :focus-visible {
   margin-top: 1.5rem;
 }
 
+.intro__links {
+  display: inline-flex;
+  gap: 0.9rem;
+}
+
 /* the notched pixel frame is the one piece of the old look kept up here */
+#projects {
+  padding-top: clamp(2.75rem, 2rem + 2.5vw, 4rem);
+}
+
 .intro__portrait {
   width: clamp(156px, 18vw, 208px);
   height: auto;
@@ -568,14 +577,33 @@ html.darkmode .intro__portrait {
 }
 
 @media (max-width: 680px) {
+  /* the portrait sits beside the name, and the rest runs under both */
   .intro {
-    grid-template-columns: minmax(0, 1fr);
+    gap: 0 1rem;
     padding-top: 1.75rem;
   }
 
+  .intro__copy {
+    display: contents;
+  }
+
+  .intro__copy > * {
+    grid-column: 1 / -1;
+  }
+
+  .intro h1 {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
   .intro__portrait {
+    grid-column: 2;
+    grid-row: 1;
     width: 104px;
-    order: -1;
+  }
+
+  .intro__role {
+    margin-top: 1.1rem;
   }
 
   .project--lead,

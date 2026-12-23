@@ -92,6 +92,9 @@ html.flag-fallback .beyond {
 
 .beyond #about .about-lede {
   margin-top: 1rem;
+  color: var(--s-text);
+  font-size: 1.0625rem;
+  line-height: 1.6;
 }
 
 .beyond-game,

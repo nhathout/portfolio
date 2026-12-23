@@ -271,7 +271,7 @@ html:not(.js) .js-only { display: none; }
   cursor: pointer;
 }
 .jump:hover { color: var(--ink); border-color: var(--edge); }
-@media (min-width: 761px) { .jump__small { display: none; } }
+@media (min-width: 1061px) { .jump__small { display: none; } }
 kbd {
   padding: 0.2rem 0.35rem;
   color: var(--muted);
@@ -1153,6 +1153,7 @@ html:not(.js) .places__side { grid-column: 1 / -1; border-right: 0; }
   .jump { justify-content: center; width: 44px; padding: 0; }
 }
 @media (max-width: 1060px) {
+  .jump__wide { display: none; }
   .row--2 .io { grid-template-columns: 1fr 1fr; }
   .nav { display: none; }
   html:not(.js) .nav { display: flex; flex-wrap: wrap; }
@@ -1184,6 +1185,7 @@ html:not(.js) .places__side { grid-column: 1 / -1; border-right: 0; }
   .hero__btns .btn--solid { flex: 1 0 100%; }
   .hero__btns .btn--l:not(.btn--sq) { flex-grow: 1; }
   .me { width: 84px; height: 84px; }
+  .now a { font-size: 0.9375rem; }
 }
 @media (max-width: 819px) {
   .hero__grid { display: block; min-height: 0; }
@@ -1219,8 +1221,7 @@ html:not(.js) .places__side { grid-column: 1 / -1; border-right: 0; }
   .role--third { grid-column: span 3; }
   .thesis { grid-template-columns: 1fr; }
   .steps { padding-top: 0.4rem; }
-  .about { grid-template-columns: auto minmax(0, 1fr); gap: 2rem 3.5rem; }
-  .about__copy { grid-column: 1 / -1; }
+  .about { grid-template-columns: auto minmax(0, 15.25rem) minmax(0, 1fr); gap: 2.25rem; }
   .places { display: flex; flex-direction: column; }
   .places__map { order: 1; min-height: 340px; border-bottom: 1px solid var(--line); }
   .places__side { order: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem 2rem; border-right: 0; }
@@ -1242,7 +1243,6 @@ html:not(.js) .places__side { grid-column: 1 / -1; border-right: 0; }
   :root { --top: 58px; }
   .wrap { width: calc(100% - 2.25rem); }
   .top__row { gap: 0.4rem; }
-  .jump span, .jump__wide { display: none; }
   .jump { justify-content: center; width: 44px; height: 44px; padding: 0; font-size: 1.05rem; background: none; border-color: transparent; }
   h1 { font-size: clamp(3.1rem, 16.5vw, 5rem); }
   .me { width: 78px; height: 78px; }

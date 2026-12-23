@@ -300,6 +300,8 @@
             const m = me.getBoundingClientRect();
             const changed = box.w !== g.width || box.narrow !== isNarrow;
             box = { ...box, x: g.left - h.left, y: g.top - h.top, w: g.width, h: g.height, cw: h.width, ch: h.height, narrow: isNarrow };
+            // the four lanes from the portrait run in the gap between the text and the graph
+            box.lanes = box.x - Math.min(48, box.x + h.left - $('.hero__copy').getBoundingClientRect().right - 9);
             if (isNarrow) { source.x = box.x + box.w / 2; source.y = box.y + 8; }
             else { source.x = m.right - h.left + 2; source.y = m.top - h.top + m.height / 2; }
             if (!isNarrow) {
@@ -397,7 +399,7 @@
                 const y0 = source.y + (w.rank - 1.5) * 16;
                 const x1 = box.x + to.x - to.w / 2 - 4, y1 = box.y + to.y;
                 const order = KINDS.map(k => Math.abs(box.y + nodes[k].y - source.y)).filter(d => d > Math.abs(y1 - source.y)).length;
-                const x = Math.max(source.x + 14, box.x - 48) + order * 9;
+                const x = Math.max(source.x + 14, box.lanes) + order * 9;
                 w.parts = corners([[source.x, y0], [x, y0], [x, y1], [x1, y1]], 10);
             } else {
                 const out = rail > box.x + from.x ? 1 : -1;

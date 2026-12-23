@@ -136,29 +136,17 @@
         return panel;
     });
 
-    // ---------------- figures count up once ----------------
-    function countUp(target) {
-        const end = Number(target.dataset.count);
-        const digits = Number(target.dataset.dec || 0);
-        if (!end) return;
-        const start = performance.now();
-        const step = now => {
-            const t = clamp((now - start) / 1100, 0, 1);
-            target.textContent = mix(end * 0.6, end, 1 - (1 - t) ** 3).toFixed(digits);
-            if (t < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-    }
-    // things that happen the first time they are seen: figures, and the ink of the "Completed" stamp
+    // ---------------- small entrances: figures rise into place, the "Completed" stamp lands ----------------
     if (!reducedMotion) {
         const watcher = new IntersectionObserver(entries => entries.forEach(entry => {
             if (!entry.isIntersecting) return;
             watcher.unobserve(entry.target);
-            if (entry.target.dataset.count) countUp(entry.target);
-            else entry.target.classList.replace('is-dry', 'is-wet');
-        }), { threshold: 0.8 });
-        $$('[data-ink]').forEach(mark => mark.classList.add('is-dry'));
-        $$('[data-count], [data-ink]').forEach(item => watcher.observe(item));
+            entry.target.classList.replace('is-dry', 'is-wet');
+        }), { threshold: 0.6 });
+        $$('.figs, [data-ink]').forEach(item => {
+            item.classList.add('is-dry');
+            watcher.observe(item);
+        });
     }
 
     // ---------------- full view of a project ----------------
@@ -214,7 +202,7 @@
 
         const text = $(entry.copy, entry.target).cloneNode(true);
         $$('.perch, [data-open]', text).forEach(node => node.remove());
-        $$('[data-count]', text).forEach(node => { node.textContent = node.dataset.count; });
+        $('.figs', text)?.classList.remove('is-dry', 'is-wet');
         const title = $('h3', text);
         const heading = element('h2', '', title.textContent);
         heading.id = 'viewerTitle';
@@ -564,7 +552,19 @@
     const handout = $('#handout');
     const offer = { ready: false, away: false, closed: false };
     try { offer.closed = sessionStorage.getItem('resume-closed') === 'yes'; } catch (error) {}
-    const updateOffer = () => handout.classList.toggle('is-on', offer.ready && !offer.away && !offer.closed);
+    const small = media('(max-width: 699px)');
+    let leaving = 0;
+    function updateOffer() {
+        const out = offer.ready && !offer.away && !offer.closed;
+        handout.classList.toggle('is-on', out);
+        // on a small screen it does not stay in the way for long
+        if (out && small && !leaving) {
+            leaving = setTimeout(() => {
+                offer.closed = true;
+                updateOffer();
+            }, 8000);
+        }
+    }
     handout.hidden = false;
     new IntersectionObserver(seen => {
         offer.ready = seen[0].boundingClientRect.top < window.innerHeight * 0.5;

@@ -168,7 +168,7 @@
        <p class="step__what">An autonomous robot that disinfects countertops without driving off the edge.</p>
        <div aria-hidden="true" class="perch"></div>
       </div>
-      <dl class="figs"><div><dt>coverage in simulation</dt><dd>Over <span data-count="60">60</span>%</dd></div><div><dt>edge violations in simulation</dt><dd><span data-count="0">0</span></dd></div></dl>
+      <dl class="figs"><div><dt>coverage in simulation</dt><dd>Over 60%</dd></div><div><dt>edge violations in simulation</dt><dd>0</dd></div></dl>
       <div class="step__more"><ul>
        <li>Designed a ROS 2 mobile robot that disinfects surfaces with UV-C LEDs while avoiding obstacles and cliffs.</li>
        <li>Developed a custom PPO reward structure that reached over 60% coverage in simulation with zero edge violations.</li>
@@ -193,7 +193,7 @@
        <p class="step__what">A low-cost smart bin that sorts waste into four categories, with 95.3% test accuracy after fine-tuning on the device.</p>
        <div aria-hidden="true" class="perch"></div>
       </div>
-      <dl class="figs"><div><dt>test accuracy</dt><dd><span data-count="95.3" data-dec="1">95.3</span>%</dd></div><div><dt>waste categories</dt><dd><span data-count="4">4</span></dd></div></dl>
+      <dl class="figs"><div><dt>test accuracy</dt><dd>95.3%</dd></div><div><dt>waste categories</dt><dd>4</dd></div></dl>
       <div class="step__more"><p>MobileNetV3-Large runs on a Raspberry Pi 5 with an upward-facing camera and only classifies when it is confident. Results show up in a web app, on LEDs, and in the logs.</p></div>
       <p class="stack">Raspberry Pi 5, MobileNetV3, Python. Solo, 2026.</p>
       <p class="keys">
@@ -599,7 +599,8 @@
    </section>
 
    <!-- HOBBIES: with the arm running, each row picks its object up from the table. -->
-   <section class="block wrap likes" id="likes">
+   <section class="block wrap" id="likes">
+    <div class="likes">
     <div class="likes__copy">
      <h2>What I do for fun</h2>
      <p class="likes__hint">Pick something. The arm will go and get it.</p>
@@ -614,6 +615,7 @@
      </ul>
     </div>
     <div class="likes__stage" id="tableRig"></div>
+    </div>
     <a class="arcade" href="beyond.html#mini-game">
      <canvas aria-hidden="true" class="arcade__screen" height="150" id="arcade" width="240"></canvas>
      <span class="arcade__copy"><strong>Play the game I built from my BU courses</strong> <span>Atari [Course]out: every brick is a real course. It has a leaderboard.</span></span>

@@ -976,7 +976,7 @@
             advance(dt, now);
             renderer.render(scene, camera);
             // while a clip is simply being held nothing moves, so stop drawing
-            const quiet = slot.kind === 'belt' ? press.phase === 'rest' && belt.settled : soft && slot.kind !== 'stage' && now - Math.max(pointer.at, shownAt) > 14000 && !act && !queue.length;
+            const quiet = slot.kind === 'belt' ? press.phase === 'rest' && belt.settled : slot.kind !== 'stage' && now - Math.max(pointer.at, shownAt) > (soft ? 14000 : 60000) && !act && !queue.length;
             const resting = quiet && (slot.kind !== 'belt' || tool.v.length() < 0.004) || stage.phase === 'hold' && tool.v.length() < 0.002 && Math.abs(stage.tilt) + Math.abs(stage.tiltV) < 0.003
                 && Math.abs(stage.roll) + Math.abs(stage.rollV) < 0.003 && slot.kind === 'stage' && marks.kGoal === k;
             still = resting ? still + 1 : 0;

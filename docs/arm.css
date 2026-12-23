@@ -258,6 +258,10 @@ html:not(.rig-on) .rig__bar, .rig-on .rig__note, .rig__note:empty { display: non
 .figs { display: flex; flex-wrap: wrap; gap: .8rem 2.2rem; }
 .figs > div { display: flex; flex-direction: column; }
 .figs dd { order: -1; color: var(--red); font: 780 clamp(2.6rem, 2rem + 2vw, 3.9rem)/.95 var(--display); font-stretch: 70%; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.figs.is-dry dd { opacity: 0; }
+.figs.is-wet dd { animation: figure .55s cubic-bezier(.2, .9, .2, 1) backwards; }
+.figs.is-wet div:nth-child(2) dd { animation-delay: .1s; }
+@keyframes figure { from { clip-path: inset(0 0 100% 0); transform: translateY(.7em); } to { clip-path: inset(0 0 -20% 0); transform: none; } }
 .figs dt { margin-top: .3rem; font-size: .9688rem; line-height: 1.3; }
 .perch { display: none; }
 
@@ -268,7 +272,8 @@ html:not(.rig-on) .rig__bar, .rig-on .rig__note, .rig__note:empty { display: non
   .step h3, .step .step__lead { order: -1; }
   .step h3 { margin-bottom: -.5rem; }
   .step__copy > :not(h3, .step__lead) { order: 1; }
-  .step__media .panel { max-width: min(100%, calc(72svh * var(--w) / var(--h))); margin-inline: auto; }
+  .step__media .panel { max-width: min(100%, calc(60svh * var(--w) / var(--h))); margin-inline: auto; }
+  .step--short .step__media .panel { max-width: min(100%, calc(44svh * var(--w) / var(--h))); }
   .js .step__more { display: none; }
   .js .viewer .step__more { display: block; }
 }
@@ -555,7 +560,7 @@ html:not(.rig-on) .likes__hint, html:not(.rig-on) .likes__stage { display: none;
 .like__more { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
 .like__more .keys { position: relative; z-index: 1; }
 .likes__stage { position: relative; }
-.arcade { position: relative; display: grid; gap: 1rem 1.6rem; align-items: center; margin-top: 1rem; padding: 1.1rem; border-radius: 20px; background: #14171a; color: #cdd3d7; text-decoration: none; box-shadow: 0 6px 0 #050607; transition: transform .14s, box-shadow .14s; }
+.arcade { position: relative; display: grid; gap: 1rem 1.6rem; align-items: center; margin-top: 2.2rem; padding: 1.1rem; border-radius: 20px; background: #14171a; color: #cdd3d7; text-decoration: none; box-shadow: 0 6px 0 #050607; transition: transform .14s, box-shadow .14s; }
 .darkmode .arcade { background: #22282d; }
 .arcade:hover { transform: translateY(-3px); box-shadow: 0 9px 0 #050607; }
 .arcade:active { transform: translateY(5px); box-shadow: 0 1px 0 #050607; }
@@ -567,14 +572,13 @@ html:not(.rig-on) .likes__hint, html:not(.rig-on) .likes__stage { display: none;
   .likes__stage { position: sticky; top: var(--header); z-index: 3; order: 1; height: clamp(250px, 70vw, 380px); margin-inline: -1.25rem; background: var(--bg); box-shadow: 0 12px 12px -12px rgb(10 14 18 / .3); }
   .likes__hint { margin: -.5rem 0 -.6rem; }
   .likes__list { order: 2; margin-top: 0; }
-  .arcade { order: 3; }
   .arcade__go { position: absolute; right: 1.1rem; bottom: 1.1rem; width: 52px; height: 52px; }
   .arcade__copy { padding-right: 4rem; }
 }
 @media (min-width: 860px) {
   .rig-on .likes { grid-template-columns: minmax(0, 43%) minmax(0, 1fr); }
   .likes__stage { position: sticky; top: calc(var(--header) + 1rem); align-self: start; height: min(36rem, calc(100svh - var(--header) - 3rem)); margin-right: -1.5rem; }
-  .arcade { grid-column: 1 / -1; grid-template-columns: 300px 1fr auto; padding: 1.4rem 2rem 1.4rem 1.4rem; }
+  .arcade { grid-template-columns: 300px 1fr auto; padding: 1.4rem 2rem 1.4rem 1.4rem; }
   html:not(.rig-on) .likes__list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3rem; }
 }
 
@@ -620,6 +624,10 @@ html:not(.rig-on) .likes__hint, html:not(.rig-on) .likes__stage { display: none;
 @media (max-width: 699px) {
   .sky { height: 380px; }
   .sky__rig { right: -.5rem; width: 260px; height: 250px; }
+  .sky .sky__sun { transform: translate(700px, 40px); }
+  .sky[data-phase="dawn"] .sky__sun { transform: translate(690px, 96px); }
+  .sky[data-phase="dusk"] .sky__sun { transform: translate(400px, 104px); }
+  .sky[data-phase="night"] .sky__sun { transform: translate(700px, 30px); }
 }
 
 .foot { background: var(--sunk); }

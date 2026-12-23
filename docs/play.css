@@ -8,7 +8,7 @@ html.flag-fallback { --flags: "Twemoji Country Flags"; --body: "Twemoji Country 
 /* clip, not hidden: the header is sticky and the tour pins itself */
 body { overflow-x: hidden; overflow-x: clip; }
 button { font: inherit; }
-figure { margin: 0; }
+figure, h4 { margin: 0; }
 .nav a[aria-current] { color: var(--ink); background-size: calc(100% - 1.4rem) 2px; }
 @media (max-width: 1139px) { .nav a[aria-current] { background-color: var(--bg); background-size: 0; } }
 

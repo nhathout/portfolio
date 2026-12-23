@@ -500,7 +500,7 @@
     const nearPortrait = new IntersectionObserver(seen => {
         if (!seen[0].isIntersecting) return;
         nearPortrait.disconnect();
-        ['pixel-kit.js?v=27', 'about-portrait.js?v=27'].forEach(src => {
+        ['pixel-kit.js?v=28', 'about-portrait.js?v=28'].forEach(src => {
             const script = element('script');
             script.async = false;
             script.src = src;

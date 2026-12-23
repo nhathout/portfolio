@@ -725,7 +725,7 @@
         const SVG = 'http://www.w3.org/2000/svg';
         const stops = $$('[data-node]').map(el => ({
             el, dot: el.classList.contains('port'), start: el.id === 'cue',
-            block: el.classList.contains('block'),
+            block: el.classList.contains('block'), jump: 'jump' in el.dataset,
             fin: Number(el.dataset.in ?? 0.5), fout: Number(el.dataset.out ?? 0.5)
         }));
         stops.forEach(s => {
@@ -807,7 +807,8 @@
                 const [x1, y1] = b.in;
                 const side = a.sideOut;
                 const pull = side ? (x1 - x0) * 0.5 : Math.max(18, (y1 - y0) * 0.55);
-                const d = side
+                seg.jump = b.jump;
+                const d = b.jump ? `M${x1} ${y1 - 1}V${y1}` : side
                     ? `M${x0} ${y0}C${x0 + pull} ${y0} ${x1 - pull} ${y1} ${x1} ${y1}`
                     : `M${x0} ${y0}C${x0} ${y0 + pull} ${x1} ${y1 - pull} ${x1} ${y1}`;
                 seg.base.setAttribute('d', d);
@@ -862,7 +863,7 @@
                 const n = seg.len * part;
                 seg.over.setAttribute('stroke-dasharray', part >= 1 ? 'none' : `${n} ${seg.len + 10}`);
                 seg.over.setAttribute('visibility', part > 0 ? 'visible' : 'hidden');
-                if (part > 0 && part < 1) tip = along(seg, n);
+                if (part > 0 && part < 1 && !seg.jump) tip = along(seg, n);
             });
             if (segments.some(seg => seg.part > 0 && seg.part < 1)) {
                 if (tip) { headDot.setAttribute('cx', tip[0]); headDot.setAttribute('cy', tip[1]); }
@@ -890,7 +891,7 @@
             let used = 0;
             for (let i = 0; i < segments.length && used < runners.length; i += 1) {
                 const seg = segments[i];
-                if (!seg.part || seg.y1 < y || seg.y0 > y + viewH) continue;
+                if (!seg.part || seg.jump || seg.y1 < y || seg.y0 > y + viewH) continue;
                 const end = seg.len * seg.part;
                 const turns = Math.floor(drift / GAP);
                 let k = 0;
@@ -1816,7 +1817,7 @@
                 setTimeout(() => {
                     if (resumeTaken || !note.hidden) return;
                     try { sessionStorage.setItem('resume-offered', '1'); } catch (error) {}
-                    say('Hiring for robotics or AI? Here is my resume.', { label: 'Download', download: true }, 11000);
+                    say('Hiring for robotics or AI? Here is my resume.', { label: 'Download', download: true }, 8000);
                 }, 1200);
             }, { threshold: 0.2 });
             watch.observe($('#trashformerpro'));

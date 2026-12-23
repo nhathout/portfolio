@@ -441,7 +441,7 @@
     </div>
 
     <!-- each stop's words live here; graph-places.js draws the map and moves the packet -->
-    <div class="block places" data-in="0.24" data-node="" data-out="0.5" id="places">
+    <div class="block places" data-in="0.24" data-node="" data-out="0.8" id="places">
      <header class="block__bar"><i class="lamp"></i><h3>Where I've lived</h3><p class="flag flag--plain">Five countries, three continents</p></header>
      <div class="places__side">
       <p class="places__lede">Having lived and studied in five countries across three continents, I've gained a unique global perspective and a love for cross-cultural collaboration.</p>
@@ -475,13 +475,15 @@
     </div>
 
     <!-- each scene is drawn by graph-toys.js, by the name in data-toy -->
-    <div class="block fun" data-in="0.5" data-node="" data-out="0.74" id="interests">
+    <div class="block fun" id="interests">
      <div class="fun__head">
       <h3>What I'm into</h3>
       <p class="fun__line">I'm all about combining serious tech skills and hard work with a touch of fun and creativity.</p>
       <button class="btn js-only" id="funAll" type="button"><svg aria-hidden="true" class="i"><use href="#i-plug"/></svg><span>Plug everything in</span></button>
      </div>
-     <ul class="fun__grid">
+     <div class="fun__body">
+      <i class="port fun__feed" data-node=""></i>
+      <ul class="fun__grid">
       <li class="toy" data-toy="climb" id="like-climb">
        <button aria-label="Plug in climbing" aria-pressed="false" class="toy__plug js-only" type="button"><i></i></button>
        <button aria-label="Plug in climbing" class="toy__stage js-only" type="button"><canvas aria-hidden="true"></canvas><span class="toy__hint"></span></button>
@@ -517,10 +519,12 @@
        <button aria-label="Plug in my first video game" class="toy__stage js-only" type="button"><canvas aria-hidden="true"></canvas><span class="toy__hint"></span></button>
        <div class="toy__copy"><h4>My first video game</h4><p>A 3D title in Godot 4. I'll show it when it's ready.</p></div>
       </li>
-     </ul>
+      </ul>
+      <i class="port fun__exit" data-jump="" data-node=""></i>
+     </div>
     </div>
 
-    <div class="block gamebox" data-in="0.74" data-node="" data-out="0.3" id="game">
+    <div class="block gamebox" data-in="0.74" data-node="" data-out="0.12" id="game">
      <div class="gamebox__copy">
       <p class="flag">Play it</p>
       <h3>Atari [Course]out</h3>

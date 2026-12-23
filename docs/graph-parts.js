@@ -307,7 +307,7 @@
             setInterval(() => { if (!document.hidden) paint(); }, 20000);
 
             const whole = mass.getTotalLength();
-            let s = 0, sail = 0.3;
+            let s = -760, sail = 0.3; // the packet waits until the line has been drawn
             addTask(box, dt => {
                 if (calm) { boat.style.transform = 'translate(560px, 206px)'; runner.style.opacity = 0; return false; }
                 if (!box.closest('.block').classList.contains('is-on')) return true;
@@ -315,8 +315,9 @@
                 sail = (sail + dt / 70) % 1;
                 boat.style.transform = `translate(${(-30 + 1260 * sail).toFixed(1)}px, ${(205 + Math.sin(s * 0.008) * 1.5).toFixed(1)}px)`;
                 const d = s % (whole + 500);
-                runner.style.opacity = d < whole ? 1 : 0;
-                if (d < whole) {
+                const here = d >= 0 && d < whole;
+                runner.style.opacity = here ? 1 : 0;
+                if (here) {
                     const a = mass.getPointAtLength(d), b = mass.getPointAtLength(d + 2);
                     runner.setAttribute('transform', `translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI})`);
                 }

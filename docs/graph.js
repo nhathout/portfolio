@@ -200,8 +200,8 @@
 
     const SPOTS = {
         wide: {
-            see: [0.105, 0.14], learn: [0.075, 0.36], plan: [0.075, 0.585], build: [0.105, 0.81],
-            pixelpose: [0.475, 0.115], pollux: [0.49, 0.475], tiltgolf: [0.47, 0.835],
+            see: [0.125, 0.14], learn: [0.11, 0.36], plan: [0.11, 0.585], build: [0.125, 0.81],
+            pixelpose: [0.475, 0.13], pollux: [0.49, 0.475], tiltgolf: [0.47, 0.835],
             trashformerpro: [0.875, 0.2], trashformer: [0.885, 0.5], pira: [0.86, 0.8]
         },
         narrow: {
@@ -254,7 +254,7 @@
         const changed = box.w !== g.width || box.narrow !== isNarrow;
         box = { x: g.left - h.left, y: g.top - h.top, w: g.width, h: g.height, cw: h.width, ch: h.height, narrow: isNarrow };
         if (isNarrow) { source.x = box.x + box.w / 2; source.y = box.y - 4; }
-        else { source.x = n.right - h.left + 14; source.y = n.top - h.top + n.height * 0.74; }
+        else { source.x = n.right - h.left + 34; source.y = n.top - h.top + n.height * 0.76; }
         const spots = SPOTS[isNarrow ? 'narrow' : 'wide'];
         Object.values(nodes).forEach(node => {
             node.w = node.el.offsetWidth;
@@ -403,10 +403,14 @@
         }));
         ctx.globalAlpha = 1;
         if (!box.narrow) {
-            ctx.fillStyle = ink.ink;
+            // the socket beside the name
+            ctx.fillStyle = ink.panel;
+            ctx.strokeStyle = ink.edge;
+            ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.roundRect ? ctx.roundRect(source.x - 6, source.y - 25, 8, 50, 3) : ctx.rect(source.x - 6, source.y - 25, 8, 50);
+            ctx.rect(source.x - 12, source.y - 27, 11, 54);
             ctx.fill();
+            ctx.stroke();
         }
     }
 
@@ -785,6 +789,7 @@
         let rays = [];
         let count = 0;
         let label = '';
+        let shownPct = -1, shownLabel = '', since = 0;
 
         const cellOf = (x, y) => Math.floor((y - table.y0) / CELL) * cols + Math.floor((x - table.x0) / CELL);
         const centre = i => [table.x0 + (i % cols + 0.5) * CELL, table.y0 + (Math.floor(i / cols) + 0.5) * CELL];
@@ -1054,7 +1059,6 @@
             }
         }
 
-        let shownPct = -1, shownLabel = '', since = 0;
         function show() {
             let open = 0;
             let mine = 0;

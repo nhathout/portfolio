@@ -608,9 +608,15 @@
         const sortButton = $('#rigSort');
         const sortLabel = $('span', sortButton);
         const counter = $('#rigCount');
+        const hint = $('.rig__hint');
+        const hints = coarse
+            ? ['Touch to steer the arm. Tap a block to pick it up.', 'Now tap the tray, or any free spot, to put it down.']
+            : [hint.textContent, 'Now press the tray, or any free spot, to put it down.'];
+        hint.textContent = hints[0];
         function count() {
             const done = blocks.filter(b => b.slot >= 0).length;
             counter.textContent = done === 3 ? 'All three are in the tray' : `Simulated arm, ${done} of 3 in the tray`;
+            hint.textContent = hints[held ? 1 : 0];
             sortLabel.textContent = done === 3 ? 'Start again' : held ? 'Drop it in the tray' : 'Sort one for me';
             if (done === 3) nodUntil = performance.now() + 900;
         }

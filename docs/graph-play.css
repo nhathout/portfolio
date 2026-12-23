@@ -500,7 +500,7 @@ main > section:first-of-type .cable::before { display: none; }
 #about .about-stop__stamp {
   position: absolute;
   right: 0.7rem;
-  top: -2.4rem;
+  top: -4rem;
   z-index: 3;
   display: flex;
   flex-direction: column;

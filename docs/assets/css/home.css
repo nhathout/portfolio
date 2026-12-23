@@ -1302,6 +1302,7 @@ html.darkmode .thesis__stamp { border-color: #ff9fb0; color: #ff9fb0; }
 /* ================================================================== */
 #about { position: relative; }
 #about .about-intro { padding-top: 0; }
+#about .about-intro > * { min-width: 0; }
 #about .about-lede { color: var(--ink-soft); font-size: 1rem; line-height: 1.75; }
 
 .facts {
@@ -1572,6 +1573,11 @@ html.darkmode .thesis__stamp { border-color: #ff9fb0; color: #ff9fb0; }
   .resume-pop:not(.is-small) { right: 16px; width: 272px; padding-inline: 1.1rem; }
 }
 
+@media (min-width: 641px) {
+  /* the hint is shorter while you drive; keep the box the same height */
+  .table__foot p { min-height: 3.7rem; }
+}
+
 @media (max-width: 1020px) {
   .grid--3,
   .awards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1626,6 +1632,11 @@ html.darkmode .thesis__stamp { border-color: #ff9fb0; color: #ff9fb0; }
   .hero-scroll { display: none; }
   .hero-title { font-size: clamp(2rem, 1rem + 3.4vw, 3.1rem); }
   .hero-school { font-size: clamp(1rem, 0.7rem + 1vw, 1.3rem); }
+}
+
+/* no keyboard, no shortcut to mention */
+@media (hover: none) {
+  .s-footer__keys { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -285,7 +285,7 @@
         const y = Math.round(Math.max(0, Math.min(box.height, innerHeight * 0.52 - box.top)));
         if (y === last) return;
         fill.style.setProperty('--fill', `${y}px`);
-        me.style.transform = `translateY(${y - me.offsetHeight}px)`;
+        me.style.transform = `translateY(${Math.max(0, y - me.offsetHeight)}px)`;
         stops.forEach(({ el, node }) => {
             const top = el.offsetTop + node.offsetTop - rail.offsetTop;
             el.classList.toggle('is-passed', y > top + 8);

@@ -386,7 +386,7 @@
             const point = (a, w, h, off = 0) => {
                 const k = h / 150;
                 const wob = 1 + 0.1 * Math.cos(2 * a + shape * 1.7) + 0.08 * Math.sin(3 * a + shape);
-                const rx = Math.min(w * 0.385, 215 * k) * wob, ry = 49 * k * wob;
+                const rx = Math.min(w * 0.345, 205 * k) * wob, ry = 49 * k * wob;
                 const x = Math.cos(a) * rx, y = Math.sin(a) * ry;
                 const l = Math.hypot(x / rx / rx, y / ry / ry) || 1;
                 return [w * 0.5 + x + (x / rx / rx) / l * off * k, h * 0.5 + y + (y / ry / ry) / l * off * k];

@@ -117,7 +117,7 @@
                 if (!w) return false;
                 if (w !== W || h !== H) { W = w; H = h; lay(); serve(); bat = W / 2; }
                 const speed = 235 + W * 0.09;
-                const R = 7, floor = H - 24;
+                const R = 7, floor = H - 48; // the caption sits under the bat
                 if (!calm) {
                     ball.x += ball.vx * speed * dt;
                     ball.y += ball.vy * speed * dt;
@@ -132,7 +132,7 @@
                         const a = -Math.PI / 2 + off * 0.95;
                         ball.vx = Math.cos(a); ball.vy = Math.sin(a);
                     }
-                    if (ball.y > H + 20) serve();
+                    if (ball.y > H + 10) serve();
                     for (const b of bricks) {
                         if (b.hits <= 0) continue;
                         const nx = clamp(ball.x, b.x, b.x + b.w), ny = clamp(ball.y, b.y, b.y + b.h);

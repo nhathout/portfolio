@@ -580,7 +580,7 @@
             }));
             ctx.globalAlpha = 1;
             // the socket the four wires come out of: the portrait's edge, or a bar under the buttons
-            ctx.fillStyle = ink.panel;
+            ctx.fillStyle = box.narrow ? ink.edge : ink.panel;
             ctx.strokeStyle = ink.edge;
             ctx.lineWidth = 2;
             ctx.beginPath();
@@ -806,11 +806,16 @@
                 const [x0, y0] = a.out;
                 const [x1, y1] = b.in;
                 const side = a.sideOut;
-                const pull = side ? (x1 - x0) * 0.5 : Math.max(18, (y1 - y0) * 0.55);
+                const pull = side ? (x1 - x0) * 0.5 : 0;
+                const turn = (xa, ya, xb, yb) => { const p = Math.max(18, (yb - ya) * 0.55); return `C${xa} ${ya + p} ${xb} ${yb - p} ${xb} ${yb}`; };
+                // over a long way the wire crosses in the gap beside the block, not through the text
+                const long = y1 - y0 > 150 && a.dot !== b.dot;
+                const path = !long ? turn(x0, y0, x1, y1)
+                    : a.dot ? `V${y1 - 58}${turn(x0, y1 - 58, x1, y1)}` : `${turn(x0, y0, x1, y0 + 58)}V${y1}`;
                 seg.jump = b.jump;
                 const d = b.jump ? `M${x1} ${y1 - 1}V${y1}` : side
                     ? `M${x0} ${y0}C${x0 + pull} ${y0} ${x1 - pull} ${y1} ${x1} ${y1}`
-                    : `M${x0} ${y0}C${x0} ${y0 + pull} ${x1} ${y1 - pull} ${x1} ${y1}`;
+                    : `M${x0} ${y0}${path}`;
                 seg.base.setAttribute('d', d);
                 seg.over.setAttribute('d', d);
                 seg.len = seg.over.getTotalLength();

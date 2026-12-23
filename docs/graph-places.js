@@ -328,6 +328,9 @@
         const HOME = END - 1;
         const map = makeMap(items.map(i => i.key));
         const names = Object.fromEntries(items.map(i => [i.key, i.country]));
+        // how many different countries the route has reached by each stop
+        const reached = items.map((item, i) => new Set(items.slice(0, Math.min(i, HOME) + 1).map(it => it.key)).size);
+        const five = reached[HOME];
         const out = { n: $('#placeN'), country: $('#placeCountry'), line: $('#placeLine'), part: $('#placePart'), more: $('#placeMore') };
         const box = $('#placeNow');
         const playButton = $('#routePlay');
@@ -349,6 +352,16 @@
             out.line.textContent = item.line;
             out.part.textContent = item.part;
             out.more.textContent = item.more;
+            if (!item.more) {
+                const count = document.createElement('span');
+                count.className = 'places__count';
+                for (let k = 0; k < five; k += 1) {
+                    const cell = document.createElement('i');
+                    if (k < reached[i]) cell.className = 'is-on';
+                    count.append(cell);
+                }
+                out.more.append(count, `${reached[i]} of ${five} countries`);
+            }
             if (!calm) { box.classList.remove('is-new'); void box.offsetWidth; box.classList.add('is-new'); }
             items.forEach((it, k) => {
                 it.el.classList.toggle('is-now', k === i);

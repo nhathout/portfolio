@@ -919,7 +919,10 @@ button.chip.is-lit::after { background: var(--on-solid); }
 .places__n span::before { content: "/"; margin-inline: 0.35rem 0.5rem; color: var(--edge); }
 .places__country { margin-top: 0.35rem; color: var(--ink); font: 800 2.5rem/1.02 var(--display); font-stretch: 108%; letter-spacing: -0.025em; }
 .places__line { margin-top: 0.55rem; color: var(--ink); font-size: 1.1875rem; line-height: 1.35; }
-.places__more { margin-top: 0.7rem; font-size: 0.9375rem; line-height: 1.5; }
+.places__more { margin-top: 0.8rem; font-size: 0.9375rem; line-height: 1.5; }
+.places__count { display: inline-flex; gap: 4px; margin-right: 0.65rem; vertical-align: -1px; }
+.places__count i { width: 13px; height: 13px; border: 2px solid var(--edge); border-radius: 3px; }
+.places__count .is-on { background: var(--now); border-color: var(--now); }
 .places__now.is-new > * { animation: arrive 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .places__now.is-new > :nth-child(2) { animation-delay: 0.05s; }
 .places__now.is-new > :nth-child(3) { animation-delay: 0.1s; }
@@ -995,10 +998,10 @@ html:not(.js) .places__side { grid-column: 1 / -1; border-right: 0; }
 .gamebox .btn { line-height: 1.25; text-align: left; }
 .gamebox__stage { position: relative; min-height: 330px; background: var(--bg); border-left: 1px solid var(--line); border-radius: 0 11px 11px 0; overflow: hidden; }
 .gamebox__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
-.gamebox__stage p { position: absolute; right: 0.9rem; bottom: 2.4rem; color: var(--muted); font-size: 0.875rem; pointer-events: none; }
+.gamebox__stage p { position: absolute; right: 0; bottom: 0.7rem; left: 0; text-align: center; color: var(--muted); font-size: 0.875rem; pointer-events: none; }
 
 /* ---------------- contact ---------------- */
-.contact { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); overflow: hidden; }
+.contact { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
 .contact__main { padding: 2.75rem 2.5rem 2.5rem; }
 .contact h2 { font-size: clamp(1.8rem, 3.4vw, 2.75rem); }
 .contact__mail { margin: 1.1rem 0 1.6rem; }
@@ -1020,7 +1023,7 @@ html:not(.js) .places__side { grid-column: 1 / -1; border-right: 0; }
 .quick label { margin: 0.2rem 0 -0.35rem; }
 .quick textarea { width: 100%; min-height: 6.5rem; padding: 0.7rem 0.85rem; resize: vertical; color: var(--ink); background: var(--bg); border: 1px solid var(--edge); border-radius: 8px; font: 400 1rem/1.5 var(--sans); }
 .quick textarea::placeholder { color: var(--muted); opacity: 1; }
-.boston { grid-column: 1 / -1; padding-top: 1.2rem; }
+.boston { grid-column: 1 / -1; padding-top: 1.2rem; overflow: hidden; border-radius: 0 0 11px 11px; }
 #skyline { display: block; width: 100%; height: 220px; }
 .boston__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1.5rem; padding: 0.9rem 1.5rem 1.1rem 2.5rem; border-top: 1px solid var(--line); }
 .boston time { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -1195,7 +1198,9 @@ html:not(.js) .places__side { grid-column: 1 / -1; border-right: 0; }
     border-radius: 10px;
     box-shadow: 0 10px 34px var(--shade);
   }
+  .js .sk__uses ul { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .js .sk__uses a { min-height: 40px; align-items: center; }
+  .js .sk__uses small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .js .sk__uses li:not(:has(.is-lit)) { display: none; }
   .js .sk__say { margin-bottom: 0.5rem; }
   .rows { grid-template-columns: 1fr; }
@@ -1213,7 +1218,8 @@ html:not(.js) .places__side { grid-column: 1 / -1; border-right: 0; }
   .about__home { text-align: center; }
   .about__lead { font-size: 1.125rem; }
   .places__side { display: flex; padding: 1.2rem 1.25rem; }
-  .places__now { order: 1; min-height: 10.6rem; margin: 0; }
+  .places__now { order: 1; min-height: 9.9rem; margin: 0; }
+  .places__country { font-size: min(2.1rem, 8.2vw); }
   .places__btns { order: 2; align-self: stretch; }
   .places__lede { order: 3; }
   .places__map { min-height: 300px; }
@@ -1224,10 +1230,11 @@ html:not(.js) .places__side { grid-column: 1 / -1; border-right: 0; }
   .js .stop button { gap: 0.4rem; padding: 0.8rem 0 0.6rem; }
   .stop.is-now .stop__code { color: var(--ink); }
   html:not(.js) .route__stops { grid-template-columns: 1fr 1fr; }
-  .fun__head { grid-template-columns: 1fr; }
+  .fun__head { grid-template-columns: 1fr; padding-right: 2.75rem; }
+  .fun__feed { left: calc(100% - 20px); }
   .fun__head .btn { justify-self: start; }
   .fun__grid { gap: 0.9rem 0.75rem; }
-  .js .toy::before { right: -0.4rem; left: -0.4rem; }
+  .js .toy::before { right: -0.5rem; left: -0.5rem; }
   .toy__stage { height: 138px; }
   .toy__copy { padding: 0.75rem 0.8rem 0.9rem; }
   .toy__copy .btn { padding-inline: 0.6rem; font-size: 0.8125rem; }
@@ -1236,7 +1243,7 @@ html:not(.js) .places__side { grid-column: 1 / -1; border-right: 0; }
   .gamebox h3 { font-size: 1.75rem; }
   .contact__main { padding: 1.75rem 1.25rem; }
   .contact__main .btns { display: grid; grid-template-columns: 1fr 1fr; }
-  .contact__main .btn:first-child { grid-column: 1 / -1; }
+  .contact__main .btn:is(:first-child, :last-child) { grid-column: 1 / -1; }
   .quick { padding: 1.5rem 1.25rem; }
   #skyline { height: 150px; }
   .boston__foot { padding-inline: 1.25rem; }

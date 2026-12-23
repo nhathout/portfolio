@@ -777,7 +777,8 @@
         const CELL = 12;
         const MAX = 9;
         let W = 0, H = 0, cols = 0, rows = 0, R = 22;
-        let covered, known, blocked, dist, prev, trail;
+        let covered, known, blocked, dist, prev, skip, trail;
+        let goal = -1, goalFor = 0, spareGoal = -1, best = -1; // best: the nearest ground still to cover
         const table = { x0: 0, y0: 0, x1: 0, y1: 0 };
         const bot = { x: 0, y: 0, a: 0, w: 0 };
         const things = [];
@@ -813,6 +814,8 @@
         }
         function fresh() {
             covered = new Uint8Array(cols * rows);
+            skip = new Uint8Array(cols * rows); // spots given up on
+            goal = -1;
             known.fill(0);
             count = 0;
             path = [];
@@ -837,10 +840,11 @@
                 if (Math.hypot(x - t.x, y - t.y) < t.r * 1.5 + CELL) known[i] = 0;
             }
             think = 0;
+            skip.fill(0);
             if (done) done = 0;
         }
         function addThing(x, y, r, round) {
-            if (things.length >= MAX) { removeThing(things[0]); }
+            if (things.length >= (W < 560 ? 6 : MAX)) { removeThing(things[0]); }
             const el = document.createElement('button');
             el.type = 'button';
             el.className = `thing${round ? ' thing--round' : ''}`;
@@ -901,7 +905,8 @@
                         hit = 1;
                         break;
                     }
-                    known[cellOf(x, y)] = 1;
+                    const k = cellOf(x, y);
+                    if (!known[k]) known[k] = 1; // a found obstacle is cleared by forget(), when it moves
                 }
                 rays.push([bot.x + cx * d, bot.y + cy * d, hit]);
             }
@@ -929,13 +934,14 @@
             const queue = [startCell];
             dist[startCell] = 0;
             prev[startCell] = -1;
-            let best = -1, bestScore = Infinity, limit = Infinity, spare = -1;
+            best = -1;
+            let bestScore = Infinity, limit = Infinity, spare = -1;
             const wide = Math.ceil((R + 4) / CELL);
             for (let q = 0; q < queue.length; q += 1) {
                 const i = queue[q];
                 if (dist[i] > limit) break;
                 const c = i % cols, r = Math.floor(i / cols);
-                if (i !== startCell && !blocked[i]) {
+                if (i !== startCell && !blocked[i] && !skip[i]) {
                     if (!covered[i]) {
                         // near, straight ahead, and beside ground already covered: this gives tidy lanes
                         const [x, y] = centre(i);
@@ -966,13 +972,15 @@
                     if (cc < 0 || rr < 0 || cc >= cols || rr >= rows) continue;
                     const k = rr * cols + cc;
                     // leaving a blocked cell is allowed, entering one is not
-                    if (dist[k] >= 0 || (blocked[k] && !blocked[i])) continue;
+                    if (dist[k] >= 0 || (blocked[k] && (!blocked[i] || known[k] === 2 || dist[i] > 5))) continue;
                     dist[k] = dist[i] + 1;
                     prev[k] = i;
                     queue.push(k);
                 }
             }
-            const goal = best >= 0 ? best : spare;
+            // stay with a goal until it is covered, so it does not dither between two
+            const keepGoal = goal >= 0 && (!covered[goal] || (goal === spareGoal && best < 0)) && !skip[goal] && !blocked[goal] && dist[goal] > 0;
+            if (!keepGoal) { goal = best >= 0 ? best : spare; spareGoal = best >= 0 ? -1 : spare; goalFor = 0; }
             path = [];
             for (let i = goal; i >= 0 && i !== startCell; i = prev[i]) path.push(i);
             path.reverse();
@@ -1007,15 +1015,20 @@
 
         function move(dt) {
             think -= dt;
-            if (path.length && covered[path[path.length - 1]] && think < 0.25) think = 0;
+            goalFor += dt;
+            if (goalFor > 7 && goal >= 0) { skip[goal] = 1; goal = -1; think = 0; }
+            if (path.length === 1 && goal >= 0) {
+                const [x, y] = centre(goal);
+                if (Math.hypot(x - bot.x, y - bot.y) < 4) { if (covered[goal]) skip[goal] = 1; goal = -1; think = 0; }
+            } else if (goal >= 0 && covered[goal] && best >= 0) { goal = -1; think = 0; }
             if (think <= 0) {
                 think = 0.5;
                 if (!plan()) {
                     if (!done) done = 0.01;
-                    label = 'Table covered';
+                    label = 'Done: covered all it can reach';
                 }
             }
-            let state = done ? 'Table covered' : 'Covering the table';
+            let state = done ? 'Done: covered all it can reach' : 'Covering the table';
             if (path.length) {
                 while (path.length > 1 && Math.hypot(centre(path[0])[0] - bot.x, centre(path[0])[1] - bot.y) < CELL) path.shift();
                 let aim = path[0];
@@ -1029,13 +1042,9 @@
                 const spin = clamp(turn * 7, -4.2, 4.2);
                 bot.w += (spin - bot.w) * Math.min(1, dt * 14);
                 bot.a += bot.w * dt;
-                const speed = 118 * Math.max(0, Math.cos(turn)) ** 3;
-                const nx = bot.x + Math.cos(bot.a) * speed * dt;
-                const ny = bot.y + Math.sin(bot.a) * speed * dt;
-                const atEdge = nx < table.x0 + R - 2 || nx > table.x1 - R + 2 || ny < table.y0 + R - 2 || ny > table.y1 - R + 2;
-                const near = things.find(t => gapTo(t, nx, ny) < R + 1);
-                if (!atEdge && !near) { bot.x = nx; bot.y = ny; }
-                else think = Math.min(think, 0.12);
+                const speed = (W < 560 ? 115 : 145) * Math.max(0, Math.cos(turn)) ** 3;
+                bot.x += Math.cos(bot.a) * speed * dt;
+                bot.y += Math.sin(bot.a) * speed * dt;
                 const front = rays.filter((_, i) => i < 3 || i > 21);
                 if (Math.abs(turn) > 0.5) {
                     if (front.some(r => r[2] === 1)) state = 'Turning away from an obstacle';
@@ -1043,15 +1052,20 @@
                     else state = 'Turning';
                 } else if (rays.some(r => r[2] === 1 && Math.hypot(r[0] - bot.x, r[1] - bot.y) < R + 26)) state = 'Going around an obstacle';
             }
-            // something was put down on top of it: back out
+            // keep clear of obstacles and the edge: slide along them, and back out
+            // when something is put down on top of it
             things.forEach(t => {
-                const gap = gapTo(t, bot.x, bot.y) - R;
-                if (gap >= 0) return;
-                const d = Math.hypot(bot.x - t.x, bot.y - t.y) || 1;
-                const push = Math.min(-gap, 220 * dt);
-                bot.x = clamp(bot.x + (bot.x - t.x) / d * push, table.x0 + R, table.x1 - R);
-                bot.y = clamp(bot.y + (bot.y - t.y) / d * push, table.y0 + R, table.y1 - R);
+                const lack = R + 2 - gapTo(t, bot.x, bot.y);
+                if (lack <= 0) return;
+                const gx = gapTo(t, bot.x + 1, bot.y) - gapTo(t, bot.x - 1, bot.y);
+                const gy = gapTo(t, bot.x, bot.y + 1) - gapTo(t, bot.x, bot.y - 1);
+                const g = Math.hypot(gx, gy);
+                const push = Math.min(lack, 260 * dt);
+                bot.x += (g ? gx / g : 1) * push;
+                bot.y += (g ? gy / g : 0) * push;
             });
+            bot.x = clamp(bot.x, table.x0 + R, table.x1 - R);
+            bot.y = clamp(bot.y, table.y0 + R, table.y1 - R);
             label = state;
             if (done) {
                 done += dt;

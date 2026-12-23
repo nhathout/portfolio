@@ -73,6 +73,7 @@
    <symbol id="i-fast" viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></symbol>
    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 12a7.500 7.500 0 1 0 2.400-5.500M7 2.500v4.300h4.300"/></symbol>
    <symbol id="i-search" viewBox="0 0 24 24"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20.500 20.500"/></symbol>
+   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></symbol>
    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M5 19l1.700-1.700M17.300 6.700L19 5"/></symbol>
    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></symbol>
    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13.500l6 6 6-6"/></symbol>
@@ -92,8 +93,8 @@
      <a href="#contact">Contact</a>
      <a href="beyond.html">Beyond work</a>
     </nav>
-    <button aria-haspopup="dialog" class="jump js-only" data-menu="" type="button"><svg aria-hidden="true" class="i"><use href="#i-search"/></svg><span>Jump to</span><kbd>Ctrl K</kbd></button>
-    <button aria-label="Switch to light theme" class="iconbtn js-only" data-theme-toggle="" type="button"><svg aria-hidden="true" class="i"><use href="#i-sun"/></svg><svg aria-hidden="true" class="i"><use href="#i-moon"/></svg></button>
+    <button aria-haspopup="dialog" aria-label="Menu: jump to a project or section" class="jump js-only" data-menu="" type="button"><svg aria-hidden="true" class="i jump__wide"><use href="#i-search"/></svg><svg aria-hidden="true" class="i jump__small"><use href="#i-menu"/></svg><span>Jump to</span><kbd>Ctrl K</kbd></button>
+    <button aria-label="Switch to light theme" class="iconbtn js-only top__theme" data-theme-toggle="" type="button"><svg aria-hidden="true" class="i"><use href="#i-sun"/></svg><svg aria-hidden="true" class="i"><use href="#i-moon"/></svg></button>
     <a class="btn btn--solid btn--s" href="assets/files/noah_hathout_resume.pdf" data-resume="" download="Noah_Hathout_Resume.pdf"><svg aria-hidden="true" class="i"><use href="#i-download"/></svg><span>Resume</span></a>
    </div>
   </header>

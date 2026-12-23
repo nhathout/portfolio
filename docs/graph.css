@@ -251,6 +251,7 @@ html:not(.js) .js-only { display: none; }
   cursor: pointer;
 }
 .jump:hover { color: var(--ink); border-color: var(--edge); }
+@media (min-width: 761px) { .jump__small { display: none; } }
 kbd {
   padding: 0.2rem 0.35rem;
   color: var(--muted);
@@ -884,8 +885,8 @@ button.chip.is-lit::after { background: var(--on-solid); }
   .graph__foot { justify-content: space-between; bottom: 0.9rem; text-align: left; }
   .gn--cap { width: calc((100vw - 2.5rem) / 4 - 0.5rem); max-width: 168px; padding: 0.6rem 0.6rem; border-left-width: 1px; border-top: 6px solid var(--c); }
   .gn--cap:hover, .gn--cap.is-lit { border-left-color: var(--ink); border-top-color: var(--c); }
-  .gn--proj { width: min(43vw, 220px); }
-  .gn--big { width: min(47vw, 250px); }
+  .gn--proj { width: min(41vw, 220px); }
+  .gn--big { width: min(45vw, 250px); }
   .gn--big video { height: 178px; }
   .row--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sim { grid-template-columns: 1fr; }
@@ -894,13 +895,13 @@ button.chip.is-lit::after { background: var(--on-solid); }
   .bros { grid-template-columns: 1fr; }
   .plug { border-left: 0; border-top: 1px solid var(--line); }
   .xp { grid-template-columns: 1fr; gap: 4rem; }
-  .xp__chart { position: static; }
+  .xp__chart { position: static; margin-left: 2.6rem; }
 }
 @media (max-width: 760px) {
   :root { --top: 58px; }
   .wrap { width: calc(100% - 2.25rem); }
   .top__row { gap: 0.4rem; }
-  .jump span { display: none; }
+  .jump span, .jump__wide { display: none; }
   .jump { justify-content: center; width: 44px; height: 44px; padding: 0; font-size: 1.05rem; background: none; border-color: transparent; }
   .hero__copy { padding-top: 1.75rem; }
   h1 { font-size: clamp(3.1rem, 16.5vw, 5rem); }
@@ -947,8 +948,10 @@ button.chip.is-lit::after { background: var(--on-solid); }
   .note { right: 0.75rem; bottom: 0.75rem; left: 0.75rem; max-width: none; }
   .note p { flex: 1; font-size: 0.9375rem; }
 }
-@media (max-width: 400px) {
-  .hero__btns .btn, .contact .btns .btn { padding-inline: 0.6rem; font-size: 0.9375rem; }
+@media (max-width: 430px) {
+  .top__theme { display: none; } /* the menu has the same switch */
+  .hero__btns .btn:first-child { grid-column: 1 / -1; }
+  .plug__node { width: 120px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

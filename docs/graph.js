@@ -1280,7 +1280,7 @@
                 W = r.width; H = r.height;
                 p0 = [ra.right - r.left + 9, ra.top - r.top + ra.height / 2];
                 p1 = [rb.left - r.left - 13, rb.top - r.top + rb.height / 2];
-                seg = (Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) * 1.22 + 18) / (N - 1);
+                seg = (Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) * 1.14 + 12) / (N - 1);
                 if (!ready) {
                     ready = true;
                     rope.forEach((k, i) => { k.x = k.px = p0[0] + i * 2; k.y = k.py = p0[1] + i * seg * 0.7; });
@@ -1383,7 +1383,8 @@
                 }
                 end.style.transform = `translate(${tail.x.toFixed(1)}px, ${tail.y.toFixed(1)}px)`;
                 const mid = rope[Math.floor(N / 2)];
-                topic.style.transform = `translate(calc(${mid.x.toFixed(1)}px - 50%), ${(mid.y + 14).toFixed(1)}px)`;
+                const [tx, ty] = W < 560 ? [W * 0.72, p0[1] - 22] : [mid.x, mid.y + 14];
+            topic.style.transform = `translate(calc(${tx.toFixed(1)}px - 50%), ${ty.toFixed(1)}px)`;
             }
             let task = null;
             measure();
@@ -1660,7 +1661,13 @@
         };
         layWire();
         if ('ResizeObserver' in window) new ResizeObserver(relay).observe(document.body);
-        window.addEventListener('resize', relay);
+        let wide = window.innerWidth;
+        window.addEventListener('resize', () => {
+            // a phone's address bar changes the height only: nothing moves then
+            if (window.innerWidth === wide) { viewH = window.innerHeight; follow(); return; }
+            wide = window.innerWidth;
+            relay();
+        });
         window.addEventListener('load', relay);
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(relay);
 

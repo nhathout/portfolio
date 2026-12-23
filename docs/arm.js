@@ -702,8 +702,8 @@
                 }
                 if (press.phase === 'hit' && press.t > 0.13) phase('rest');
             } else {
-                want.p.set(target.x, level + 0.42, target.z);
-                want.speed = 10;
+                want.p.set(target.x, level + 0.24, target.z);
+                want.speed = 11;
                 const off = Math.hypot(tool.p.x - target.x, tool.p.z - target.z);
                 if (press.phase === 'over' && !waiting) phase('hover');
                 else if (press.phase === 'over' && (off < 0.05 || press.t > 1.5)) phase('down');
@@ -1007,6 +1007,9 @@
                 if (distance < near) { near = distance; best = i; }
             });
             stage.goal = best;
+            // the hint and its button leave before the arm does, and come back after it
+            const away = slot.kind === 'stage' && k > 0.04;
+            if (away !== marks.away) root.classList.toggle('rig-away', marks.away = away);
             const step = marks.steps[best];
             marks.here = step ? (step.middle - middle) / step.height : 0;
         }

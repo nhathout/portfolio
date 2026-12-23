@@ -55,7 +55,7 @@
         menuButton.setAttribute('aria-expanded', String(open));
     }
     menuButton.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
-    menu.addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
+    menu.addEventListener('click', event => { if (event.target.closest('a, button')) setMenu(false); });
     document.addEventListener('click', event => { if (!event.target.closest('#siteHeader')) setMenu(false); });
     document.addEventListener('keydown', event => {
         if (event.key !== 'Escape' || !menu.classList.contains('is-open')) return;
@@ -438,6 +438,12 @@
         bankKeys.forEach((button, n) => button.setAttribute('aria-pressed', String(n === i)));
     }
     showBank(0);
+    function showSkill(button) {
+        const cap = caps.find(item => item.button === button);
+        if (!cap) return;
+        showBank(banks.findIndex(bank => bank.contains(button)));
+        pressSkill(button, cap.item);
+    }
 
     // ---------------- BROS2: three blocks and two wires to play with ----------------
     const graph = $('#graph');
@@ -488,6 +494,20 @@
         }).join('');
     }
     watch(graph, seen => graph.classList.toggle('is-live', seen));
+
+    // ---------------- the pixel portrait: its scripts load once it is about two screens away ----------------
+    const portrait = $('#aboutPortrait');
+    const nearPortrait = new IntersectionObserver(seen => {
+        if (!seen[0].isIntersecting) return;
+        nearPortrait.disconnect();
+        ['pixel-kit.js?v=27', 'about-portrait.js?v=27'].forEach(src => {
+            const script = element('script');
+            script.async = false;
+            script.src = src;
+            document.body.append(script);
+        });
+    }, { rootMargin: '1600px 0px' });
+    nearPortrait.observe(portrait);
 
     // ---------------- quick note: opens a draft in the visitor's own mail app ----------------
     const note = $('#note');
@@ -673,5 +693,5 @@
 
     $('#copyrightYear').textContent = `2024-${new Date().getFullYear()}`;
 
-    window.ArmSite = { $, $$, media, reducedMotion, clamp, mix, smooth, icon, pageTop, element, watch, on, emit, notify, steps, panels, layout };
+    window.ArmSite = { $, $$, media, reducedMotion, clamp, mix, smooth, icon, pageTop, element, watch, on, emit, notify, steps, panels, layout, showSkill };
 })();

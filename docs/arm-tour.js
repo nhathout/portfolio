@@ -71,6 +71,8 @@
         const to = clamp(i, 0, boxes.length - 1);
         track.scrollTo({ left: middle(boxes[to]) - track.clientWidth / 2, behavior: reducedMotion ? 'auto' : 'smooth' });
     }
+    // from the search: bring one box in
+    belt.show = i => { started = true; stopBelt(); go(i); };
     function settle() {
         belt.settled = true;
         const i = nearest();

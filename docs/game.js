@@ -35,7 +35,7 @@
     const MUTE_KEY = 'courseout-muted';
     const INITIALS_KEY = 'courseout-initials';
     const BEST_KEY = 'courseout-best';
-    const FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
+    const FONT = '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif';
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const START_LIVES = 3;
     const MAX_LIVES = 6;
@@ -77,27 +77,27 @@
 
     const THEMES = {
         light: {
-            bgTop: '#f8fbfb', bgMid: '#eff8f7', bgBottom: '#dff1ed',
-            grid: 'rgba(15, 118, 110, 0.08)', glow: 'rgba(250, 193, 35, 0.2)',
-            hud: 'rgba(255, 255, 255, 0.84)', hudStroke: 'rgba(15, 118, 110, 0.18)',
-            ink: '#0f172a', muted: '#475569',
+            bgTop: '#eef2ea', bgMid: '#e6ece2', bgBottom: '#dfe6dc',
+            grid: 'rgba(35, 40, 45, 0.06)', glow: 'rgba(240, 174, 34, 0.16)',
+            hud: 'rgba(255, 255, 255, 0.84)', hudStroke: 'rgba(35, 40, 45, 0.16)',
+            ink: '#14171a', muted: '#46534a',
             brickStroke: 'rgba(255, 255, 255, 0.85)', brickShadow: 'rgba(15, 23, 42, 0.16)',
             pill: 'rgba(255, 255, 255, 0.94)', pillStroke: 'rgba(15, 23, 42, 0.08)',
-            paddleA: '#0f766e', paddleB: '#053b36', paddleGlow: 'rgba(5, 59, 54, 0.3)',
+            paddleA: '#e23c18', paddleB: '#8c200a', paddleGlow: 'rgba(207, 56, 23, 0.3)',
             ball: '#fac123', ballCore: '#fff7d6', ballGlow: 'rgba(250, 193, 35, 0.45)',
-            overlay: 'rgba(15, 23, 42, 0.5)', card: 'rgba(15, 23, 42, 0.9)', cardInk: '#f8fafc', cardMuted: '#cbd5e1',
+            overlay: 'rgba(15, 23, 42, 0.5)', card: 'rgba(35, 40, 45, 0.94)', cardInk: '#f8fafc', cardMuted: '#cbd5e1',
             heart: '#e11d48', heartEmpty: 'rgba(15, 23, 42, 0.14)', textOutline: 'rgba(255, 255, 255, 0.92)'
         },
         dark: {
-            bgTop: '#0b1526', bgMid: '#0c1a2b', bgBottom: '#0a2226',
-            grid: 'rgba(94, 234, 212, 0.06)', glow: 'rgba(56, 189, 248, 0.16)',
-            hud: 'rgba(9, 17, 32, 0.84)', hudStroke: 'rgba(148, 163, 184, 0.22)',
+            bgTop: '#14171a', bgMid: '#171b1f', bgBottom: '#1b2024',
+            grid: 'rgba(205, 211, 215, 0.05)', glow: 'rgba(240, 174, 34, 0.1)',
+            hud: 'rgba(31, 36, 41, 0.9)', hudStroke: 'rgba(148, 163, 184, 0.22)',
             ink: '#e5eefb', muted: '#94a3b8',
             brickStroke: 'rgba(148, 163, 184, 0.24)', brickShadow: 'rgba(0, 0, 0, 0.45)',
-            pill: 'rgba(9, 17, 32, 0.92)', pillStroke: 'rgba(148, 163, 184, 0.2)',
-            paddleA: '#38bdf8', paddleB: '#0f766e', paddleGlow: 'rgba(56, 189, 248, 0.32)',
+            pill: 'rgba(31, 36, 41, 0.94)', pillStroke: 'rgba(148, 163, 184, 0.2)',
+            paddleA: '#ff6a45', paddleB: '#b12810', paddleGlow: 'rgba(226, 60, 24, 0.4)',
             ball: '#fac123', ballCore: '#fff7d6', ballGlow: 'rgba(250, 193, 35, 0.5)',
-            overlay: 'rgba(2, 6, 23, 0.58)', card: 'rgba(12, 22, 40, 0.95)', cardInk: '#f8fafc', cardMuted: '#b5c5d8',
+            overlay: 'rgba(2, 6, 23, 0.58)', card: 'rgba(35, 40, 45, 0.96)', cardInk: '#f8fafc', cardMuted: '#b5c5d8',
             heart: '#fb7185', heartEmpty: 'rgba(226, 232, 240, 0.16)', textOutline: 'rgba(2, 6, 23, 0.85)'
         }
     };

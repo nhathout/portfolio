@@ -1,236 +1,27 @@
-// Hero art: my PixelMe portrait at the top of the page (a 52px sprite that
-// throws up a peace sign on hover) and the landscape behind the hero copy,
-// which follows the site theme: a misty morning in light mode, an aurora
-// night in dark mode.
+// The pixel landscape behind the TV on the second page. It follows the site theme:
+// a misty morning in light mode, an aurora night in dark mode.
 (() => {
     const kit = window.PixelKit;
     if (!kit?.art) return;
-    const { u32, u32Map, mixU32, expand, bitmap, th, pick, hash, noise, clamp, rng, crispNear, loop } = kit.art;
+    const { u32, u32Map, mixU32, expand, bitmap, th, pick, hash, noise, clamp, rng, loop } = kit.art;
     const { reducedMotion } = kit;
     const html = document.documentElement;
     const isDark = () => html.classList.contains('darkmode');
 
     // =================================================================
-    //  Pixel me: my original PixelMe redrawn at 52px (lighter skin, coiled
-    //  curls). The shades catch a glint now and then; hover (or tap) and I
-    //  throw up a peace sign while they shine. The static copies elsewhere
-    //  are this same sprite exported (assets/opt/PixelMe.webp and friends).
-    // =================================================================
-    function initPortrait() {
-        const img = document.querySelector('.hero-panel .pixel-portrait');
-        if (!img) return;
-        const S = 52;
-        const PAL = {
-            '.': '#9df4fe',
-            x: '#100c09', h: '#1d1813', H: '#2c251e', L: '#41362b', Y: '#5e4c3b',
-            k: '#000000', w: '#f3f0e3', g: '#d3e3b8',
-            s: '#c08050', m: '#a5683f', S: '#86502f', n: '#ec9a5e', d: '#5e3a26',
-            r: '#ad4943', i: '#5a3420', p: '#120a08'
-        };
-        const FACE = [
-            '....................................................',
-            '............................HYL.....................',
-            '.........................HHhHHY.....................',
-            '........................HLYHHHHxhHLH................',
-            '.....................HYHHhHYhHxxhHhL................',
-            '.................HLYxHhLhHHhHLHhhhHHHLh.............',
-            '.................HhLxHHhxxxhxhHhHLhhhxHhHL..........',
-            '................HHhhHHLxhxxxhhxhxHhLhhxhhHh.........',
-            '...............HhLHxhhHhHLxhLhxxhxhxHHHLhh..........',
-            '...............hHHHxhhhhxhhxxHxxhLxxhhhHxxx..hH.....',
-            '............HLHxxhxhLxxxxxxxhhxxxhxxxxhxxhLYxHHH....',
-            '...........xHhLxhHLhxhxxhLxxxxxhxxxxhLHxxHhHxhHh....',
-            '...........xhhHxhxHxhhLhhxhxxxhhLxxxHhLxxxhHxxH.....',
-            '...........HYHxxxxxxxhxHhhxxhLxxhxhHhhHhHLxxxhHL....',
-            '..........HHHYxxHxxHLHxhhhhxxhhxxxHHHhxhhHxxHHHHh...',
-            '..........hhhHxHHLxhhLxxxhHhxhxhhxhHhxhHhxxHHYhYH...',
-            '.........HHLhYHhhHxhhhxxxxxHxxxhhLxxxxHHHhHhhhHHLH..',
-            '.........HLYHhLHhhxxhxhhxhhxxxxhxhhhxxhHxHLHhxhhHH..',
-            '.........HhLHHhHLxhHLhhHhhHhxHLHxhHLhhhxxhhHhHhhH...',
-            '.........xHHHHhhHLhhHLxhhxhHxxhhxhxhhhHhxhhxHHHx....',
-            '..........xhHYHhHHSShhxSSShxSShhSSxhhxhHxhhxhHHHLH..',
-            '...........HhhLhhxSShHSSSSLhSShYSSxxhhhxxhHLxxhhHL..',
-            '...........xhHhxxhLxhxSSSxxhhLHhLxxxhHLxxhxhxxhhHh..',
-            '............xxxxhxhhxhSSxhxhxhhhhxxxhxhxxxhxxxxhx...',
-            '..............kkkxhxxHSSkkkkkkkkkkkkshxhLHxhHh......',
-            '..............kkkkkxHHSkkkkkkkkkkkkkssxhhLxhxH......',
-            '..............kkwwkkhhkkkkwwkkkkkkkkssmmxHHHxx......',
-            '..............kkwwkkxhkkkkwwkkkkkkkkksmmmhHLHx......',
-            '..............kkkkkkkknnkkkkkkkkkkmmkkmmmhhhHx......',
-            '...............kkkkkknnnnkkkkkkkkkmmkkmmmmhhh.......',
-            '...............kkkkkknnnnkkkkkkkkssskkmmmwHLx.......',
-            '.................kkknnnnnnnkkkkssssskkmmwwHY........',
-            '..................mmnnnnssnnsssssssskkmmSShH........',
-            '..................mmnnnnssnnssssssskkkmmmSxh........',
-            '..................mmkkkkkkkkssssssskkksmmm..........',
-            '..................mkmkkkkkkkksssskkkkkssmm..........',
-            '..................kmmmSSSSmkksssskkkkkssHHw.........',
-            '...................kmmSSSSmmkksskkkkksssHwww........',
-            '...................kkkrrrrsskkkkkkkkksswwwwmhhh.....',
-            '....................kkkrrrsskkkkkkkssswwwmmhhhhh....',
-            '....................kkkkkksskkkkkkkssdggmmmhhhhh....',
-            '....................kkkkkksskkkkkssdddggmhhhhhhhh...',
-            '....................kkkkkkkkkkkkkssdddwwhhhhhhhhh...',
-            '.....................kkkkkkkkkkksdddddwhhhhhhhhhhhh.',
-            '.....................kkkkkkkkkkddddwgghhhhhhhhkkkkhh',
-            '.......................kkkkkkdddddwwghhhhhhhhkkkkkkh',
-            '..........................ssddddHHwwhhhhhhhhkkhhhhhk',
-            '..........................ssdddHHHwhhhhhhhhhkkhhhhkk',
-            '..........................ssddHHHdhhhkkkkkhhhhhkkkkk',
-            '..........................sdddHHdhhkkkkkkkhhhhkkkkkk',
-            '..........................dddwgghhhkkkkkkhhhhkkkkkkk',
-            '..........................ddwwgghhkkkkkkhhhhkkkkkkkk'
-        ];
-        // where the shades are, so a glint only crosses the lenses
-        const LENS = [
-            'kkk.......kkkkkkkkkkkk.',
-            'kkkkk....kkkkkkkkkkkkk.',
-            'kkwwkk..kkkkwwkkkkkkkk.',
-            'kkwwkk..kkkkwwkkkkkkkkk',
-            'kkkkkkkk..kkkkkkkkkk...',
-            '.kkkkkk....kkkkkkkkk...',
-            '.kkkkkk....kkkkkkkk....',
-            '...kkk.......kkkk......'
-        ];
-        const LENS_AT = { x: 14, y: 24 };
-        const PEACE = [
-            '.SS.......SS.',
-            'SnsS.....SnsS',
-            'SnsS.....SnsS',
-            '.SnsS...SnsS.',
-            '.SnsS...SnsS.',
-            '.SnssS.SnssS.',
-            '..SnsS.SnsS..',
-            '..SnssSnssS..',
-            '...SnsSnsS...',
-            '..SSmssssSS..',
-            '.SmmSmmmSmmS.',
-            '.SmmmmmmmmmsS',
-            'SsmmmmmmmssS.',
-            'SssssmmsssssS',
-            '.SsssssssssS.',
-            '.SsssssssssS.',
-            '..SsssssssS..',
-            '..kkkkkkkkk..',
-            '.kkkkkkkkkkk.',
-            '.kkddkkkkkkk.',
-            '.kkkkkkkkkkk.',
-            '.kkkkkkkkkkk.'
-        ];
-
-        const canvas = document.createElement('canvas');
-        canvas.width = S;
-        canvas.height = S;
-        canvas.className = `${img.className} hero-me`;
-        canvas.setAttribute('role', 'img');
-        canvas.setAttribute('aria-label', img.alt || 'Pixel-art portrait of Noah');
-        const ctx = canvas.getContext('2d');
-        const pal = u32Map(PAL);
-        const face = bitmap(S, S);
-        face.buf.fill(pal['.']);   // '.' is the sky here, not transparency
-        kit.art.stamp(face, FACE, 0, 0, pal);
-        const faceCanvas = face.done();
-        const hand = bitmap(PEACE[0].length, PEACE.length);
-        kit.art.stamp(hand, PEACE, 0, 0, pal);
-        const handCanvas = hand.done();
-        const lens = [];
-        LENS.forEach((row, y) => [...row].forEach((k, x) => k === 'k' && lens.push([LENS_AT.x + x, LENS_AT.y + y])));
-
-        const state = { hand: 0, target: 0, glint: -1, nextGlint: 2.5, sparkle: 0 };
-        // ease out with a little overshoot, so the hand pops up
-        const pop = p => 1 + 2.2 * (p - 1) ** 3 + 1.2 * (p - 1) ** 2;
-
-        function draw() {
-            ctx.drawImage(faceCanvas, 0, 0);
-            if (state.hand > 0.01) ctx.drawImage(handCanvas, 2, S - PEACE.length + Math.round((1 - pop(state.hand)) * (PEACE.length + 2)));
-            if (state.glint >= 0) {
-                const g = -6 + state.glint * 36;
-                ctx.fillStyle = 'rgba(190, 236, 255, 0.6)';
-                lens.forEach(([x, y]) => {
-                    const d = x - LENS_AT.x + (y - LENS_AT.y) * 0.6 - g;
-                    if (d >= 0 && d < 2) ctx.fillRect(x, y, 1, 1);
-                });
-            }
-            if (state.sparkle > 0) {
-                // a four-point twinkle on the right lens
-                ctx.fillStyle = '#ffffff';
-                const big = state.sparkle > 0.25;
-                ctx.fillRect(33, 25, 1, 1);
-                ctx.fillRect(32, 25, big ? 3 : 1, 1);
-                ctx.fillRect(33, big ? 23 : 24, 1, big ? 5 : 3);
-            }
-        }
-
-        function step(dt) {
-            const speed = state.target > state.hand ? 4.5 : 6;
-            state.hand = clamp(state.hand + Math.sign(state.target - state.hand) * dt * speed, 0, 1);
-            state.sparkle = Math.max(0, state.sparkle - dt);
-            if (state.glint >= 0) {
-                state.glint += dt * 1.4;
-                if (state.glint > 1) state.glint = -1;
-            } else if ((state.nextGlint -= dt) <= 0) {
-                state.glint = 0;
-                state.nextGlint = 4 + Math.random() * 4;
-            }
-            draw();
-        }
-
-        img.replaceWith(canvas);
-        const size = () => {
-            // shrinks a step on short laptop screens so the hero still fits
-            const target = window.matchMedia('(max-width: 768px)').matches
-                ? 124
-                : Math.min(156, Math.max(112, window.innerHeight * 0.17));
-            const css = crispNear(target, S);
-            canvas.style.width = `${css}px`;
-            canvas.style.height = `${css}px`;
-        };
-        size();
-        window.addEventListener('resize', size);
-        loop(canvas, step, { fps: 30 });
-        draw();
-
-        let tapTimer = 0;
-        const peace = on => {
-            state.target = on ? 1 : 0;
-            if (on) {
-                state.glint = 0;
-                state.sparkle = 0.6;
-            }
-            if (reducedMotion) {
-                state.hand = state.target;
-                state.glint = -1;
-                draw();
-            }
-        };
-        canvas.addEventListener('pointerenter', event => {
-            if (event.pointerType === 'mouse') peace(true);
-        });
-        canvas.addEventListener('pointerleave', event => {
-            if (event.pointerType === 'mouse') peace(false);
-        });
-        canvas.addEventListener('click', () => {
-            peace(true);
-            clearTimeout(tapTimer);
-            tapTimer = setTimeout(() => peace(canvas.matches(':hover')), 1800);
-        });
-    }
-
-    // =================================================================
-    //  The landscape behind the hero: layered ridges in a V so the copy
+    //  The landscape: layered ridges in a V so the copy
     //  sits over open sky, pines, drifting mist and clouds by day, an
     //  aurora and stars by night. My robot buddy patrols the near ridge
     //  (follow the cursor, tap it). Tap the sky for a paper plane or a
     //  shooting star.
     // =================================================================
     function initScene() {
-        const panel = document.querySelector('.hero-panel');
+        const panel = document.querySelector('.hills');
         if (!panel) return;
         const canvas = document.createElement('canvas');
         canvas.className = 'hero-scene';
         canvas.setAttribute('aria-hidden', 'true');
         panel.prepend(canvas);
-        panel.classList.add('has-scene');
         const ctx = canvas.getContext('2d');
         const M = 10;   // spare columns either side for parallax
 
@@ -486,7 +277,7 @@
         })));
 
         const state = {
-            t: 0, px: 0, tx: 0, scroll: 0,
+            t: 0, px: 0, tx: 0,
             bot: { x: 0.3, vx: 0, target: 0.62, face: 1, hop: 0, idle: 2 },
             planes: [], meteors: [], birds: null, nextBirds: 6, nextMeteor: 4,
             fade: null
@@ -549,7 +340,7 @@
         function render(c, S) {
             const t = state.t;
             const par = depth => Math.round(-state.px * 7 * depth);
-            const sink = depth => Math.round((state.scroll / unit) * (1 - depth) * 0.35);
+            const sink = () => 0;
             c.drawImage(S.sky, 0, 0);
             S.stars.forEach(s => {
                 const tw = 0.5 + 0.5 * Math.sin(t * (0.6 + s.b * 2) + s.p);
@@ -743,11 +534,6 @@
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(resize, 150);
         }).observe(panel);
-        window.addEventListener('scroll', () => {
-            state.scroll = Math.min(window.scrollY, panel.offsetHeight);
-            if (reducedMotion) return;
-            if (!runner.visible) return;
-        }, { passive: true });
 
         let dark = isDark();
         new MutationObserver(() => {
@@ -776,7 +562,7 @@
             state.tx = 0;
         });
         panel.addEventListener('click', event => {
-            if (event.target.closest('a, button, canvas.hero-me, .hero-now, .hero-socials')) return;
+            if (event.target.closest('a, button, canvas')) return;
             const p = toArt(event);
             const bx = state.bot.x * W;
             const near = scene.ridges[scene.ridges.length - 1];
@@ -791,6 +577,14 @@
         });
     }
 
-    initScene();
-    initPortrait();
+    // painted when it comes near, since it sits at the end of the page
+    const panel = document.querySelector('.hills');
+    if (!panel) return;
+    if (!('IntersectionObserver' in window)) return initScene();
+    const near = new IntersectionObserver(entries => {
+        if (!entries[entries.length - 1].isIntersecting) return;
+        near.disconnect();
+        initScene();
+    }, { rootMargin: '600px 0px' });
+    near.observe(panel);
 })();

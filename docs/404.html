@@ -14,27 +14,29 @@
    } catch (error) {}
   </script>
   <style>
+   @font-face { font-family: "Archivo"; src: url("/assets/fonts/Archivo-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+   @font-face { font-family: "IBM Plex Sans"; src: url("/assets/fonts/IBMPlexSans-latin.woff2") format("woff2"); font-weight: 100 700; font-display: swap; }
    :root {
      color-scheme: light;
-     --bg: #edf2f7;
-     --card: rgba(255, 255, 255, 0.86);
-     --ink: #0f172a;
-     --ink-soft: #334155;
-     --ink-muted: #64748b;
-     --accent: #00796b;
-     --accent-strong: #053b36;
-     --border: rgba(15, 23, 42, 0.1);
+     --bg: #e3e9ec;
+     --card: #ffffff;
+     --ink: #14171a;
+     --ink-soft: #383f45;
+     --ink-muted: #4c5760;
+     --accent: #b12810;
+     --accent-strong: #b12810;
+     --border: #bcc7cd;
    }
    html.darkmode {
      color-scheme: dark;
-     --bg: #071120;
-     --card: rgba(12, 22, 40, 0.86);
-     --ink: #e5eefb;
-     --ink-soft: #c4d2e5;
-     --ink-muted: #8ea1bb;
-     --accent: #38bdf8;
-     --accent-strong: #8cf5e6;
-     --border: rgba(148, 163, 184, 0.18);
+     --bg: #14171a;
+     --card: #1f2429;
+     --ink: #f1f3f3;
+     --ink-soft: #c9cfd3;
+     --ink-muted: #9ba5ad;
+     --accent: #ff8a6b;
+     --accent-strong: #ff8a6b;
+     --border: #343b41;
    }
    * {
      box-sizing: border-box;
@@ -45,12 +47,9 @@
      display: grid;
      place-items: center;
      padding: 1.5rem;
-     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+     font-family: "IBM Plex Sans", system-ui, sans-serif;
      color: var(--ink-soft);
-     background:
-       radial-gradient(circle at 15% 10%, rgba(0, 121, 107, 0.14), transparent 30%),
-       radial-gradient(circle at 85% 90%, rgba(250, 193, 35, 0.14), transparent 30%),
-       var(--bg);
+     background: var(--bg);
    }
    main {
      width: min(560px, 100%);

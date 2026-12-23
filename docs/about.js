@@ -1019,7 +1019,7 @@
         }
 
         function applyMode() {
-            pinTop = (document.getElementById('topNav')?.offsetHeight || 80) + 16;
+            pinTop = (document.getElementById('siteHeader')?.offsetHeight || 64) + 12;
             tour.style.setProperty('--about-pin-top', `${pinTop}px`);
             tour.style.height = '';
             track.style.transform = '';

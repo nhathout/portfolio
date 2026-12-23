@@ -25,7 +25,7 @@
   <link href="assets/images/pixelme-touch.png" rel="apple-touch-icon"/>
   <link as="font" crossorigin="" href="assets/fonts/IBMPlexSans-latin.woff2" rel="preload" type="font/woff2"/>
   <link as="font" crossorigin="" href="assets/fonts/Archivo-latin.woff2" rel="preload" type="font/woff2"/>
-  <link href="arm.css?v=26" rel="stylesheet"/>
+  <link href="arm.css?v=27" rel="stylesheet"/>
   <script type="application/ld+json">
    {
      "@context": "https://schema.org",
@@ -72,6 +72,8 @@
    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
    <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></symbol>
    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+   <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5S9.4 5.9 12 3.5Z"/></symbol>
+   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
    <symbol id="i-copy" viewBox="0 0 24 24"><rect height="12" rx="2" width="12" x="8.5" y="8.5"/><path d="M5.5 15.5h-1a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3.5h3l1.7 4.6-2.2 1.6a12 12 0 0 0 5.8 5.8l1.6-2.2 4.6 1.7v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4 5.7a2 2 0 0 1 2-2.2Z"/></symbol>
    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15ZM10 21h4M12 3v2"/></symbol>
@@ -95,9 +97,13 @@
      <a href="#experience">Experience</a>
      <a href="#skills">Skills</a>
      <a href="#about">About</a>
+     <a href="#places">Places</a>
+     <a href="#likes">Hobbies</a>
      <a href="#contact">Contact</a>
-     <a href="beyond.html">Beyond work</a>
+     <a href="beyond.html">Play</a>
+     <button class="nav__find js-only" data-finder="" type="button"><svg aria-hidden="true" class="ic"><use href="#i-search"></use></svg>Search</button>
     </nav>
+    <button aria-keyshortcuts="Control+K Meta+K" aria-label="Search this page" class="key key--s key--find js-only" data-finder="" type="button"><svg aria-hidden="true" class="ic"><use href="#i-search"></use></svg><kbd aria-hidden="true">Ctrl K</kbd></button>
     <button aria-label="Switch to dark mode" class="key key--icon js-only" data-theme-toggle="" type="button">
      <svg aria-hidden="true" class="ic moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
      <svg aria-hidden="true" class="ic sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
@@ -123,10 +129,10 @@
    <section class="hero wrap" id="top">
     <h1><span class="hero__hi" data-type="">Hi, I'm</span> <span class="hero__first">Noah <span class="hero__middle" data-type="">[Jean-Pierre]</span></span> <span class="hero__last">Hathout</span></h1>
     <p class="hero__role">Robotics &amp; AI engineer in Boston</p>
+    <p class="hero__brief"><a href="#r-thesis">M.S. thesis with Universal Robots</a>, completed. <a href="#r-umg">Lead Software Engineer</a> at UMG Technologies.</p>
     <div class="hero__text">
-     <p>I build robots that see, plan, and learn. My M.S. thesis at Boston University, with Universal Robots, was on learning-based robotic manipulation. I lead software part-time at UMG Technologies, and I've lived in <a href="#places">five countries</a>.</p>
+     <p>I build robots that see, plan, and learn, like <a href="#p-trashformerpro">a bin that sorts waste with 95.3% test accuracy</a> and <a href="#p-pollux">a disinfecting robot with zero edge violations in simulation</a>. I've lived in <a href="#places">five countries</a>.</p>
      <ul aria-label="Right now" class="now">
-      <li><a href="#r-thesis"><span class="lamp lamp--done"></span>M.S. thesis with Universal Robots, defended</a></li>
       <li><a href="#featured-bros2"><span class="lamp lamp--run"></span>Building BROS2, a visual builder for ROS 2</a></li>
       <li><a href="#contact"><span class="lamp lamp--open"></span>Open to robotics and AI roles</a></li>
      </ul>
@@ -513,12 +519,27 @@
 
    <!-- ABOUT -->
    <section class="block wrap" id="about">
-    <h2>About</h2>
     <div class="about">
-     <p class="about__big">I'm Noah Jean-Pierre Hathout. What drives me is how machines can learn from the world and act in it. I'm all about combining serious tech skills and hard work with a touch of fun and creativity.</p>
-     <div>
-      <p>Roots in Egypt, Italy, and the U.S. Home is Boston.</p>
-      <p>I lead software part-time at UMG Technologies, I'm turning BROS2 into a real product, and I'm teaching myself game development.</p>
+     <div class="about__copy">
+      <h2>About</h2>
+      <p class="about__big">I'm Noah Jean-Pierre Hathout. What drives me is how machines can learn from the world and act in it. I'm all about combining serious tech skills and hard work with a touch of fun and creativity.</p>
+      <p>Roots in Egypt, Italy, and the U.S. Home is Boston. I lead software part-time at UMG Technologies, I'm turning BROS2 into a real product, and I'm teaching myself game development.</p>
+      <p class="keys"><a class="key" href="#places"><svg aria-hidden="true" class="ic"><use href="#i-globe"></use></svg><span>Where I've lived</span></a> <a class="key" href="#likes"><svg aria-hidden="true" class="ic"><use href="#i-grip"></use></svg><span>What I do for fun</span></a></p>
+     </div>
+     <!-- pixel portrait, drawn in code by about-portrait.js once it is near the screen -->
+     <div class="scene js-only" data-mode="dusk" id="aboutPortrait">
+      <figure>
+       <div class="scene__frame" data-portrait-frame="">
+        <canvas aria-label="Pixel-art portrait of me from behind in a straw hat, sitting on a cliff with my robot buddy, watching the sun set behind Mt. Fuji. A floating torii stands in the sea, a pirate ship sails the horizon, and a sakura tree drops petals." class="scene__canvas" data-portrait-canvas="" height="300" role="img" width="240"></canvas>
+        <p aria-live="polite" class="scene__bubble" data-portrait-bubble=""></p>
+       </div>
+       <figcaption>Me and my robot, drawn in code. Tap us, or the sky.</figcaption>
+      </figure>
+      <div aria-label="The sky" class="scene__keys" role="group">
+       <button aria-pressed="true" class="chip" data-portrait-mode="dusk" type="button">Dusk</button>
+       <button aria-pressed="false" class="chip" data-portrait-mode="night" type="button">Night</button>
+       <button class="chip" data-portrait-hanabi="" type="button">Fireworks</button>
+      </div>
      </div>
     </div>
    </section>
@@ -535,7 +556,7 @@
     </svg>
     <div class="wrap places__copy">
      <h2>Where I've lived</h2>
-     <p class="places__lede">Having lived and studied in five countries across three continents, I've gained a unique global perspective and a love for cross-cultural collaboration.</p>
+     <p class="places__lede">Having lived and studied in five countries across three continents, I've gained a unique global perspective and a love for cross-cultural collaboration. <a href="beyond.html#aboutTour">See the trip in pixels</a>.</p>
      <div class="places__now js-only">
       <p aria-live="polite" class="places__stop" id="placesStop"></p>
       <div class="keys">
@@ -681,7 +702,7 @@
   <footer class="foot">
    <div class="wrap foot__row">
     <p>© <span id="copyrightYear">2024-2026</span> Noah Hathout</p>
-    <a href="beyond.html">Beyond work</a>
+    <a href="beyond.html">Play</a>
     <a href="#top">Back to top</a>
    </div>
   </footer>
@@ -698,6 +719,11 @@
     <div class="viewer__copy" id="viewerCopy"></div>
    </div>
   </dialog>
+  <dialog aria-label="Search this page" class="finder" id="finder">
+   <div class="finder__bar"><svg aria-hidden="true" class="ic"><use href="#i-search"></use></svg><input aria-activedescendant="" aria-autocomplete="list" aria-controls="finderList" aria-expanded="true" aria-label="Search projects, jobs, skills, and places" autocomplete="off" id="finderInput" placeholder="Projects, jobs, skills, places" role="combobox" spellcheck="false" type="text"/><button aria-label="Close" class="key key--icon" id="finderClose" type="button"><svg aria-hidden="true" class="ic"><use href="#i-close"></use></svg></button></div>
+   <ul aria-label="Results" class="finder__list" id="finderList" role="listbox"></ul>
+   <p class="finder__none" hidden="" id="finderNone">Nothing found. Try "camera", "Python", or "Denmark".</p>
+  </dialog>
   <p aria-live="polite" class="toast" id="toast"></p>
 
   <!-- the resume, held out by a gripper once the opening screen has gone -->
@@ -707,12 +733,13 @@
    <button aria-label="Close" class="handout__close" id="handoutClose" type="button"><svg aria-hidden="true" class="ic"><use href="#i-close"></use></svg></button>
   </aside>
 
-  <script defer="" src="arm-page.js?v=26"></script>
-  <script defer="" src="arm-tour.js?v=26"></script>
-  <script defer="" src="assets/vendor/three-arm.min.js?v=26"></script>
-  <script defer="" src="arm-robot.js?v=26"></script>
-  <script defer="" src="arm-things.js?v=26"></script>
-  <script defer="" src="arm-soft.js?v=26"></script>
-  <script defer="" src="arm.js?v=26"></script>
+  <script defer="" src="arm-page.js?v=27"></script>
+  <script defer="" src="arm-tour.js?v=27"></script>
+  <script defer="" src="arm-find.js?v=27"></script>
+  <script defer="" src="assets/vendor/three-arm.min.js?v=27"></script>
+  <script defer="" src="arm-robot.js?v=27"></script>
+  <script defer="" src="arm-things.js?v=27"></script>
+  <script defer="" src="arm-soft.js?v=27"></script>
+  <script defer="" src="arm.js?v=27"></script>
  </body>
 </html>

@@ -4,7 +4,7 @@
 
 .edex-sidequest { position: relative; }
 
-.play-back { margin-top: 2rem; }
+.play-back { margin-block: 2rem 3.5rem; }
 
 #mini-game {
   --px-u: 3px;

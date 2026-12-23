@@ -7,7 +7,7 @@
   <meta content="Noah Hathout: robotics and AI engineer in Boston. M.S. thesis on learning-based robotic manipulation with Universal Robots, defended December 2026. Builder of BROS2, a visual builder for ROS 2." name="description"/>
   <meta content="Noah Hathout" name="author"/>
   <link href="https://noahhathout.com/" rel="canonical"/>
-  <meta content="#f6f8f3" name="theme-color"/>
+  <meta content="#121517" name="theme-color"/>
   <meta content="website" property="og:type"/>
   <meta content="https://noahhathout.com/" property="og:url"/>
   <meta content="Noah Hathout" property="og:site_name"/>
@@ -24,8 +24,8 @@
   <link href="assets/images/pixelme-icon.png" rel="icon" type="image/png"/>
   <link href="assets/images/pixelme-touch.png" rel="apple-touch-icon"/>
   <link as="font" crossorigin="" href="assets/fonts/IBMPlexSans-latin.woff2" rel="preload" type="font/woff2"/>
-  <link href="assets/css/site.css?v=2026-12-23" rel="stylesheet"/>
-  <link href="assets/css/home.css?v=2026-12-23" rel="stylesheet"/>
+  <link as="font" crossorigin="" href="assets/fonts/Archivo-latin-wdth.woff2" rel="preload" type="font/woff2"/>
+  <link href="graph.css?v=2026-12-23" rel="stylesheet"/>
   <script type="application/ld+json">
    {
      "@context": "https://schema.org",
@@ -48,7 +48,7 @@
      const root = document.documentElement;
      root.classList.add('js');
      try {
-       if (localStorage.getItem('darkmode') === 'active') root.classList.add('darkmode');
+       if (localStorage.getItem('graph-theme') === 'light') root.classList.add('light');
      } catch (error) {}
      // links shared before these parts moved to the second page
      if (['#aboutTour', '#aboutQuests', '#mini-game'].includes(location.hash)) {
@@ -57,13 +57,34 @@
    })();
   </script>
  </head>
- <body class="home">
-  <a class="s-skip" href="#main">Skip to content</a>
+ <body>
+  <a class="skip" href="#main">Skip to content</a>
+  <svg aria-hidden="true" height="0" style="position:absolute" width="0">
+   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></symbol>
+   <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 5.5h18v13H3zM3.5 6l8.5 7 8.5-7"/></symbol>
+   <symbol id="i-github" viewBox="0 0 16 16"><path class="fill" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
+   <symbol id="i-linkedin" viewBox="0 0 24 24"><path class="fill" d="M4 2.5h16A1.5 1.5 0 0 1 21.5 4v16a1.5 1.5 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 20V4A1.500 1.500 0 0 1 4 2.500zM5.600 9.900v8.500h2.900V9.900zM7.050 5.500a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400zM10.300 9.900v8.500h2.900v-4.400c0-1.300.5-2.100 1.600-2.100 1 0 1.400.8 1.400 2.100v4.400h2.900v-5c0-2.400-1.200-3.700-3.100-3.700-1.400 0-2.300.7-2.800 1.500V9.900z" fill-rule="evenodd"/></symbol>
+   <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></symbol>
+   <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 4h7v7M20 4l-9 9M17 14v6H4V7h6"/></symbol>
+   <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h12v12H8zM16 8V4H4v12h4"/></symbol>
+   <symbol id="i-play" viewBox="0 0 24 24"><path class="fill" d="M7 4.500v15l12.500-7.500z"/></symbol>
+   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+   <symbol id="i-fast" viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></symbol>
+   <symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 12a7.500 7.500 0 1 0 2.400-5.500M7 2.500v4.300h4.300"/></symbol>
+   <symbol id="i-search" viewBox="0 0 24 24"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20.500 20.500"/></symbol>
+   <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M5 19l1.700-1.700M17.300 6.700L19 5"/></symbol>
+   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></symbol>
+   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13.500l6 6 6-6"/></symbol>
+   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3.500h4l1.500 5-2.500 1.500a12 12 0 0 0 6 6l1.500-2.500 5 1.500v4c-9 1.500-17-6.500-15.500-15.500z"/></symbol>
+   <symbol id="i-plug" viewBox="0 0 24 24"><path d="M3 12h5M8 7.500h5v9H8zM13 10h4M13 14h4M20 7v10"/></symbol>
+   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  </svg>
 
-  <header class="s-header">
-   <div class="s-wrap s-header__row">
-    <a class="s-brand" href="#top">[Noah Hathout]</a>
-    <nav aria-label="Main" class="s-nav" id="siteNav">
+  <header class="top">
+   <div class="wrap top__row">
+    <a class="brand" href="#top">Noah Hathout</a>
+    <nav aria-label="Main" class="nav">
      <a href="#projects">Projects</a>
      <a href="#experience">Experience</a>
      <a href="#skills">Skills</a>
@@ -71,337 +92,396 @@
      <a href="#contact">Contact</a>
      <a href="beyond.html">Beyond work</a>
     </nav>
-    <button aria-label="Switch to dark mode" class="s-iconbtn" data-theme-toggle="" type="button">
-     <svg aria-hidden="true" class="s-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
-     <svg aria-hidden="true" class="s-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
-    </button>
-    <a class="s-btn s-btn--small" download="Noah_Hathout_Resume.pdf" href="assets/files/noah_hathout_resume.pdf">Resume</a>
-    <button aria-controls="siteNav" aria-expanded="false" aria-label="Menu" class="s-iconbtn s-menubtn" id="menuButton" type="button">
-     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
+    <button aria-haspopup="dialog" class="jump js-only" data-menu="" type="button"><svg aria-hidden="true" class="i"><use href="#i-search"/></svg><span>Jump to</span><kbd>Ctrl K</kbd></button>
+    <button aria-label="Switch to light theme" class="iconbtn js-only" data-theme-toggle="" type="button"><svg aria-hidden="true" class="i"><use href="#i-sun"/></svg><svg aria-hidden="true" class="i"><use href="#i-moon"/></svg></button>
+    <a class="btn btn--solid btn--s" href="assets/files/noah_hathout_resume.pdf" data-resume="" download="Noah_Hathout_Resume.pdf"><svg aria-hidden="true" class="i"><use href="#i-download"/></svg><span>Resume</span></a>
    </div>
   </header>
 
+  <!-- the wire that runs down the page is drawn in here by graph.js -->
+  <svg aria-hidden="true" class="wire" id="wire"></svg>
+
   <main id="main" tabindex="-1">
 
-   <!-- INTRO -->
-   <section class="intro s-wrap" id="top">
-    <div class="intro__copy">
-     <h1>Noah Hathout</h1>
-     <p class="intro__role">Robotics &amp; AI engineer in Boston</p>
-     <p class="intro__lede">I build robots that see, plan, and learn. I defended my M.S. thesis at Boston University in December 2026, on learning-based robotic manipulation with Universal Robots, and I lead software part-time at UMG Technologies.</p>
-     <p class="intro__open">Open to robotics and AI roles.</p>
-     <div class="intro__actions">
-      <a class="s-btn s-btn--solid" download="Noah_Hathout_Resume.pdf" href="assets/files/noah_hathout_resume.pdf">Download resume</a>
-      <a class="s-btn" href="mailto:nhathout@bu.edu">Email me</a>
-      <span class="intro__links">
-       <a class="textlink" href="https://github.com/nhathout" rel="noopener" target="_blank">GitHub</a>
-       <a class="textlink" href="https://www.linkedin.com/in/noah-hathout/" rel="noopener" target="_blank">LinkedIn</a>
-      </span>
+   <!-- OPENING SCREEN: every block of the graph is a link or a button; graph.js places them and draws the wires -->
+   <section class="hero" id="top">
+    <canvas aria-hidden="true" class="hero__wires" id="heroCanvas"></canvas>
+    <div class="wrap hero__grid">
+     <div class="hero__copy">
+      <h1 id="heroName">Noah Hathout</h1>
+      <p class="hero__role">Robotics &amp; AI engineer in Boston</p>
+      <p class="hero__lede">I build robots that see, plan, and learn. I defended my M.S. thesis at Boston University in December 2026, on learning-based robotic manipulation with Universal Robots, and I lead software part-time at UMG Technologies.</p>
+      <p class="hero__open">Open to robotics and AI roles.</p>
+      <div class="btns hero__btns">
+       <a class="btn btn--solid btn--l" href="assets/files/noah_hathout_resume.pdf" data-resume="" download="Noah_Hathout_Resume.pdf"><svg aria-hidden="true" class="i"><use href="#i-download"/></svg><span>Download resume</span></a>
+       <a class="btn btn--l" href="mailto:nhathout@bu.edu"><svg aria-hidden="true" class="i"><use href="#i-mail"/></svg><span>Email me</span></a>
+       <a class="btn btn--l" href="https://github.com/nhathout" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-github"/></svg><span>GitHub</span></a>
+       <a class="btn btn--l" href="https://www.linkedin.com/in/noah-hathout/" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-linkedin"/></svg><span>LinkedIn</span></a>
+      </div>
+      <a class="cue" data-node="" data-out="0.5" href="#projects" id="cue">Robotics projects <svg aria-hidden="true" class="i"><use href="#i-down"/></svg></a>
+     </div>
+     <div aria-label="What I do, connected to the projects that use it" class="graph" id="graph" role="group">
+      <ul class="graph__caps">
+       <li><button aria-pressed="false" class="gn gn--cap c-see" data-key="see" type="button"><b>See</b><small>cameras, ultrasonic, IMU</small></button></li>
+       <li><button aria-pressed="false" class="gn gn--cap c-learn" data-key="learn" type="button"><b>Learn</b><small>PPO, YOLOv8, ViT / DINO</small></button></li>
+       <li><button aria-pressed="false" class="gn gn--cap c-plan" data-key="plan" type="button"><b>Plan</b><small>waypoints, motion planning</small></button></li>
+       <li><button aria-pressed="false" class="gn gn--cap c-build" data-key="build" type="button"><b>Build</b><small>Raspberry Pi, ESP32, 3D printing</small></button></li>
+      </ul>
+      <ul class="graph__projs">
+       <li><a class="gn gn--proj gn--big" data-from="see learn build" data-key="pollux" draggable="false" href="#pollux"><video aria-hidden="true" data-src="assets/opt/pollux.mp4" loop="" muted="" playsinline="" poster="assets/opt/pollux-poster.webp" preload="none" tabindex="-1"></video><b>Pollux</b></a></li>
+       <li><a class="gn gn--proj" data-from="see learn build" data-key="trashformerpro" draggable="false" href="#trashformerpro"><img alt="" height="90" src="assets/opt/trashpro-crop-poster.webp" width="150"/><b>TrashformerPro</b></a></li>
+       <li><a class="gn gn--proj" data-from="see learn plan build" data-key="trashformer" draggable="false" href="#trashformer"><img alt="" height="90" src="assets/opt/trashformer-tour-poster.webp" width="150"/><b>Trashformer</b></a></li>
+       <li><a class="gn gn--proj" data-from="see learn" data-key="pixelpose" draggable="false" href="#pixelpose"><img alt="" height="90" src="assets/opt/pixelpose-tour-poster.webp" width="150"/><b>PixelPose</b></a></li>
+       <li><a class="gn gn--proj" data-from="plan build" data-key="pira" draggable="false" href="#pira"><img alt="" height="90" src="assets/opt/pira.webp" width="150"/><b>PIRA</b></a></li>
+       <li><a class="gn gn--proj" data-from="see build" data-key="tiltgolf" draggable="false" href="#tiltgolf"><img alt="" height="90" src="assets/opt/tiltgolf-crop-poster.webp" width="150"/><b>TiltGolf</b></a></li>
+      </ul>
+      <div class="graph__foot js-only"><p id="graphSay">Drag the blocks. Tap a project to jump to it.</p><button class="btn btn--s" hidden="" id="graphReset" type="button"><svg aria-hidden="true" class="i"><use href="#i-reset"/></svg><span>Tidy up</span></button></div>
      </div>
     </div>
-    <img alt="Pixel-art portrait of Noah" class="intro__portrait" fetchpriority="high" height="208" src="assets/opt/PixelMe.webp" width="208"/>
    </section>
 
    <!-- ROBOTICS PROJECTS
-        A clip is a .clip box: <video data-src poster> plus its pause button. A still is a .shot image. -->
-   <section class="block s-wrap" id="projects">
-    <h2>Robotics projects</h2>
-
-    <article class="project project--lead">
+        A block with data-node is a stop on the page wire; data-in and data-out say where the wire meets its top and bottom edge (0 left, 1 right).
+        A clip is a .clip box: <video data-src poster> plus its pause button. -->
+   <section class="sec wrap" id="projects">
+    <h2><i class="port" data-node=""></i>Robotics projects</h2>
+    <article class="block card card--lead" data-in="0.12" data-node="" data-out="0.78" id="pollux">
+     <header class="block__bar"><i class="lamp"></i><h3>Pollux</h3><ul class="tags" aria-label="Uses"><li class="c-see">See</li><li class="c-learn">Learn</li><li class="c-build">Build</li></ul></header>
      <div class="clip clip--tall">
-      <video aria-label="Pollux driving across a kitchen table and turning at the edge" data-src="assets/opt/pollux.mp4" loop="" muted="" playsinline="" poster="assets/opt/pollux-poster.webp" preload="none"></video>
-      <button class="clip__btn" data-name="Pollux" hidden="" type="button"></button>
-     </div>
-     <div class="project__copy">
-      <h3>Pollux</h3>
-      <p class="project__what">An autonomous robot that disinfects countertops without driving off the edge.</p>
+       <video aria-label="Pollux driving across a kitchen table and turning at the edge" data-src="assets/opt/pollux.mp4" loop="" muted="" playsinline="" poster="assets/opt/pollux-poster.webp" preload="none"></video>
+       <button class="clip__btn" data-name="Pollux" hidden="" type="button"><svg aria-hidden="true" class="i"><use href="#i-pause"/></svg><svg aria-hidden="true" class="i"><use href="#i-play"/></svg></button>
+      </div>
+     <div class="card__copy">
+      <p class="what">An autonomous robot that disinfects countertops without driving off the edge.</p>
+      <div class="figs">
+       <p><b>Over <span data-count="60">60</span>%</b> coverage in simulation</p>
+       <p><b>Zero</b> edge violations</p>
+      </div>
       <ul>
        <li>Designed a ROS 2 mobile robot that disinfects surfaces with UV-C LEDs while avoiding obstacles and cliffs.</li>
        <li>Developed a custom PPO reward structure that reached over 60% coverage in simulation with zero edge violations.</li>
        <li>Integrated ultrasonic and IMU sensing into a real-time perception stack on a Raspberry Pi 4B.</li>
       </ul>
-      <p class="stack">ROS 2, reinforcement learning (PPO), Raspberry Pi 4B. Senior design team, 2024 to 2025.</p>
-      <p class="links"><a href="https://github.com/nhathout/pollux-AMR" rel="noopener" target="_blank">Code<span class="vh"> for Pollux</span></a></p>
+     </div>
+     <div class="card__side">
+      <dl class="io"><div><dt>In</dt><dd>Ultrasonic, IMU</dd></div><div><dt>Runs</dt><dd>ROS 2, reinforcement learning (PPO)</dd></div><div><dt>On</dt><dd>Raspberry Pi 4B</dd></div><div><dt>Out</dt><dd>UV-C disinfection</dd></div></dl>
+      <p class="meta">Senior design team, 2024 to 2025.</p>
+      <p class="btns"><a class="btn" href="https://github.com/nhathout/pollux-AMR" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-github"/></svg><span>Code<span class="vh"> for Pollux</span></span></a><a class="btn js-only" href="#try-pollux"><svg aria-hidden="true" class="i"><use href="#i-play"/></svg><span>Try the simulation</span></a></p>
      </div>
     </article>
 
-    <div class="projects projects--two">
-     <article class="project">
+    <div class="block sim js-only" data-in="0.62" data-node="" data-out="0.16" id="try-pollux">
+     <header class="block__bar"><i class="lamp"></i><h3>Try it: cover the table</h3><p class="flag">Illustration, not the real robot</p></header>
+     <div class="sim__stage" id="simStage">
+      <canvas aria-label="Top-down drawing of a small round robot covering a table. Its range rays stop at obstacles and it turns at the table edge." id="simCanvas" role="img"></canvas>
+      <div class="sim__things" id="simThings"></div>
+     </div>
+     <div class="sim__side">
+      <p class="sim__cover"><b id="simPct">0%</b> of the table covered</p>
+      <div class="sim__bar"><i id="simBar"></i></div>
+      <p class="sim__now"><span>Now</span> <b id="simNow">Starting</b></p>
+      <p class="sim__help">Drag the cups and boxes into its way. Tap the table to add one.</p>
+      <div class="btns">
+       <button class="btn" id="simPlay" type="button"><svg aria-hidden="true" class="i"><use href="#i-pause"/></svg><svg aria-hidden="true" class="i"><use href="#i-play"/></svg><span>Pause</span></button>
+       <button class="btn" id="simAdd" type="button"><svg aria-hidden="true" class="i"><use href="#i-plus"/></svg><span>Add obstacle</span></button>
+       <button aria-pressed="false" class="btn" id="simFast" type="button"><svg aria-hidden="true" class="i"><use href="#i-fast"/></svg><span>Faster</span></button>
+       <button class="btn" id="simReset" type="button"><svg aria-hidden="true" class="i"><use href="#i-reset"/></svg><span>Restart</span></button>
+      </div>
+      <p class="sim__note">Drawn for this page. The real Pollux uses a trained PPO policy with ultrasonic and IMU sensing. This one follows simple hand-written rules.</p>
+     </div>
+    </div>
+
+    <div class="row row--2">
+     <article class="block card" data-in="0.24" data-node="" data-out="0.5" id="trashformerpro">
+      <header class="block__bar"><i class="lamp"></i><h3>TrashformerPro</h3><ul class="tags" aria-label="Uses"><li class="c-see">See</li><li class="c-learn">Learn</li><li class="c-build">Build</li></ul></header>
       <div class="clip">
        <video aria-label="TrashformerPro detecting an item in its web app, next to the red and blue bins" data-src="assets/opt/trashpro-crop.mp4" loop="" muted="" playsinline="" poster="assets/opt/trashpro-crop-poster.webp" preload="none"></video>
-       <button class="clip__btn" data-name="TrashformerPro" hidden="" type="button"></button>
+       <button class="clip__btn" data-name="TrashformerPro" hidden="" type="button"><svg aria-hidden="true" class="i"><use href="#i-pause"/></svg><svg aria-hidden="true" class="i"><use href="#i-play"/></svg></button>
       </div>
-      <div class="project__copy">
-       <h3>TrashformerPro</h3>
-       <p class="project__what">A low-cost smart bin that sorts waste into four categories, with 95.3% test accuracy after fine-tuning on the device.</p>
+      <div class="card__copy">
+       <p class="what">A low-cost smart bin that sorts waste into four categories.</p>
+       <div class="figs"><p><b><span data-count="95.3">95.3</span>%</b> test accuracy after fine-tuning on the device</p></div>
        <p>MobileNetV3-Large runs on a Raspberry Pi 5 with an upward-facing camera and only classifies when it is confident. Results show up in a web app, on LEDs, and in the logs.</p>
-       <p class="stack">Raspberry Pi 5, MobileNetV3, Python. Solo, 2026.</p>
-       <p class="links"><a href="assets/files/TrashformerPro_finalreport.pdf" rel="noopener" target="_blank">Report<span class="vh"> for TrashformerPro</span></a> <a href="https://github.com/nhathout/TrashformerPro" rel="noopener" target="_blank">Code<span class="vh"> for TrashformerPro</span></a></p>
+       <dl class="io"><div><dt>In</dt><dd>Upward-facing camera</dd></div><div><dt>Runs</dt><dd>MobileNetV3, Python</dd></div><div><dt>On</dt><dd>Raspberry Pi 5</dd></div><div><dt>Out</dt><dd>Web app, LEDs, logs</dd></div></dl>
+       <p class="meta">Solo, 2026.</p>
+       <p class="btns"><a class="btn" href="assets/files/TrashformerPro_finalreport.pdf" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-file"/></svg><span>Report<span class="vh"> for TrashformerPro</span></span></a><a class="btn" href="https://github.com/nhathout/TrashformerPro" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-github"/></svg><span>Code<span class="vh"> for TrashformerPro</span></span></a></p>
       </div>
      </article>
 
-     <article class="project">
+     <article class="block card" data-in="0.3" data-node="" data-out="0.72" id="trashformer">
+      <header class="block__bar"><i class="lamp"></i><h3>Trashformer</h3><ul class="tags" aria-label="Uses"><li class="c-see">See</li><li class="c-learn">Learn</li><li class="c-plan">Plan</li><li class="c-build">Build</li></ul></header>
       <div class="clip">
        <video aria-label="Photos of Trashformer: the arm and its gripper, the camera rig over fruit and a spoon, the detections, and the planned sorting paths" data-src="assets/opt/trashformer-tour.mp4" loop="" muted="" playsinline="" poster="assets/opt/trashformer-tour-poster.webp" preload="none"></video>
-       <button class="clip__btn" data-name="Trashformer" hidden="" type="button"></button>
+       <button class="clip__btn" data-name="Trashformer" hidden="" type="button"><svg aria-hidden="true" class="i"><use href="#i-pause"/></svg><svg aria-hidden="true" class="i"><use href="#i-play"/></svg></button>
       </div>
-      <div class="project__copy">
-       <h3>Trashformer</h3>
-       <p class="project__what">An open-source, 3D-printed arm that sees waste on a tray and plans how to sort it.</p>
+      <div class="card__copy">
+       <p class="what">An open-source, 3D-printed arm that sees waste on a tray and plans how to sort it.</p>
        <p>I built the real-time perception pipeline: YOLOv8 detections are mapped to four bins (organic, paper, plastics, landfill) and streamed as per-frame JSON for the arm's control.</p>
-       <p class="stack">YOLOv8, motion planning, 3D printing. Team of four, 2025.</p>
-       <p class="links"><a href="assets/files/EK505_Transformer_Final_Report__2_.pdf" rel="noopener" target="_blank">Report<span class="vh"> for Trashformer</span></a> <a href="https://github.com/nhathout/trashformer" rel="noopener" target="_blank">Code<span class="vh"> for Trashformer</span></a></p>
+       <dl class="io"><div><dt>In</dt><dd>Waste on a tray</dd></div><div><dt>Runs</dt><dd>YOLOv8, motion planning</dd></div><div><dt>On</dt><dd>3D-printed arm</dd></div><div><dt>Out</dt><dd>Per-frame JSON</dd></div></dl>
+       <p class="meta">Team of four, 2025.</p>
+       <p class="btns"><a class="btn" href="assets/files/EK505_Transformer_Final_Report__2_.pdf" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-file"/></svg><span>Report<span class="vh"> for Trashformer</span></span></a><a class="btn" href="https://github.com/nhathout/trashformer" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-github"/></svg><span>Code<span class="vh"> for Trashformer</span></span></a></p>
       </div>
      </article>
     </div>
 
-    <div class="projects projects--three">
-     <article class="project">
+    <div class="row row--3">
+     <article class="block card" data-in="0.5" data-node="" data-out="0.5" id="pixelpose">
+      <header class="block__bar"><i class="lamp"></i><h3>PixelPose</h3><ul class="tags" aria-label="Uses"><li class="c-see">See</li><li class="c-learn">Learn</li></ul></header>
       <div class="clip">
        <video aria-label="PixelPose results: a photo of King's College and one of a chess table, each followed by the predicted camera positions" data-src="assets/opt/pixelpose-tour.mp4" loop="" muted="" playsinline="" poster="assets/opt/pixelpose-tour-poster.webp" preload="none"></video>
-       <button class="clip__btn" data-name="PixelPose" hidden="" type="button"></button>
+       <button class="clip__btn" data-name="PixelPose" hidden="" type="button"><svg aria-hidden="true" class="i"><use href="#i-pause"/></svg><svg aria-hidden="true" class="i"><use href="#i-play"/></svg></button>
       </div>
-      <div class="project__copy">
-       <h3>PixelPose</h3>
-       <p class="project__what">Working out where a camera was from a single photo. We compared CNN, ViT, and DINO models: transformer features suited large outdoor scenes, CNNs suited small indoor ones.</p>
-       <p class="stack">PyTorch, ViT / DINO, Grad-CAM. Team of five, 2026.</p>
-       <p class="links"><a href="assets/files/IVC_Final-1.pdf" rel="noopener" target="_blank">Report<span class="vh"> for PixelPose</span></a></p>
-      </div>
-     </article>
-
-     <article class="project">
-      <div class="shot"><img alt="Two small PIRA robots driving on a lab floor marked with blue tape" decoding="async" height="1000" loading="lazy" src="assets/opt/pira.webp" width="1000"/></div>
-      <div class="project__copy">
-       <h3>PIRA</h3>
-       <p class="project__what">Small indoor robots that follow waypoints on their own with OptiTrack positioning, or drive by keyboard. One server coordinates them and feeds a live map.</p>
-       <p class="stack">ESP32 firmware in C, RTOS, OptiTrack, Node.js. 2024.</p>
-       <p class="links"><a href="https://github.com/nhathout/PIRA" rel="noopener" target="_blank">Code<span class="vh"> for PIRA</span></a></p>
+      <div class="card__copy">
+       <p class="what">Working out where a camera was from a single photo.</p>
+       <p>We compared CNN, ViT, and DINO models: transformer features suited large outdoor scenes, CNNs suited small indoor ones.</p>
+       <dl class="io"><div><dt>In</dt><dd>A single photo</dd></div><div><dt>Runs</dt><dd>PyTorch, ViT / DINO, Grad-CAM</dd></div><div><dt>Out</dt><dd>Camera position</dd></div></dl>
+       <p class="meta">Team of five, 2026.</p>
+       <p class="btns"><a class="btn" href="assets/files/IVC_Final-1.pdf" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-file"/></svg><span>Report<span class="vh"> for PixelPose</span></span></a></p>
       </div>
      </article>
 
-     <article class="project">
+     <article class="block card" data-in="0.5" data-node="" data-out="0.5" id="pira">
+      <header class="block__bar"><i class="lamp"></i><h3>PIRA</h3><ul class="tags" aria-label="Uses"><li class="c-plan">Plan</li><li class="c-build">Build</li></ul></header>
+      <div class="clip"><img alt="Two small PIRA robots driving on a lab floor marked with blue tape" decoding="async" height="1000" loading="lazy" src="assets/opt/pira.webp" width="1000"/></div>
+      <div class="card__copy">
+       <p class="what">Small indoor robots that follow waypoints on their own with OptiTrack positioning, or drive by keyboard.</p>
+       <p>One server coordinates them and feeds a live map.</p>
+       <dl class="io"><div><dt>In</dt><dd>OptiTrack, keyboard</dd></div><div><dt>Runs</dt><dd>Firmware in C, RTOS, Node.js</dd></div><div><dt>On</dt><dd>ESP32</dd></div><div><dt>Out</dt><dd>Live map</dd></div></dl>
+       <p class="meta">2024.</p>
+       <p class="btns"><a class="btn" href="https://github.com/nhathout/PIRA" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-github"/></svg><span>Code<span class="vh"> for PIRA</span></span></a></p>
+      </div>
+     </article>
+
+     <article class="block card" data-in="0.5" data-node="" data-out="0.6" id="tiltgolf">
+      <header class="block__bar"><i class="lamp"></i><h3>TiltGolf</h3><ul class="tags" aria-label="Uses"><li class="c-see">See</li><li class="c-build">Build</li></ul></header>
       <div class="clip clip--top">
        <video aria-label="TiltGolf being played by tilting the handheld green case" data-src="assets/opt/tiltgolf-crop.mp4" loop="" muted="" playsinline="" poster="assets/opt/tiltgolf-crop-poster.webp" preload="none"></video>
-       <button class="clip__btn" data-name="TiltGolf" hidden="" type="button"></button>
+       <button class="clip__btn" data-name="TiltGolf" hidden="" type="button"><svg aria-hidden="true" class="i"><use href="#i-pause"/></svg><svg aria-hidden="true" class="i"><use href="#i-play"/></svg></button>
       </div>
-      <div class="project__copy">
-       <h3>TiltGolf</h3>
-       <p class="project__what">A handheld mini golf game you play by tilting it. I wrote the Linux kernel driver that streams filtered tilt angles to the game.</p>
-       <p class="stack">BeagleBone Black, C, Qt, Box2D. 2025.</p>
-       <p class="links"><a href="https://github.com/nhathout/TiltGolf/blob/main/tiltgolf-final-report.pdf" rel="noopener" target="_blank">Report<span class="vh"> for TiltGolf</span></a> <a href="https://github.com/nhathout/TiltGolf" rel="noopener" target="_blank">Code<span class="vh"> for TiltGolf</span></a></p>
-      </div>
-     </article>
-    </div>
-   </section>
-
-   <!-- PRODUCTS
-        One <article class="product"> per product. A second one sits beside the first by itself. -->
-   <section class="block s-wrap" id="products">
-    <h2>What I'm building now</h2>
-    <div class="products">
-     <article class="product" id="featured-bros2">
-      <img alt="" class="product__mark" height="64" src="assets/opt/bros2/mark.svg" width="64"/>
-      <div class="product__copy">
-       <h3>BROS2</h3>
-       <p class="project__what">A visual builder for ROS 2.</p>
-       <p>Build robot software by connecting blocks: every block is a real ROS 2 node and every wire is a real topic. It started as a class project that won Best Project in BU's EC601 (Fall 2025), and I'm rebuilding it from the ground up into a real product.</p>
-       <p class="links"><a href="mailto:nhathout@bu.edu?subject=BROS2%20early%20access">Get notified about early access</a></p>
+      <div class="card__copy">
+       <p class="what">A handheld mini golf game you play by tilting it.</p>
+       <p>I wrote the Linux kernel driver that streams filtered tilt angles to the game.</p>
+       <dl class="io"><div><dt>In</dt><dd>Tilt</dd></div><div><dt>Runs</dt><dd>C, Qt, Box2D</dd></div><div><dt>On</dt><dd>BeagleBone Black</dd></div><div><dt>Out</dt><dd>Filtered tilt angles</dd></div></dl>
+       <p class="meta">2025.</p>
+       <p class="btns"><a class="btn" href="https://github.com/nhathout/TiltGolf/blob/main/tiltgolf-final-report.pdf" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-file"/></svg><span>Report<span class="vh"> for TiltGolf</span></span></a><a class="btn" href="https://github.com/nhathout/TiltGolf" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-github"/></svg><span>Code<span class="vh"> for TiltGolf</span></span></a></p>
       </div>
      </article>
     </div>
    </section>
 
-   <!-- EXPERIENCE + EDUCATION -->
-   <section class="block s-wrap" id="experience">
-    <h2>Experience</h2>
-    <ol class="roles">
-     <li class="role">
+   <!-- PRODUCTS -->
+   <section class="sec wrap" id="products">
+    <h2><i class="port" data-node=""></i>What I'm building now</h2>
+    <article class="block bros" data-in="0.1" data-node="" data-out="0.86" id="featured-bros2">
+     <div class="bros__copy">
+      <img alt="" height="60" src="assets/opt/bros2/mark.svg" width="60"/>
+      <h3>BROS2</h3>
+      <p class="what">A visual builder for ROS 2.</p>
+      <p>Build robot software by connecting blocks: every block is a real ROS 2 node and every wire is a real topic. It started as a class project that won Best Project in BU's EC601 (Fall 2025), and I'm rebuilding it from the ground up into a real product.</p>
+      <p class="btns"><a class="btn" href="mailto:nhathout@bu.edu?subject=BROS2%20early%20access"><svg aria-hidden="true" class="i"><use href="#i-mail"/></svg><span>Get notified about early access</span></a></p>
+     </div>
+     <div class="plug js-only" id="plug">
+      <canvas aria-hidden="true" id="plugCanvas"></canvas>
+      <div class="plug__node plug__node--a" id="plugA"><b>Block</b><small>a ROS 2 node</small></div>
+      <div class="plug__node plug__node--b" id="plugB"><b>Block</b><small>a ROS 2 node</small></div>
+      <p class="plug__topic" id="plugTopic">Wire: a topic</p>
+      <span aria-hidden="true" class="plug__end" id="plugEnd"></span>
+      <div class="plug__foot"><button class="btn btn--s" id="plugBtn" type="button"><svg aria-hidden="true" class="i"><use href="#i-plug"/></svg><span>Connect the wire</span></button><p>The idea, drawn for this page. Not the app.</p></div>
+     </div>
+    </article>
+   </section>
+
+   <!-- EXPERIENCE + EDUCATION
+        In the chart, --a is the start in months since January 2020 and --n the length in months. -->
+   <section class="sec wrap" id="experience">
+    <h2><i class="port" data-node=""></i>Experience</h2>
+    <div class="xp">
+     <div class="xp__chart">
+      <ol aria-label="Roles on a timeline from 2020 to 2026" class="runs" id="runs"><li><a class="run" href="#role-thesis" style="--a:77;--n:7"><span class="run__name">Universal Robots <small>North Reading</small></span><i></i></a></li><li><a class="run run--open" href="#role-umg" style="--a:65;--n:19"><span class="run__name">UMG Technologies <small>Danvers</small></span><i></i></a></li><li><a class="run" href="#role-odense" style="--a:52;--n:4"><span class="run__name">Universal Robots <small>Odense</small></span><i></i></a></li><li><a class="run" href="#role-apprentice" style="--a:46;--n:3"><span class="run__name">Universal Robots <small>Boston</small></span><i></i></a></li><li><a class="run" href="#role-ta" style="--a:36;--n:5"><span class="run__name">Boston University <small>Teaching</small></span><i></i></a></li><li><a class="run" href="#role-gripls" style="--a:4;--n:32"><span class="run__name">GriplS <small>Founder</small></span><i></i></a></li><li aria-hidden="true" class="playhead" id="playhead"></li></ol>
+      <p aria-hidden="true" class="years"><span style="--a:0">2020</span><span style="--a:12">2021</span><span style="--a:24">2022</span><span style="--a:36">2023</span><span style="--a:48">2024</span><span style="--a:60">2025</span><span style="--a:72">2026</span></p>
+     </div>
+     <ol class="roles">
+     <li class="role" id="role-thesis">
+      <i class="port" data-node=""></i>
       <p class="role__when">Jun 2026 – Dec 2026</p>
-      <img alt="" class="role__logo" height="44" loading="lazy" src="assets/opt/ur_logo.webp" width="44"/>
-      <div class="role__copy">
-       <h3>AI Engineer Intern, M.S. thesis</h3>
-       <p class="role__org">Universal Robots, North Reading, MA</p>
-       <ul>
+      <div class="role__head"><img alt="" height="44" loading="lazy" src="assets/opt/ur_logo.webp" width="44"/><div><h3>AI Engineer Intern, M.S. thesis</h3><p class="org">Universal Robots, North Reading, MA</p></div></div>
+      <ul>
         <li>Conducted my M.S. thesis research in an industry R&amp;D setting, applying learned policies to real robotic manipulation.</li>
         <li>Developed robotics software and ran model experimentation, evaluation, and integration on physical UR systems.</li>
         <li>Focused on safe, adaptable physical interaction through robot learning, perception, and autonomy.</li>
-       </ul>
+      </ul>
        <p class="role__note">The thesis title, summary, and visuals will be added here once it is published.</p>
-      </div>
      </li>
-     <li class="role">
+     <li class="role" id="role-umg">
+      <i class="port" data-node=""></i>
       <p class="role__when">Jun 2025 – Present</p>
-      <img alt="" class="role__logo" height="44" loading="lazy" src="assets/opt/UMGT_logo_sqr.webp" width="44"/>
-      <div class="role__copy">
-       <h3>Lead Software Engineer, part-time</h3>
-       <p class="role__org">UMG Technologies, Inc., Danvers, MA</p>
-       <ul>
+      <div class="role__head"><img alt="" height="44" loading="lazy" src="assets/opt/UMGT_logo_sqr.webp" width="44"/><div><h3>Lead Software Engineer, part-time</h3><p class="org">UMG Technologies, Inc., Danvers, MA</p></div></div>
+      <ul>
         <li>Modernizing a legacy C# industrial-automation platform into a maintainable 64-bit codebase.</li>
         <li>Moved engineering onto GitHub with structured releases and protected branches, which sped up production debugging under tight customer deadlines.</li>
         <li>Revamped the operator interface to reduce mistakes and speed up common workflows.</li>
         <li>Designed, built, and deployed <a href="https://www.umgtinc.com/" rel="noopener" target="_blank">umgtinc.com</a> on my own: over 30 pages, plus a portal where customers register machines and download software.</li>
-       </ul>
-      </div>
+      </ul>
      </li>
-     <li class="role">
+     <li class="role" id="role-odense">
+      <i class="port" data-node=""></i>
       <p class="role__when">May 2024 – Aug 2024</p>
-      <img alt="" class="role__logo" height="44" loading="lazy" src="assets/opt/ur_logo.webp" width="44"/>
-      <div class="role__copy">
-       <h3>Research &amp; Development Intern, Innovation Lab</h3>
-       <p class="role__org">Universal Robots, Odense, Denmark</p>
-       <ul>
+      <div class="role__head"><img alt="" height="44" loading="lazy" src="assets/opt/ur_logo.webp" width="44"/><div><h3>Research &amp; Development Intern, Innovation Lab</h3><p class="org">Universal Robots, Odense, Denmark</p></div></div>
+      <ul>
         <li>Led a computer vision project integrating depth-sensing cameras into collaborative robot workflows, and delivered a final live demo.</li>
         <li>Built real-time, containerized robotics software with ROS 2, C++, Python, Docker, and NVIDIA's Nvblox and cuVSLAM.</li>
-       </ul>
-      </div>
+      </ul>
      </li>
-     <li class="role">
+     <li class="role" id="role-apprentice">
+      <i class="port" data-node=""></i>
       <p class="role__when">Nov 2023 – Jan 2024</p>
-      <img alt="" class="role__logo" height="44" loading="lazy" src="assets/opt/ur_logo.webp" width="44"/>
-      <div class="role__copy">
-       <h3>Apprentice</h3>
-       <p class="role__org">Universal Robots, Boston, MA</p>
-       <ul>
+      <div class="role__head"><img alt="" height="44" loading="lazy" src="assets/opt/ur_logo.webp" width="44"/><div><h3>Apprentice</h3><p class="org">Universal Robots, Boston, MA</p></div></div>
+      <ul>
         <li>Set up and evaluated an NVIDIA Jetson Orin, prototyping on-device AI workflows for collaborative robots.</li>
         <li>Integrated a ZED 2 stereo depth camera, with early exposure to URScript, PolyScope X, and MiR workflows.</li>
-       </ul>
-      </div>
+      </ul>
      </li>
-     <li class="role">
+     <li class="role" id="role-ta">
+      <i class="port" data-node=""></i>
       <p class="role__when">Jan 2023 – May 2023</p>
-      <img alt="" class="role__logo" height="44" loading="lazy" src="assets/opt/bu_logo.webp" width="44"/>
-      <div class="role__copy">
-       <h3>Teaching Assistant</h3>
-       <p class="role__org">Boston University College of Engineering</p>
-       <ul>
+      <div class="role__head"><img alt="" height="44" loading="lazy" src="assets/opt/bu_logo.webp" width="44"/><div><h3>Teaching Assistant</h3><p class="org">Boston University College of Engineering</p></div></div>
+      <ul>
         <li>Held two weekly office hours for EK131, Intro to Engineering, and built and maintained the lab's 3D printers.</li>
-       </ul>
-      </div>
+      </ul>
      </li>
-     <li class="role">
+     <li class="role" id="role-gripls">
+      <i class="port" data-node=""></i>
       <p class="role__when">May 2020 – Dec 2022</p>
-      <img alt="" class="role__logo" height="44" loading="lazy" src="assets/opt/gripls_logo.webp" width="44"/>
-      <div class="role__copy">
-       <h3>Founder &amp; Designer</h3>
-       <p class="role__org">GriplS, Charlotte, NC</p>
-       <ul>
+      <div class="role__head"><img alt="" height="44" loading="lazy" src="assets/opt/gripls_logo.webp" width="44"/><div><h3>Founder &amp; Designer</h3><p class="org">GriplS, Charlotte, NC</p></div></div>
+      <ul>
         <li>Designed grip bands for several sports, sold them in local sporting goods stores, and gave half the profits to charity.</li>
-       </ul>
-      </div>
+      </ul>
      </li>
-    </ol>
-
-    <div class="pair">
-     <div id="education">
+     </ol>
+    </div>
+    <div class="row row--2 row--text">
+     <div class="block text" data-in="0.12" data-node="" data-out="0.5" id="education">
       <h2>Education</h2>
-      <div class="entry">
-       <h3>M.S. in Robotics &amp; Autonomous Systems</h3>
-       <p class="role__org">Boston University, Jan 2027</p>
-       <p>GPA 3.88 / 4.00. Thesis defended in December 2026. Courses include robot learning, vision and motion planning for robots, image and video computing, and embedded systems.</p>
-      </div>
-      <div class="entry">
-       <h3>B.S. in Computer Engineering</h3>
-       <p class="role__org">Boston University, May 2025</p>
-       <p>Machine learning concentration. GPA 3.73 / 4.00, cum laude.</p>
-      </div>
+      <h3>M.S. in Robotics &amp; Autonomous Systems</h3>
+      <p class="org">Boston University, Jan 2027</p>
+      <p>GPA 3.88 / 4.00. Thesis defended in December 2026. Courses include robot learning, vision and motion planning for robots, image and video computing, and embedded systems.</p>
+      <h3>B.S. in Computer Engineering</h3>
+      <p class="org">Boston University, May 2025</p>
+      <p>Machine learning concentration. GPA 3.73 / 4.00, cum laude.</p>
      </div>
-     <div id="awards">
+     <div class="block text" data-in="0.3" data-node="" data-out="0.7" id="awards">
       <h2>Awards</h2>
-      <div class="entry">
-       <h3>Best Project, BU EC601</h3>
-       <p>Fall 2025, for BROS2.</p>
-      </div>
-      <div class="entry">
-       <h3>Dean's List, five semesters</h3>
-       <p>Boston University College of Engineering.</p>
-      </div>
-      <div class="entry">
-       <h3>Hood Hargett Scholar</h3>
-       <p>For work across athletics, academics, and community. <a href="https://drive.google.com/file/d/1ibeBpTvYqFsws_GK_nGrChah0Xk3k5Me/view?usp=sharing" rel="noopener" target="_blank">Watch the speech</a></p>
-      </div>
-      <p class="entry entry--plain">Student member of IEEE, Robotics &amp; Automation.</p>
+      <h3>Best Project, BU EC601</h3>
+      <p>Fall 2025, for BROS2.</p>
+      <h3>Dean's List, five semesters</h3>
+      <p>Boston University College of Engineering.</p>
+      <h3>Hood Hargett Scholar</h3>
+      <p>For work across athletics, academics, and community.</p>
+      <p class="btns"><a class="btn btn--s" href="https://drive.google.com/file/d/1ibeBpTvYqFsws_GK_nGrChah0Xk3k5Me/view?usp=sharing" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-play"/></svg><span>Watch the speech</span></a></p>
+      <p class="text__last">Student member of IEEE, Robotics &amp; Automation.</p>
      </div>
     </div>
    </section>
 
-   <!-- SKILLS -->
-   <section class="block s-wrap" id="skills">
-    <h2>Skills</h2>
-    <dl class="skills">
-     <div><dt>Robotics</dt><dd>ROS 2, ROS, UR5e and UR10e arms, NVIDIA Isaac Sim, Nvblox, cuVSLAM, RealSense, Orbbec, and ZED 2 depth cameras</dd></div>
-     <div><dt>Learning &amp; perception</dt><dd>PyTorch, TensorFlow, OpenCV, reinforcement learning (PPO), YOLOv8, MobileNetV3, ViT / DINO, visual SLAM</dd></div>
-     <div><dt>Embedded &amp; hardware</dt><dd>NVIDIA Jetson, Raspberry Pi, BeagleBone Black, ESP32, Arduino, Onshape, 3D printing</dd></div>
-     <div><dt>Languages &amp; tools</dt><dd>Python, C++, C, C#, TypeScript, JavaScript, Java, MATLAB / Simulink, SQL, Linux, Docker, Git, GitHub Actions, pytest</dd></div>
-    </dl>
+   <!-- SKILLS: data-use lists the parts of this page that name the skill; the others are plain labels -->
+   <section class="sec wrap" id="skills">
+    <h2><i class="port" data-node=""></i>Skills</h2>
+    <p class="sec__lede js-only">Pick a skill to see where this page uses it.</p>
+    <div class="sk block" data-in="0.3" data-node="" data-out="0.12" id="skillGraph">
+     <canvas aria-hidden="true" id="skillCanvas"></canvas>
+     <div class="sk__groups">
+      <div class="c-build"><h3>Robotics</h3><ul><li><button aria-pressed="false" class="chip" data-use="pollux odense bros2" type="button">ROS 2</button></li><li><span class="chip chip--plain">ROS</span></li><li><span class="chip chip--plain">UR5e and UR10e arms</span></li><li><span class="chip chip--plain">NVIDIA Isaac Sim</span></li><li><button aria-pressed="false" class="chip" data-use="odense" type="button">Nvblox</button></li><li><button aria-pressed="false" class="chip" data-use="odense" type="button">cuVSLAM</button></li><li><span class="chip chip--plain">RealSense depth camera</span></li><li><span class="chip chip--plain">Orbbec depth camera</span></li><li><button aria-pressed="false" class="chip" data-use="apprentice" type="button">ZED 2 depth camera</button></li></ul></div>
+      <div class="c-learn"><h3>Learning &amp; perception</h3><ul><li><button aria-pressed="false" class="chip" data-use="pixelpose" type="button">PyTorch</button></li><li><span class="chip chip--plain">TensorFlow</span></li><li><span class="chip chip--plain">OpenCV</span></li><li><button aria-pressed="false" class="chip" data-use="pollux tux" type="button">Reinforcement learning (PPO)</button></li><li><button aria-pressed="false" class="chip" data-use="trashformer" type="button">YOLOv8</button></li><li><button aria-pressed="false" class="chip" data-use="trashformerpro" type="button">MobileNetV3</button></li><li><button aria-pressed="false" class="chip" data-use="pixelpose" type="button">ViT / DINO</button></li><li><button aria-pressed="false" class="chip" data-use="odense" type="button">Visual SLAM</button></li></ul></div>
+      <div class="c-plan"><h3>Embedded &amp; hardware</h3><ul><li><button aria-pressed="false" class="chip" data-use="apprentice" type="button">NVIDIA Jetson</button></li><li><button aria-pressed="false" class="chip" data-use="pollux trashformerpro" type="button">Raspberry Pi</button></li><li><button aria-pressed="false" class="chip" data-use="tiltgolf" type="button">BeagleBone Black</button></li><li><button aria-pressed="false" class="chip" data-use="pira pill" type="button">ESP32</button></li><li><span class="chip chip--plain">Arduino</span></li><li><span class="chip chip--plain">Onshape</span></li><li><button aria-pressed="false" class="chip" data-use="trashformer ta" type="button">3D printing</button></li></ul></div>
+      <div class="c-see"><h3>Languages &amp; tools</h3><ul><li><button aria-pressed="false" class="chip" data-use="trashformerpro odense" type="button">Python</button></li><li><button aria-pressed="false" class="chip" data-use="odense huffman" type="button">C++</button></li><li><button aria-pressed="false" class="chip" data-use="pira tiltgolf" type="button">C</button></li><li><button aria-pressed="false" class="chip" data-use="umg" type="button">C#</button></li><li><span class="chip chip--plain">TypeScript</span></li><li><button aria-pressed="false" class="chip" data-use="umgsite site" type="button">JavaScript</button></li><li><span class="chip chip--plain">Java</span></li><li><span class="chip chip--plain">MATLAB / Simulink</span></li><li><button aria-pressed="false" class="chip" data-use="chatsheets" type="button">SQL</button></li><li><button aria-pressed="false" class="chip" data-use="tiltgolf" type="button">Linux</button></li><li><button aria-pressed="false" class="chip" data-use="odense" type="button">Docker</button></li><li><button aria-pressed="false" class="chip" data-use="umg" type="button">Git</button></li><li><span class="chip chip--plain">GitHub Actions</span></li><li><span class="chip chip--plain">pytest</span></li></ul></div>
+     </div>
+     <div class="sk__uses">
+      <p class="sk__say" id="skillSay">Where it shows up</p>
+      <ul><li><a data-key="pollux" href="#pollux">Pollux <small>Project</small></a></li><li><a data-key="trashformerpro" href="#trashformerpro">TrashformerPro <small>Project</small></a></li><li><a data-key="trashformer" href="#trashformer">Trashformer <small>Project</small></a></li><li><a data-key="pixelpose" href="#pixelpose">PixelPose <small>Project</small></a></li><li><a data-key="pira" href="#pira">PIRA <small>Project</small></a></li><li><a data-key="tiltgolf" href="#tiltgolf">TiltGolf <small>Project</small></a></li><li><a data-key="bros2" href="#featured-bros2">BROS2 <small>Product</small></a></li><li><a data-key="odense" href="#role-odense">Universal Robots, Odense <small>Role</small></a></li><li><a data-key="apprentice" href="#role-apprentice">Universal Robots, Boston <small>Role</small></a></li><li><a data-key="umg" href="#role-umg">UMG Technologies <small>Role</small></a></li><li><a data-key="ta" href="#role-ta">Boston University <small>Role</small></a></li><li><a data-key="umgsite" href="#p-umgsite">UMG website <small>Project</small></a></li><li><a data-key="tux" href="#p-supertuxsmart">SuperTuxSmart <small>Project</small></a></li><li><a data-key="chatsheets" href="#p-chatsheets">ChatSheets AI <small>Project</small></a></li><li><a data-key="pill" href="#p-smartpill">SmartPill <small>Project</small></a></li><li><a data-key="huffman" href="#p-huffman">Huffman coder <small>Project</small></a></li><li><a data-key="site" href="#p-site">This site <small>Project</small></a></li></ul>
+     </div>
+    </div>
    </section>
 
    <!-- MORE PROJECTS: plain rows. New ones go on top; the older ones sit in the <details>. -->
-   <section class="block s-wrap" id="more-projects">
-    <h2>Software and other projects</h2>
-    <ul class="rows">
-     <li><h3>UMG Technologies website</h3><p>The company site, built solo: over 30 pages in plain HTML, CSS, and JavaScript, with customer accounts and one-time software downloads on AWS Amplify. The code is private.</p><p class="links"><a href="https://www.umgtinc.com/" rel="noopener" target="_blank">Visit<span class="vh"> the UMG Technologies website</span></a></p></li>
-     <li><h3>Sunny</h3><p>A crew of AI agents that runs on my PC on a schedule, mostly on local models. Each does one job and files a report, and nothing reaches the outside world without my approval. Backed by over 1,400 tests. Private.</p></li>
-     <li><h3>ChatSheets AI</h3><p>A command-line tool that loads any CSV into SQLite and turns plain-language questions into SQL.</p><p class="links"><a href="https://github.com/nhathout/ChatSheetsAI" rel="noopener" target="_blank">Code<span class="vh"> for ChatSheets AI</span></a></p></li>
-     <li><h3>SuperTuxSmart</h3><p>Reinforcement learning for kart racing: distance-based reward shaping raised lap completion to 99%.</p><p class="links"><a href="https://github.com/nhathout/EC418-Final-Project/blob/main/FinalReport.pdf" rel="noopener" target="_blank">Report<span class="vh"> for SuperTuxSmart</span></a> <a href="https://github.com/nhathout/EC418-Final-Project" rel="noopener" target="_blank">Code<span class="vh"> for SuperTuxSmart</span></a></p></li>
-     <li><h3>Attention tracker</h3><p>Meta's Detectron2 reworked to track whether people are paying attention, with COCO instance segmentation and custom training.</p><p class="links"><a href="https://github.com/nhathout/AreYoutTrieulyPayingAttentionOrJustJoshingNoahmNotButHilarioIsNET" rel="noopener" target="_blank">Code<span class="vh"> for the attention tracker</span></a></p></li>
-     <li><h3>elect-A-leader</h3><p>A distributed, fault-tolerant e-voting system with infrared key fobs and leader election.</p><p class="links"><a href="https://github.com/nhathout/elect-A-leader" rel="noopener" target="_blank">Code<span class="vh"> for elect-A-leader</span></a></p></li>
-    </ul>
-    <details class="more">
-     <summary>Show 8 older and smaller projects</summary>
+   <section class="sec wrap" id="more-projects">
+    <h2><i class="port" data-node=""></i>Software and other projects</h2>
+    <div class="block more" data-in="0.2" data-node="" data-out="0.9">
      <ul class="rows">
-      <li><h3>FitCat</h3><p>Smart cat collars that report activity over LoRa to a cloud dashboard.</p><p class="links"><a href="https://github.com/nhathout/Fit-Cat" rel="noopener" target="_blank">Code<span class="vh"> for FitCat</span></a></p></li>
-      <li><h3>SmartPill</h3><p>A proof-of-concept ingestible ESP32 sensor, tested along a simulated digestive tract.</p><p class="links"><a href="https://github.com/nhathout/SmartPill-Ingestible-Sensor" rel="noopener" target="_blank">Code<span class="vh"> for SmartPill</span></a></p></li>
-      <li><h3>Smart Home API</h3><p>A FastAPI service for homes, rooms, and devices, with over 100 automated tests and 95% coverage.</p><p class="links"><a href="https://github.com/nhathout/smart-home-api" rel="noopener" target="_blank">Code<span class="vh"> for Smart Home API</span></a></p></li>
-      <li><h3>PyP2PChat</h3><p>Encrypted peer-to-peer terminal chat where every node is both client and server.</p><p class="links"><a href="https://github.com/nhathout/PyP2PChat" rel="noopener" target="_blank">Code<span class="vh"> for PyP2PChat</span></a></p></li>
-      <li><h3>Huffman code generator</h3><p>A C++ encoder and decoder built on Huffman trees and priority queues.</p><p class="links"><a href="https://github.com/nhathout/AppliedAlgorithms/tree/main/huffman-code-generator" rel="noopener" target="_blank">Code<span class="vh"> for the Huffman code generator</span></a></p></li>
-      <li><h3>Vol. 1, an editorial portfolio</h3><p>A magazine-style site for a Northeastern business and AI-governance student.</p><p class="links"><a href="https://nhathout.github.io/shunyaweb/" rel="noopener" target="_blank">Visit<span class="vh"> the editorial portfolio</span></a></p></li>
-      <li><h3>Mia's art portfolio</h3><p>A custom site for my sister's artwork.</p><p class="links"><a href="https://miasportfolio.art/" rel="noopener" target="_blank">Visit<span class="vh"> Mia's art portfolio</span></a> <a href="https://github.com/nhathout/mias-portfolio" rel="noopener" target="_blank">Code<span class="vh"> for Mia's art portfolio</span></a></p></li>
-      <li><h3>This site</h3><p>Plain HTML, CSS, and JavaScript, with all the pixel art drawn in code.</p><p class="links"><a href="https://github.com/nhathout/portfolio" rel="noopener" target="_blank">Code<span class="vh"> for this site</span></a></p></li>
+      <li id="p-umgsite"><h3>UMG Technologies website</h3><p>The company site, built solo: over 30 pages in plain HTML, CSS, and JavaScript, with customer accounts and one-time software downloads on AWS Amplify. The code is private.</p><p class="btns"><a class="btn btn--s" href="https://www.umgtinc.com/" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-external"/></svg><span>Visit<span class="vh"> the UMG Technologies website</span></span></a></p></li>
+      <li><h3>Sunny</h3><p>A crew of AI agents that runs on my PC on a schedule, mostly on local models. Each does one job and files a report, and nothing reaches the outside world without my approval. Backed by over <span data-count="1400">1,400</span> tests. Private.</p></li>
+      <li id="p-chatsheets"><h3>ChatSheets AI</h3><p>A command-line tool that loads any CSV into SQLite and turns plain-language questions into SQL.</p><p class="btns"><a class="btn btn--s" href="https://github.com/nhathout/ChatSheetsAI" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-github"/></svg><span>Code<span class="vh"> for ChatSheets AI</span></span></a></p></li>
+      <li id="p-supertuxsmart"><h3>SuperTuxSmart</h3><p>Reinforcement learning for kart racing: distance-based reward shaping raised lap completion to <span data-count="99">99</span>%.</p><p class="btns"><a class="btn btn--s" href="https://github.com/nhathout/EC418-Final-Project/blob/main/FinalReport.pdf" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-file"/></svg><span>Report<span class="vh"> for SuperTuxSmart</span></span></a><a class="btn btn--s" href="https://github.com/nhathout/EC418-Final-Project" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-github"/></svg><span>Code<span class="vh"> for SuperTuxSmart</span></span></a></p></li>
+      <li><h3>Attention tracker</h3><p>Meta's Detectron2 reworked to track whether people are paying attention, with COCO instance segmentation and custom training.</p><p class="btns"><a class="btn btn--s" href="https://github.com/nhathout/AreYoutTrieulyPayingAttentionOrJustJoshingNoahmNotButHilarioIsNET" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-github"/></svg><span>Code<span class="vh"> for the attention tracker</span></span></a></p></li>
+      <li><h3>elect-A-leader</h3><p>A distributed, fault-tolerant e-voting system with infrared key fobs and leader election.</p><p class="btns"><a class="btn btn--s" href="https://github.com/nhathout/elect-A-leader" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-github"/></svg><span>Code<span class="vh"> for elect-A-leader</span></span></a></p></li>
      </ul>
-    </details>
+     <details>
+      <summary class="btn"><svg aria-hidden="true" class="i"><use href="#i-plus"/></svg><span>Show 8 older and smaller projects</span></summary>
+      <ul class="rows">
+      <li><h3>FitCat</h3><p>Smart cat collars that report activity over LoRa to a cloud dashboard.</p><p class="btns"><a class="btn btn--s" href="https://github.com/nhathout/Fit-Cat" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-github"/></svg><span>Code<span class="vh"> for FitCat</span></span></a></p></li>
+      <li id="p-smartpill"><h3>SmartPill</h3><p>A proof-of-concept ingestible ESP32 sensor, tested along a simulated digestive tract.</p><p class="btns"><a class="btn btn--s" href="https://github.com/nhathout/SmartPill-Ingestible-Sensor" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-github"/></svg><span>Code<span class="vh"> for SmartPill</span></span></a></p></li>
+      <li><h3>Smart Home API</h3><p>A FastAPI service for homes, rooms, and devices, with over 100 automated tests and 95% coverage.</p><p class="btns"><a class="btn btn--s" href="https://github.com/nhathout/smart-home-api" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-github"/></svg><span>Code<span class="vh"> for Smart Home API</span></span></a></p></li>
+      <li><h3>PyP2PChat</h3><p>Encrypted peer-to-peer terminal chat where every node is both client and server.</p><p class="btns"><a class="btn btn--s" href="https://github.com/nhathout/PyP2PChat" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-github"/></svg><span>Code<span class="vh"> for PyP2PChat</span></span></a></p></li>
+      <li id="p-huffman"><h3>Huffman code generator</h3><p>A C++ encoder and decoder built on Huffman trees and priority queues.</p><p class="btns"><a class="btn btn--s" href="https://github.com/nhathout/AppliedAlgorithms/tree/main/huffman-code-generator" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-github"/></svg><span>Code<span class="vh"> for the Huffman code generator</span></span></a></p></li>
+      <li><h3>Vol. 1, an editorial portfolio</h3><p>A magazine-style site for a Northeastern business and AI-governance student.</p><p class="btns"><a class="btn btn--s" href="https://nhathout.github.io/shunyaweb/" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-external"/></svg><span>Visit<span class="vh"> the editorial portfolio</span></span></a></p></li>
+      <li><h3>Mia's art portfolio</h3><p>A custom site for my sister's artwork.</p><p class="btns"><a class="btn btn--s" href="https://miasportfolio.art/" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-external"/></svg><span>Visit<span class="vh"> Mia's art portfolio</span></span></a><a class="btn btn--s" href="https://github.com/nhathout/mias-portfolio" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-github"/></svg><span>Code<span class="vh"> for Mia's art portfolio</span></span></a></p></li>
+      <li id="p-site"><h3>This site</h3><p>Plain HTML, CSS, and JavaScript.</p><p class="btns"><a class="btn btn--s" href="https://github.com/nhathout/portfolio" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-github"/></svg><span>Code<span class="vh"> for this site</span></span></a></p></li>
+      </ul>
+     </details>
+    </div>
    </section>
 
    <!-- ABOUT -->
-   <section class="block s-wrap" id="about">
-    <h2>About</h2>
+   <section class="sec wrap" id="about">
+    <h2><i class="port" data-node=""></i>About</h2>
     <div class="about">
-     <p>I'm Noah Jean-Pierre Hathout. I've lived and studied in five countries across three continents, which left me with a love for working across cultures. What drives me is how machines can learn from the world and act in it.</p>
-     <p>Away from work I climb, play tennis, design and 3D print parts, and I'm teaching myself game development. <a href="beyond.html">See the places, the hobbies, and a small game built from my BU courses</a>.</p>
+     <img alt="Illustrated portrait of Noah" height="440" loading="lazy" src="assets/opt/noah-illustrated.webp" width="298"/>
+     <div>
+      <p>I'm Noah Jean-Pierre Hathout. I've lived and studied in five countries across three continents, which left me with a love for working across cultures. What drives me is how machines can learn from the world and act in it.</p>
+      <p>Away from work I climb, play tennis, design and 3D print parts, and I'm teaching myself game development.</p>
+      <p class="btns"><a class="btn" href="beyond.html"><svg aria-hidden="true" class="i"><use href="#i-external"/></svg><span>Beyond work: places, hobbies, and a small game</span></a></p>
+     </div>
     </div>
    </section>
 
-   <!-- CONTACT -->
-   <section class="block block--contact" id="contact">
-    <div class="s-wrap">
+   <!-- CONTACT: the page wire ends in this block -->
+   <section class="sec wrap" id="contact">
+    <div class="block contact" data-in="0.5" data-node="" data-out="0.5">
      <h2>Contact</h2>
-     <p class="contact__lede">Open to robotics, AI, and software roles, and research collaborations.</p>
-     <p class="contact__email"><a href="mailto:nhathout@bu.edu">nhathout@bu.edu</a></p>
-     <div class="contact__actions">
-      <button class="s-btn" data-copy-email="nhathout@bu.edu" type="button">Copy email</button>
-      <a class="textlink" href="https://www.linkedin.com/in/noah-hathout/" rel="noopener" target="_blank">LinkedIn</a>
-      <a class="textlink" href="https://github.com/nhathout" rel="noopener" target="_blank">GitHub</a>
-      <a class="textlink" href="tel:+17047777361">Phone</a>
-      <a class="textlink" download="Noah_Hathout_Resume.pdf" href="assets/files/noah_hathout_resume.pdf">Resume (PDF)</a>
+     <p>Open to robotics, AI, and software roles, and research collaborations.</p>
+     <p class="contact__mail"><a href="mailto:nhathout@bu.edu">nhathout@bu.edu</a></p>
+     <div class="btns">
+      <a class="btn btn--solid btn--l" href="assets/files/noah_hathout_resume.pdf" data-resume="" download="Noah_Hathout_Resume.pdf"><svg aria-hidden="true" class="i"><use href="#i-download"/></svg><span>Download resume</span></a>
+      <button class="btn btn--l js-only" data-copy-email="nhathout@bu.edu" type="button"><svg aria-hidden="true" class="i"><use href="#i-copy"/></svg><span>Copy email</span></button>
+      <a class="btn btn--l" href="https://www.linkedin.com/in/noah-hathout/" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-linkedin"/></svg><span>LinkedIn</span></a>
+      <a class="btn btn--l" href="https://github.com/nhathout" rel="noopener" target="_blank"><svg aria-hidden="true" class="i"><use href="#i-github"/></svg><span>GitHub</span></a>
+      <a class="btn btn--l" href="tel:+17047777361"><svg aria-hidden="true" class="i"><use href="#i-phone"/></svg><span>Phone</span></a>
      </div>
-    </div>
-    <!-- drawn by contact.js; the sky follows the time in Boston -->
-    <div class="skyline" data-phase="day" data-skyline="">
-     <canvas aria-label="Pixel-art Boston skyline across the Charles River, with the Citgo sign, the Prudential Tower, 200 Clarendon, and the Longfellow Bridge. The sky follows the time of day in Boston." class="skyline__canvas" height="84" role="img" width="320"></canvas>
     </div>
    </section>
   </main>
 
-  <footer class="s-footer">
-   <div class="s-wrap s-footer__row">
+  <footer class="foot">
+   <div class="wrap foot__row">
     <p>© <span id="copyrightYear">2024-2026</span> Noah Hathout</p>
     <a href="beyond.html">Beyond work</a>
     <a href="#top">Back to top</a>
    </div>
   </footer>
 
-  <script defer="" src="pixel-kit.js?v=2026-10-02"></script>
-  <script defer="" src="contact.js?v=2026-12-23"></script>
-  <script defer="" src="site.js?v=2026-12-23"></script>
+  <!-- command menu; graph.js fills the list -->
+  <dialog aria-label="Jump to" class="menu" id="menu">
+   <div class="menu__box">
+    <div class="menu__top"><svg aria-hidden="true" class="i"><use href="#i-search"/></svg><input aria-autocomplete="list" aria-controls="menuList" aria-expanded="true" aria-label="Type to filter" autocomplete="off" id="menuInput" placeholder="Project, section, resume" role="combobox" spellcheck="false" type="text"/><button class="btn btn--s" id="menuClose" type="button"><span>Close</span></button></div>
+    <ul aria-label="Results" class="menu__list" id="menuList" role="listbox"></ul>
+   </div>
+  </dialog>
+
+  <div class="note" hidden="" id="note" role="status">
+   <i class="lamp"></i><p id="noteText"></p>
+   <a class="btn btn--solid btn--s" hidden="" href="assets/files/noah_hathout_resume.pdf" id="noteAct"></a>
+   <button aria-label="Dismiss" class="iconbtn" id="noteClose" type="button"><svg aria-hidden="true" class="i"><use href="#i-close"/></svg></button>
+  </div>
+
+  <script defer="" src="graph.js?v=2026-12-23"></script>
  </body>
 </html>

@@ -1629,7 +1629,7 @@
                 const grow = calm ? 1 : clamp(pickedAt / 0.5, 0, 1);
                 const lane = groups.getBoundingClientRect().right - r.left + 14;
                 ends.forEach(([l, f, t], n) => {
-                    if (t.left < f.right) return; // stacked on phones: the list below says it
+                    if (t.left - r.left < lane - 14) return; // stacked on phones: the list below says it
                     // out of the chip, along the gap under its row, then across to the list
                     const x0 = f.left + f.width / 2 - r.left;
                     const y0 = f.bottom - r.top;

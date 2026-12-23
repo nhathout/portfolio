@@ -1,7 +1,9 @@
 // index.html: theme, command menu, the block graph on the opening screen, the wire
 // that runs down the page, the clips, the table-covering toy, the BROS2 wire, the
-// experience chart, and the skill links. No libraries. Every moving part runs only
-// while it is on screen, and holds still when reduced motion is asked for.
+// experience chart, and the skill links. The places map, the interests, and the smaller
+// parts have files of their own (graph-places.js, graph-toys.js, graph-parts.js) and are
+// started from here. No libraries. Every moving part runs only while it is on screen,
+// and holds still when reduced motion is asked for.
 (() => {
     'use strict';
 
@@ -39,8 +41,8 @@
         }
 
         // ---------------- one clock for everything that moves ----------------
-        // step(dt, time) runs while el is on screen. With reduced motion it runs only
-        // for a few frames after wake(), so dragging still redraws.
+        // step(dt, time) runs while el is on screen. With reduced motion, or once it has
+        // answered false, it runs only for a few frames after wake(), so dragging still redraws.
         const tasks = [];
         let ticking = 0;
         let last = 0;
@@ -51,9 +53,9 @@
             last = now;
             let more = false;
             tasks.forEach(task => {
-                if (!task.near || (calm && task.frames <= 0)) return;
+                if (!task.near || ((calm || task.idle) && task.frames <= 0)) return;
                 if (task.frames > 0) task.frames -= 1;
-                task.step(dt, now / 1000);
+                task.idle = task.step(dt, now / 1000) === false;
                 more = true;
             });
             if (more && !document.hidden) schedule();
@@ -157,22 +159,25 @@
         noteAct.addEventListener('click', () => { resumeTaken = true; setTimeout(() => { note.hidden = true; }, 200); });
 
         // ---------------- copy email ----------------
-        function copyEmail() {
-            const email = 'nhathout@bu.edu';
+        function copy(text, done, blocked) {
             const byHand = () => {
                 const box = document.createElement('textarea');
-                box.value = email;
+                box.value = text;
                 box.style.cssText = 'position:fixed;top:0;opacity:0';
                 document.body.append(box);
                 box.select();
-                let done = false;
-                try { done = document.execCommand('copy'); } catch (error) {}
+                let ok = false;
+                try { ok = document.execCommand('copy'); } catch (error) {}
                 box.remove();
-                say(done ? `Copied ${email}` : `Copying is blocked here. The address is ${email}`);
+                say(ok ? done : blocked);
             };
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(email).then(() => say(`Copied ${email}`), byHand);
+                navigator.clipboard.writeText(text).then(() => say(done), byHand);
             } else byHand();
+        }
+        function copyEmail() {
+            const email = $('.contact__mail a').textContent.trim();
+            copy(email, `Copied ${email}`, `Copying is blocked here. The address is ${email}`);
         }
         $$('[data-copy-email]').forEach(button => button.addEventListener('click', copyEmail));
 
@@ -190,10 +195,16 @@
         function flipTheme() {
             const light = root.classList.toggle('light');
             store.set('graph-theme', light ? 'light' : 'dark');
-            // the second page keeps its own key
-            if (light) store.drop('darkmode'); else store.set('darkmode', 'active');
             showTheme();
         }
+        // The second page keeps its theme under a key of its own and starts light. It gets
+        // this page's theme on the way there, so the light does not change between the two.
+        const handOver = event => {
+            const link = event.target.closest && event.target.closest('a[href*="beyond.html"]');
+            if (!link) return;
+            if (root.classList.contains('light')) store.drop('darkmode'); else store.set('darkmode', 'active');
+        };
+        ['pointerdown', 'click', 'auxclick'].forEach(name => document.addEventListener(name, handOver, true));
         themeButton.addEventListener('click', flipTheme);
         showTheme();
 
@@ -204,23 +215,22 @@
         const graph = $('#graph');
         const graphSay = $('#graphSay');
         const graphReset = $('#graphReset');
-        const heroName = $('#heroName');
+        const me = $('#me');
         const heroCanvas = $('#heroCanvas');
         const narrow = media('(max-width: 999px)');
         const hint = graphSay.textContent;
 
+        // Side by side: where each block sits, as a share of the graph's box. The middle column
+        // is stacked with even gaps, because the wires to the right column run through them.
         const SPOTS = {
-            wide: {
-                see: [0.125, 0.14], learn: [0.11, 0.36], plan: [0.11, 0.585], build: [0.125, 0.81],
-                pixelpose: [0.475, 0.13], pollux: [0.49, 0.475], tiltgolf: [0.47, 0.835],
-                trashformerpro: [0.875, 0.2], trashformer: [0.885, 0.5], pira: [0.86, 0.8]
-            },
-            narrow: {
-                see: [0.12, 0.085], learn: [0.373, 0.085], plan: [0.627, 0.085], build: [0.88, 0.085],
-                pollux: [0.265, 0.36], trashformerpro: [0.77, 0.3], trashformer: [0.76, 0.535],
-                pixelpose: [0.235, 0.635], pira: [0.75, 0.775], tiltgolf: [0.25, 0.85]
-            }
+            see: [0.125, 0.13], learn: [0.115, 0.355], plan: [0.115, 0.58], build: [0.125, 0.805],
+            pixelpose: [0.475, 0], pollux: [0.485, 0], tiltgolf: [0.47, 0],
+            trashformerpro: [0.88, 0.2], trashformer: [0.888, 0.5], pira: [0.872, 0.79]
         };
+        const MIDDLE = ['pixelpose', 'pollux', 'tiltgolf'];
+        // Stacked: the four kinds run down the middle as rails, and every project taps its own.
+        const SIDES = [['pollux', 'pixelpose', 'tiltgolf'], ['trashformerpro', 'trashformer', 'pira']];
+        const RAIL = 9;
         const SAYS = {
             see: 'See: the projects that sense the world.',
             learn: 'Learn: the projects that run a trained model.',
@@ -241,7 +251,7 @@
             wires.push({
                 from, to, kind,
                 a: { x: 0, y: 0, vx: 0, vy: 0 }, b: { x: 0, y: 0, vx: 0, vy: 0 }, fresh: true,
-                packets: from === 'noah' ? [Math.random()] : [Math.random() * 0.5, 0.5 + Math.random() * 0.5],
+                packets: from === 'noah' ? [Math.random()] : [Math.random() * 0.5, 0.5 + Math.random() * 0.5], pts: [], len: 1, lane: null, ly: 0, vy: 0,
                 slotFrom: 0, slotTo: 0
             });
         }
@@ -256,25 +266,60 @@
         let focus = null;
         let held = null;
         let top = 3;
+        let burst = 0; // seconds left of the rush of packets after a press on the portrait
+        let stirred = true; // some block has moved, so the wires need a new shape
 
         // Reads the layout, then puts every block that was not dragged at its place.
         function placeGraph() {
+            const isNarrow = narrow.matches;
+            const all = Object.values(nodes);
+            if (isNarrow) {
+                // two columns with a gutter for the rails; the height follows from the blocks
+                const w = graph.clientWidth;
+                const gutter = clamp(w * 0.19, 60, 130);
+                graph.style.setProperty('--card', `${Math.min(300, Math.floor((w - gutter) / 2))}px`);
+                all.forEach(node => { node.w = node.el.offsetWidth; node.h = node.el.offsetHeight; });
+                const caps = KINDS.map(kind => nodes[kind]);
+                const capY = 46 + caps[0].h / 2;
+                const start = 46 + caps[0].h + 66;
+                let low = 0;
+                SIDES.forEach((side, i) => {
+                    let y = start + i * 24;
+                    side.forEach(key => {
+                        const node = nodes[key];
+                        node.home = [w / 2 + (i ? 1 : -1) * (gutter + node.w) / 2, y + node.h / 2];
+                        y += node.h + 16;
+                    });
+                    low = Math.max(low, y);
+                });
+                const slack = (w - caps.reduce((sum, c) => sum + c.w, 0)) / 3;
+                let x = 0;
+                caps.forEach(c => { c.home = [x + c.w / 2, capY]; x += c.w + slack; });
+                graph.style.height = `${Math.round(low + 46)}px`;
+                box.gutter = gutter;
+                box.railTop = 46 + caps[0].h + 44;
+            } else {
+                graph.style.removeProperty('height');
+                all.forEach(node => { node.w = node.el.offsetWidth; node.h = node.el.offsetHeight; });
+            }
             const h = hero.getBoundingClientRect();
             const g = graph.getBoundingClientRect();
-            const n = heroName.getBoundingClientRect();
-            const isNarrow = narrow.matches;
+            const m = me.getBoundingClientRect();
             const changed = box.w !== g.width || box.narrow !== isNarrow;
-            box = { x: g.left - h.left, y: g.top - h.top, w: g.width, h: g.height, cw: h.width, ch: h.height, narrow: isNarrow };
-            if (isNarrow) { source.x = box.x + box.w / 2; source.y = box.y - 4; }
-            else { source.x = n.right - h.left + 34; source.y = n.top - h.top + n.height * 0.76; }
-            const spots = SPOTS[isNarrow ? 'narrow' : 'wide'];
-            Object.values(nodes).forEach(node => {
-                node.w = node.el.offsetWidth;
-                node.h = node.el.offsetHeight;
+            box = { ...box, x: g.left - h.left, y: g.top - h.top, w: g.width, h: g.height, cw: h.width, ch: h.height, narrow: isNarrow };
+            if (isNarrow) { source.x = box.x + box.w / 2; source.y = box.y + 8; }
+            else { source.x = m.right - h.left + 2; source.y = m.top - h.top + m.height / 2; }
+            if (!isNarrow) {
+                const room = box.h - 62;
+                const gap = (room - 8 - MIDDLE.reduce((sum, key) => sum + nodes[key].h, 0)) / 2;
+                let y = 6;
+                all.forEach(node => { node.home = [SPOTS[node.key][0] * box.w, SPOTS[node.key][1] * box.h]; });
+                MIDDLE.forEach(key => { nodes[key].home[1] = y + nodes[key].h / 2; y += nodes[key].h + gap; });
+            }
+            all.forEach(node => {
                 if (changed) node.moved = false;
                 if (node.moved) return;
-                node.ax = spots[node.key][0] * box.w;
-                node.ay = spots[node.key][1] * box.h;
+                [node.ax, node.ay] = node.home;
                 keepIn(node);
                 if (!graph.classList.contains('is-ready') || changed) { node.x = node.ax; node.y = node.ay; }
             });
@@ -290,55 +335,160 @@
                 });
             });
             wires.forEach(w => { if (changed) w.fresh = true; });
+            stirred = true;
             graph.classList.add('is-ready');
             heroTask?.wake(4);
         }
         function keepIn(node) {
             const top = box.narrow ? 0 : 6;
             node.ax = clamp(node.ax, node.w / 2, box.w - node.w / 2);
-            node.ay = clamp(node.ay, node.h / 2 + top, box.h - node.h / 2 - (box.narrow ? 62 : 58));
+            node.ay = clamp(node.ay, node.h / 2 + top, box.h - node.h / 2 - (box.narrow ? 46 : 56));
         }
 
+        const sideOf = node => (node.x < box.w / 2 ? -1 : 1);
         function endpoints(w) {
             const to = nodes[w.to];
             const from = nodes[w.from];
             const p = {};
-            if (from) {
-                p.x0 = box.x + from.x + (box.narrow ? w.slotFrom : from.w / 2 + 3);
-                p.y0 = box.y + from.y + (box.narrow ? from.h / 2 + 3 : w.slotFrom);
-            } else { p.x0 = source.x + (box.narrow ? w.slotFrom : 0); p.y0 = source.y + (box.narrow ? 0 : w.slotFrom); }
-            p.x1 = box.x + to.x + (box.narrow ? w.slotTo : -to.w / 2 - 4);
-            p.y1 = box.y + to.y + (box.narrow ? -to.h / 2 - 4 : w.slotTo);
+            if (!from) {
+                p.x0 = source.x + (box.narrow ? w.slotFrom : 0); p.y0 = source.y + (box.narrow ? 4 : w.slotFrom * 1.6);
+            } else if (box.narrow) { p.x0 = box.x + from.x; p.y0 = box.y + from.y + from.h / 2 + 3; }
+            else { p.x0 = box.x + from.x + from.w / 2 + 3; p.y0 = box.y + from.y + w.slotFrom; }
+            if (!box.narrow) { p.x1 = box.x + to.x - to.w / 2 - 4; p.y1 = box.y + to.y + w.slotTo; }
+            else if (!from) { p.x1 = box.x + to.x; p.y1 = box.y + to.y - to.h / 2 - 4; }
+            else { p.x1 = box.x + to.x - sideOf(to) * (to.w / 2 + 4); p.y1 = box.y + to.y - to.h * 0.12 + w.slotTo * 1.15; }
             return p;
         }
-        // Each wire is one curve whose two handles hang on springs, so it swings when a block moves.
-        function stepWire(w, dt) {
-            const p = endpoints(w);
+        const curve = (q, t) => {
+            const u = 1 - t;
+            const k0 = u * u * u, k1 = 3 * u * u * t, k2 = 3 * u * t * t, k3 = t * t * t;
+            return [k0 * q[0] + k1 * q[2] + k2 * q[4] + k3 * q[6], k0 * q[1] + k1 * q[3] + k2 * q[5] + k3 * q[7]];
+        };
+        function reachOf(p) {
             const far = Math.hypot(p.x1 - p.x0, p.y1 - p.y0);
-            const reach = box.narrow
-                    ? clamp((p.y1 - p.y0) * 0.6, 20, 190) // stays between the rows
-                    : clamp(far * 0.45, 34, 190);
-            const sag = Math.min(16, far * 0.05);
-            const goals = box.narrow
-                ? [[p.x0, p.y0 + reach], [p.x1, p.y1 - reach]]
-                : [[p.x0 + reach, p.y0 + sag], [p.x1 - reach, p.y1 + sag]];
-            [w.a, w.b].forEach((c, i) => {
-                const [gx, gy] = goals[i];
+            return [clamp(far * 0.45, 34, 190), Math.min(16, far * 0.05)];
+        }
+
+        // Side by side only: a wire that would pass behind another block takes the nearest gap
+        // between the blocks instead. Wires in the same gap run next to each other.
+        function findLanes() {
+            const groups = {};
+            wires.forEach(w => {
+                w.goLane = null;
+                const from = nodes[w.from];
+                if (box.narrow || !from) return;
+                const to = nodes[w.to];
+                const p = w.p;
+                const [reach, sag] = reachOf(p);
+                const q = [p.x0, p.y0, p.x0 + reach, p.y0 + sag, p.x1 - reach, p.y1 + sag, p.x1, p.y1].map((v, i) => v - (i % 2 ? box.y : box.x));
+                const between = Object.values(nodes).filter(n => n !== from && n !== to
+                    && n.x + n.w / 2 > q[0] + 10 && n.x - n.w / 2 < q[6] - 10);
+                let blocked = false;
+                for (let i = 1; i < 24 && !blocked; i += 1) {
+                    const [x, y] = curve(q, i / 24);
+                    blocked = between.some(n => Math.abs(x - n.x) < n.w / 2 + 3 && Math.abs(y - n.y) < n.h / 2 + 3);
+                }
+                if (!blocked) return;
+                const spans = between.map(n => [n.y - n.h / 2 - 5, n.y + n.h / 2 + 5]).sort((a, b) => a[0] - b[0]);
+                const gaps = [];
+                let edge = -30;
+                spans.forEach(([a, b]) => { if (a - edge > 12) gaps.push([edge, a]); edge = Math.max(edge, b); });
+                if (box.h + 10 - edge > 12) gaps.push([edge, box.h + 10]);
+                const want = q[1] * 0.4 + q[7] * 0.6;
+                const miss = gap => Math.max(gap[0] - want, want - gap[1], 0) + (gap[1] - gap[0] < 26 ? 60 : 0) + (gap[0] < 0 || gap[1] > box.h ? 70 : 0);
+                const gap = gaps.sort((a, b) => miss(a) - miss(b))[0];
+                if (!gap) return;
+                w.goLane = {
+                    a: box.x + Math.max(q[0] + 14, Math.min(...between.map(n => n.x - n.w / 2)) - 16),
+                    b: box.x + Math.min(q[6] - 14, Math.max(...between.map(n => n.x + n.w / 2)) + 16)
+                };
+                const key = gap.map(Math.round).join();
+                (groups[key] = groups[key] || { gap, list: [] }).list.push(w);
+            });
+            Object.values(groups).forEach(({ gap, list }) => {
+                list.sort((v, w) => nodes[v.to].y - nodes[w.to].y || nodes[v.from].y - nodes[w.from].y);
+                const pitch = Math.min(9, (gap[1] - gap[0] - 8) / Math.max(1, list.length - 1));
+                list.forEach((w, i) => { w.goLane.y = box.y + (gap[0] + gap[1]) / 2 + (i - (list.length - 1) / 2) * pitch; });
+            });
+        }
+
+        // Each wire is one to three pieces: curves (8 numbers) and straight runs (4 numbers).
+        // The loose parts hang on springs, so a wire swings when its block moves.
+        function shapeWire(w, dt) {
+            const p = w.p;
+            const [reach, sag] = reachOf(p);
+            let moving = false;
+            const spring = (c, gx, gy) => {
                 if (w.fresh || calm) { c.x = gx; c.y = gy; c.vx = c.vy = 0; return; }
                 c.vx += ((gx - c.x) * 120 - c.vx * 8) * dt;
                 c.vy += ((gy - c.y) * 120 - c.vy * 8) * dt;
                 c.x += c.vx * dt;
                 c.y += c.vy * dt;
-            });
+                if (Math.abs(c.vx) + Math.abs(c.vy) > 0.5 || Math.hypot(gx - c.x, gy - c.y) > 0.2) moving = true;
+            };
+            const lane = w.goLane;
+            if (box.narrow && w.from !== 'noah') {
+                const rail = box.x + box.w / 2 + (KINDS.indexOf(w.kind) - 1.5) * RAIL;
+                const top = box.y + box.railTop;
+                const dir = sideOf(nodes[w.to]);
+                const y = Math.max(p.y1, top + 12);
+                const c = Math.min(10, Math.abs(p.x1 - rail) * 0.6);
+                w.tap = [rail, y - c];
+                w.parts = [
+                    [p.x0, p.y0, p.x0, p.y0 + 26, rail, top - 24, rail, top],
+                    [rail, top, rail, y - c],
+                    [rail, y - c, rail, y - c * 0.4, rail + dir * c * 0.4, y, rail + dir * c, y],
+                    [rail + dir * c, y, p.x1, y]
+                ];
+            } else if (lane) {
+                if (!w.lane) { w.ly = lane.y; w.vy = 0; }
+                if (calm || w.fresh) w.ly = lane.y;
+                w.vy += ((lane.y - w.ly) * 120 - w.vy * 9) * dt;
+                w.ly += w.vy * dt;
+                if (Math.abs(w.vy) > 0.5 || Math.abs(lane.y - w.ly) > 0.2) moving = true;
+                const r0 = (lane.a - p.x0) * 0.55, r1 = (p.x1 - lane.b) * 0.55;
+                w.parts = [
+                    [p.x0, p.y0, p.x0 + r0, p.y0, lane.a - r0, w.ly, lane.a, w.ly],
+                    [lane.a, w.ly, lane.b, w.ly],
+                    [lane.b, w.ly, lane.b + r1, w.ly, p.x1 - r1, p.y1, p.x1, p.y1]
+                ];
+                w.a.x = p.x0 + reach; w.a.y = p.y0 + sag; w.b.x = p.x1 - reach; w.b.y = p.y1 + sag;
+            } else {
+                if (box.narrow) {
+                    const drop = Math.max(14, (p.y1 - p.y0) * 0.6);
+                    spring(w.a, p.x0, p.y0 + drop);
+                    spring(w.b, p.x1, p.y1 - drop);
+                } else {
+                    spring(w.a, p.x0 + reach, p.y0 + sag);
+                    spring(w.b, p.x1 - reach, p.y1 + sag);
+                }
+                w.parts = [[p.x0, p.y0, w.a.x, w.a.y, w.b.x, w.b.y, p.x1, p.y1]];
+            }
+            w.lane = lane;
             w.fresh = false;
-            w.p = p;
-            w.far = far;
+            // points along it, for the packets
+            const pts = [];
+            let len = 0;
+            w.parts.forEach(q => {
+                const n = q.length === 4 ? 1 : 14;
+                for (let i = pts.length ? 1 : 0; i <= n; i += 1) {
+                    const [x, y] = q.length === 4 ? [q[0] + (q[2] - q[0]) * i / n, q[1] + (q[3] - q[1]) * i / n] : curve(q, i / n);
+                    if (pts.length) len += Math.hypot(x - pts[pts.length - 1][0], y - pts[pts.length - 1][1]);
+                    pts.push([x, y, len]);
+                }
+            });
+            w.pts = pts;
+            w.len = Math.max(1, len);
+            return moving;
         }
+        // the spot at share t of a wire, and its direction there
         function at(w, t) {
-            const u = 1 - t;
-            const { p, a, b } = w;
-            const k0 = u * u * u, k1 = 3 * u * u * t, k2 = 3 * u * t * t, k3 = t * t * t;
-            return [k0 * p.x0 + k1 * a.x + k2 * b.x + k3 * p.x1, k0 * p.y0 + k1 * a.y + k2 * b.y + k3 * p.y1];
+            const goal = clamp(t, 0, 1) * w.len;
+            let i = 1;
+            while (i < w.pts.length - 1 && w.pts[i][2] < goal) i += 1;
+            const [x0, y0, d0] = w.pts[i - 1], [x1, y1, d1] = w.pts[i];
+            const f = d1 > d0 ? (goal - d0) / (d1 - d0) : 0;
+            return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, Math.atan2(y1 - y0, x1 - x0)];
         }
         const lit = w => !focus || w.to === focus || w.from === focus
             || (w.from === 'noah' && nodes[focus].project && nodes[focus].el.dataset.from.split(' ').includes(w.to));
@@ -355,77 +505,89 @@
             const ctx = fit(heroCanvas, box.cw, box.ch);
             ctx.clearRect(0, 0, box.cw, box.ch);
             if (grown < 1) grown = Math.min(1, grown + dt / 1.5);
+            burst = Math.max(0, burst - dt);
             Object.values(nodes).forEach(node => {
                 const k = held === node ? 420 : 150;
                 const c = held === node ? 34 : 15;
-                if (calm) { node.x = node.ax; node.y = node.ay; }
-                else {
+                if (calm) {
+                    if (node.x !== node.ax || node.y !== node.ay) stirred = true;
+                    node.x = node.ax; node.y = node.ay;
+                } else {
                     node.vx += ((node.ax - node.x) * k - node.vx * c) * dt;
                     node.vy += ((node.ay - node.y) * k - node.vy * c) * dt;
                     node.x += node.vx * dt;
                     node.y += node.vy * dt;
+                    if (Math.abs(node.vx) + Math.abs(node.vy) > 0.4) stirred = true;
                 }
-                node.el.style.transform = `translate3d(${(node.x - node.w / 2).toFixed(1)}px, ${(node.y - node.h / 2).toFixed(1)}px, 0)`;
+                const place = `translate3d(${(node.x - node.w / 2).toFixed(1)}px, ${(node.y - node.h / 2).toFixed(1)}px, 0)`;
+                if (place !== node.place) { node.place = place; node.el.style.transform = place; }
                 if (node.hit > 0) {
                     node.hit -= dt;
                     if (node.hit <= 0) node.el.classList.remove('is-hit');
                 }
             });
+            if (stirred) {
+                wires.forEach(w => { w.p = endpoints(w); });
+                findLanes();
+                stirred = wires.filter(w => shapeWire(w, dt)).length > 0;
+            }
             ctx.lineCap = 'round';
-            wires.forEach(w => stepWire(w, dt));
             [false, true].forEach(front => wires.forEach(w => {
                 const on = lit(w);
                 if (on !== front) return;
                 const strong = on && focus;
                 const trunk = w.from === 'noah';
+                const railed = box.narrow && !trunk;
                 const g = clamp(trunk ? grown * 2.2 : grown * 2.2 - 1.1, 0, 1);
                 if (!g) return;
-                ctx.globalAlpha = on ? (strong ? 1 : 0.72) : 0.16;
+                ctx.globalAlpha = on ? (strong || railed ? 1 : 0.8) : railed ? 0.07 : 0.16;
                 ctx.strokeStyle = ink[w.kind];
-                ctx.lineWidth = strong ? 3 : trunk ? 2.4 : 1.8;
+                ctx.lineWidth = strong ? 3 : trunk ? 2.4 : railed ? 2.2 : 1.9;
                 ctx.beginPath();
-                ctx.moveTo(w.p.x0, w.p.y0);
-                ctx.bezierCurveTo(w.a.x, w.a.y, w.b.x, w.b.y, w.p.x1, w.p.y1);
-                if (g < 1) ctx.setLineDash([g * w.far * 1.3, 9999]);
+                w.parts.forEach((q, i) => {
+                    if (!i) ctx.moveTo(q[0], q[1]);
+                    if (q.length === 4) ctx.lineTo(q[2], q[3]);
+                    else ctx.bezierCurveTo(q[2], q[3], q[4], q[5], q[6], q[7]);
+                });
+                if (g < 1) ctx.setLineDash([g * w.len, 9999]);
                 ctx.stroke();
                 ctx.setLineDash([]);
                 if (g < 1) return;
                 // sockets
                 ctx.fillStyle = ink[w.kind];
                 ctx.beginPath();
-                ctx.arc(w.p.x1, w.p.y1, strong ? 5 : 4, 0, 7);
+                ctx.arc(w.p.x1, w.pts[w.pts.length - 1][1], strong ? 5 : 4, 0, 7);
                 if (!trunk) { ctx.moveTo(w.p.x0 + 4, w.p.y0); ctx.arc(w.p.x0, w.p.y0, 4, 0, 7); }
+                if (railed) { ctx.moveTo(w.tap[0] + 3, w.tap[1]); ctx.arc(w.tap[0], w.tap[1], 3, 0, 7); }
                 ctx.fill();
                 ctx.globalAlpha = on ? 1 : 0.16;
-                const speed = (strong ? 260 : 105) / Math.max(90, w.far);
+                const speed = (strong ? 260 : 105) * (1 + burst * 4.5) / Math.max(90, w.len);
                 w.packets.forEach((t, i) => {
                     if (!calm) t += speed * dt;
                     if (t > 1) {
                         t -= 1;
                         const node = nodes[w.to];
-                        if (node.project && on) {
+                        if ((node.project || burst) && on) {
                             node.hit = 0.16;
                             node.el.style.setProperty('--hit', `var(--${w.kind})`);
                             node.el.classList.add('is-hit');
                         }
                     }
                     w.packets[i] = t;
-                    const [x, y] = at(w, t);
-                    const [x2, y2] = at(w, Math.min(1, t + 0.02));
-                    packet(ctx, x, y, Math.atan2(y2 - y, x2 - x), strong ? 7 : 5.5);
+                    const [x, y, angle] = at(w, t);
+                    packet(ctx, x, y, angle, strong || burst > 0.3 ? 7 : 5.5);
                 });
             }));
             ctx.globalAlpha = 1;
-            if (!box.narrow) {
-                // the socket beside the name
-                ctx.fillStyle = ink.panel;
-                ctx.strokeStyle = ink.edge;
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.rect(source.x - 12, source.y - 27, 11, 54);
-                ctx.fill();
-                ctx.stroke();
-            }
+            // the socket the four wires come out of: the portrait's edge, or a bar under the buttons
+            ctx.fillStyle = ink.panel;
+            ctx.strokeStyle = ink.edge;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            if (box.narrow) ctx.rect(source.x - 29, source.y - 6, 58, 11);
+            else ctx.rect(source.x - 1, source.y - 36, 9, 72);
+            ctx.fill();
+            ctx.stroke();
         }
 
         function setFocus(key) {
@@ -476,9 +638,11 @@
                 },
                 end() {
                     base.pull.forEach(p => { p.other.ax = p.x; p.other.ay = p.y; });
+                    // stacked, a project goes back to its side of the rails, or over to the other
+                    if (box.narrow && node.project) node.ax = box.w / 2 + sideOf(node) * (box.gutter + node.w) / 2;
                     held = null;
                     node.moved = true;
-                    if (!calm) { node.ax += node.vx * 0.07; node.ay += node.vy * 0.07; keepIn(node); }
+                    if (!calm && !box.narrow) { node.ax += node.vx * 0.07; node.ay += node.vy * 0.07; keepIn(node); }
                     el.classList.remove('is-held');
                     graphReset.hidden = false;
                     setFocus(pinned);
@@ -501,6 +665,13 @@
             graphReset.hidden = true;
         }
         graphReset.addEventListener('click', tidy);
+        me.addEventListener('click', () => {
+            burst = 1.6;
+            me.classList.remove('is-sending');
+            void me.offsetWidth;
+            me.classList.add('is-sending');
+            heroTask.wake();
+        });
 
         let heroTask = null;
         placeGraph();
@@ -546,21 +717,6 @@
             }), { rootMargin: '60px 0px' });
             clips.forEach(c => watch.observe(c.el));
         } else clips.forEach(c => { c.visible = true; });
-
-        // ---------------- figures that count up ----------------
-        function countUp(el) {
-            const text = el.textContent;
-            const goal = Number(el.dataset.count);
-            const digits = (el.dataset.count.split('.')[1] || '').length;
-            const start = performance.now();
-            const frame = now => {
-                const t = clamp((now - start) / 1100, 0, 1);
-                const v = goal * (1 - 0.6 * (1 - t) ** 3);
-                el.textContent = t < 1 ? v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }) : text;
-                if (t < 1) requestAnimationFrame(frame);
-            };
-            requestAnimationFrame(frame);
-        }
 
         // ================================================================
         // The wire down the page
@@ -686,7 +842,6 @@
             s.el.classList.add('is-on');
             if (!s.block) return;
             clips.forEach(c => { if (c.block === s.el) c.update(); });
-            if (!calm) $$('[data-count]', s.el).forEach(countUp);
             if (s.el.id === 'try-pollux') simTask?.wake();
         }
 
@@ -1454,7 +1609,7 @@
                     if (fold) fold.open = true;
                 });
             });
-            const DEMO = [0, 5, 11, 13, 16].map(i => chips[Math.min(i, chips.length - 1)]);
+            const DEMO = ['ROS 2', 'Python', 'Reinforcement learning (PPO)', 'C', '3D printing', 'Raspberry Pi'].map(name => chips.find(c => c.name === name)).filter(Boolean);
 
             function step(dt) {
                 if (!touched && !calm) {
@@ -1477,7 +1632,7 @@
                     const x1 = t.left - r.left;
                     const y1 = t.top + t.height / 2 - r.top;
                     const pull = (x1 - lane) * 0.55;
-                    const curve = { p: { x0: lane, y0: run, x1, y1 }, a: { x: lane + pull, y: run }, b: { x: x1 - pull, y: y1 } };
+                    const bow = [lane, run, lane + pull, run, x1 - pull, y1, x1, y1];
                     const flat = lane - x0 + 6;
                     const bend = Math.hypot(x1 - lane, y1 - run) * 1.08;
                     const all = flat + bend;
@@ -1489,7 +1644,7 @@
                     ctx.moveTo(x0, y0);
                     ctx.lineTo(x0, run);
                     ctx.lineTo(lane, run);
-                    ctx.bezierCurveTo(curve.a.x, curve.a.y, curve.b.x, curve.b.y, x1, y1);
+                    ctx.bezierCurveTo(...bow.slice(2));
                     ctx.stroke();
                     ctx.setLineDash([]);
                     if (grow < 1) return;
@@ -1498,8 +1653,8 @@
                     if (s < flat) packet(ctx, x0 + s, run, 0, 6.5);
                     else {
                         const u = (s - flat) / bend;
-                        const [x, y] = at(curve, u);
-                        const [x2, y2] = at(curve, Math.min(1, u + 0.02));
+                        const [x, y] = curve(bow, u);
+                        const [x2, y2] = curve(bow, Math.min(1, u + 0.02));
                         packet(ctx, x, y, Math.atan2(y2 - y, x2 - x), 6.5);
                     }
                 });
@@ -1530,9 +1685,11 @@
                     ['download', 'Download resume', 'PDF', () => { const a = $('.hero__btns [data-resume]'); a.click(); }],
                     ['copy', 'Copy email', 'nhathout@bu.edu', copyEmail],
                     ['github', 'Open GitHub', '', press('.hero__btns a[href*="github"]')],
-                    ['linkedin', 'Open LinkedIn', '', press('.hero__btns a[href*="linkedin"]')]
+                    ['linkedin', 'Open LinkedIn', '', press('.hero__btns a[href*="linkedin"]')],
+                    ['mail', 'Write a quick note', '', () => { go('#quick')(); setTimeout(() => $('#quickText').focus({ preventScroll: true }), calm ? 0 : 900); }]
                 ]],
                 ['Projects', [
+                    ['check', 'M.S. thesis', 'Completed', go('#thesis')],
                     ['down', 'Pollux', 'Table-disinfecting robot', go('#pollux')],
                     ['play', 'Try the table simulation', 'Interactive', go('#try-pollux')],
                     ['down', 'TrashformerPro', 'Smart bin', go('#trashformerpro')],
@@ -1546,11 +1703,14 @@
                     ['down', 'Robotics projects', '', go('#projects')],
                     ['down', 'Experience', '', go('#experience')],
                     ['down', 'Education and awards', '', go('#education')],
+                    ['down', 'About', '', go('#about')],
+                    ['down', "Where I've lived", 'Map', go('#places')],
+                    ['down', "What I'm into", 'Interests', go('#interests')],
                     ['down', 'Skills', '', go('#skills')],
                     ['down', 'Software and other projects', '', go('#more-projects')],
-                    ['down', 'About', '', go('#about')],
                     ['down', 'Contact', '', go('#contact')],
-                    ['external', 'Beyond work', 'Second page', () => { location.href = 'beyond.html'; }]
+                    ['game', 'Play Atari [Course]out', 'Second page', press('#game a')],
+                    ['external', 'Beyond work', 'Second page', press('.foot a[href*="beyond.html"]')]
                 ]],
                 ['Page', [
                     ['sun', 'Switch between light and dark', '', flipTheme],
@@ -1641,6 +1801,10 @@
             });
             if (/Mac|iPhone|iPad/.test(navigator.platform || '')) $$('.jump kbd').forEach(k => { k.textContent = '⌘ K'; });
         })();
+
+        // ---------------- the places map, the interests, and the smaller parts ----------------
+        const kit = { $, $$, clamp, calm, ink, KINDS, addTask, fit, draggable, packet, say, copy };
+        (window.GraphParts || []).forEach(part => part(kit));
 
         // ---------------- offer the resume once, when the first project has been reached ----------------
         let offered = false;

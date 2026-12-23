@@ -168,6 +168,7 @@
     function openViewer(index) {
         show(index);
         viewer.showModal();
+        $('[data-close]', viewer).focus();
         root.classList.add('is-locked');
         panels.forEach(panel => panel.video?.pause());
     }
@@ -341,7 +342,7 @@
             const d = `M${x1} ${y1}C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`;
             return `<path class="wire" d="${d}"/><path class="wire wire--flow" d="${d}"/>`
                 + `<circle class="port" cx="${x1}" cy="${y1}" r="6"/><circle class="port" cx="${x2}" cy="${y2}" r="6"/>`
-                + `<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 12}">topic</text>`;
+                + `<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 + 5}">topic</text>`;
         }).join('');
     }
     new IntersectionObserver(entries => graph.classList.toggle('is-live', entries[0].isIntersecting)).observe(graph);
@@ -489,7 +490,7 @@
         function heroView() {
             if (slot.kind === 'stage') {
                 const s = Math.min(H * 0.19, W * 0.108);
-                return { cx: W * 0.735, cy: H * 0.695, s, az: 0.24, el: 0.28 };
+                return { cx: W * 0.725, cy: H * 0.695, s, az: 0.24, el: 0.28 };
             }
             if (slot.kind === 'rig') {
                 const s = Math.min(W / 4.75, (H - 40) / 3.35);
@@ -925,7 +926,7 @@
             arm.root.scale.setScalar(Math.max(0.001, grown));
 
             applyView();
-            const presenting = slot.kind === 'stage' && k > 0.5 || handle.visible;
+            const presenting = slot.kind === 'stage' && (k > 0.5 || handle.visible);
             if (slot.kind === 'stage') present(dt);
             if (presenting) {
                 if (queue.length || held) resetBlocks();
@@ -1054,6 +1055,17 @@
         function moveTo(next) {
             if (slot === next) return;
             slot = next;
+            // whatever was being presented stays behind
+            handle.visible = false;
+            stage.phase = 'away';
+            stage.hidden = true;
+            panels.forEach(panel => {
+                if (!panel.on) return;
+                panel.on = panel.held = false;
+                panel.box.style.visibility = 'hidden';
+                panel.update();
+            });
+            if (slot.kind === 'stage') k = smooth(marks.hero * 0.1, marks.hero * 0.62, window.scrollY);
             slot.box.prepend(canvas);
             hovered = null;
             document.body.classList.remove('can-grab');
@@ -1128,6 +1140,7 @@
         function retire() {
             if (!rig) return;
             onScreen = false;
+            slot = null;
             slots.length = 0;
             wide = false;
             root.classList.remove('rig-on', 'stage-on');

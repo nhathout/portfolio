@@ -282,7 +282,7 @@ html:not(.rig-on) .rig__bar, .rig-on .rig__note, .rig__note:empty { display: non
 .wire { fill: none; stroke: #2a7a73; stroke-width: 5; stroke-linecap: round; }
 .wire--flow { stroke: #5ff0de; stroke-width: 5; stroke-dasharray: 2 26; }
 .port { fill: #5ff0de; }
-.graph text { fill: #a9cfca; font: 500 15px var(--body); text-anchor: middle; }
+.graph text { stroke: #082c2a; stroke-width: 12px; stroke-linejoin: round; paint-order: stroke; fill: #c1e3de; font: 500 15px var(--body); text-anchor: middle; }
 .node { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 31%; min-width: 92px; max-width: 150px; height: 27%; border-radius: 14px; background: #f4f7f6; color: #10201e; font-weight: 600; box-shadow: 0 5px 0 #7fa39f, 0 12px 22px rgb(0 0 0 / .3); cursor: grab; touch-action: none; user-select: none; }
 .node.is-held { cursor: grabbing; box-shadow: 0 9px 0 #7fa39f, 0 22px 30px rgb(0 0 0 / .4); }
 .graph .node:focus-visible { outline-color: #5ff0de; border-radius: 14px; }

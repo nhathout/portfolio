@@ -689,7 +689,9 @@
             want.gap = 0.078;
             const level = target.y + LENGTH;
             if (press.phase === 'rest') {
-                want.p.set(target.x + 0.8, level + 0.75, target.z - 1.05);
+                if (wide) want.p.set(target.x + 0.8, level + 0.75, target.z - 1.05);
+                // little room above the belt: rest low and to the side
+                else want.p.set(-1.72, level + 0.06, 0.62);
                 want.speed = 6;
             } else if (press.phase === 'down' || press.phase === 'hit') {
                 want.p.set(target.x, level, target.z);
@@ -1046,7 +1048,8 @@
             if (slot.kind !== 'stage' && slot.kind !== 'rig') {
                 // it grows out of its foot, ready for the next job
                 pop = 0;
-                if (slot.kind === 'belt') tool.p.set(target.x + 0.8, BOX + LENGTH + 0.75, target.z - 1.05);
+                if (slot.kind === 'belt' && wide) tool.p.set(target.x + 0.8, BOX + LENGTH + 0.75, target.z - 1.05);
+                else if (slot.kind === 'belt') tool.p.set(-1.72, BOX + LENGTH + 0.06, 0.62);
                 else tool.p.set(-0.7, 1.2, 0.8);
                 tool.v.set(0, 0, 0);
                 press.phase = 'rest';

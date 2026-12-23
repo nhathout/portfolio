@@ -521,7 +521,7 @@ html:not(.rig-on) .is-fresh .is-inked .ink { animation: ink-press .34s cubic-bez
 html:not(.rig-on) .places__stage { margin-top: 2rem; }
 .rig-on .belt { position: absolute; left: 0; top: 0; transform-origin: 0 0; backface-visibility: hidden; }
 @media (max-width: 999px) {
-  .rig-on .places__stage { height: 560px; margin-top: -4.6rem; }
+  .rig-on .places__stage { height: 580px; margin-top: -4.9rem; }
 }
 @media (max-width: 599px) {
   .belt { --box: 204px; --lid: 204px; --side: 34px; --pad: 22px; }

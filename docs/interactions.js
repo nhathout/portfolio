@@ -223,7 +223,7 @@
     function downloadResume() {
         const link = document.createElement('a');
         link.href = RESUME_URL;
-        link.download = 'noahhathout_cv.pdf';
+        link.download = 'Noah_Hathout_Resume.pdf';
         document.body.appendChild(link);
         link.click();
         link.remove();

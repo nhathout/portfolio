@@ -1,0 +1,598 @@
+/* The home page. Colours, fonts, header, footer, and buttons come from site.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--s-header) + 1.5rem);
+  -webkit-text-size-adjust: 100%;
+}
+
+html.darkmode {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--s-bg);
+  color: var(--s-text);
+  font: 400 1.0625rem/1.6 var(--s-sans);
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+}
+
+img,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--s-ink);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+h2 {
+  margin-bottom: 1.75rem;
+  font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+h3 {
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--s-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+main:focus {
+  outline: none;
+}
+
+main :focus-visible {
+  outline: 3px solid var(--s-amber);
+  outline-offset: 3px;
+}
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.block {
+  padding-top: clamp(4rem, 3rem + 4vw, 6.5rem);
+}
+
+.textlink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.35rem;
+  font-weight: 600;
+}
+
+/* ---------------- intro ---------------- */
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.5rem clamp(2rem, 6vw, 5rem);
+  align-items: center;
+  padding-top: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+}
+
+.intro h1 {
+  font-size: clamp(2.6rem, 1.7rem + 4vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.intro__role {
+  margin-top: 0.6rem;
+  color: var(--s-accent);
+  font-size: clamp(1.2rem, 1.05rem + 0.7vw, 1.55rem);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.intro__lede {
+  max-width: 38rem;
+  margin-top: 1.1rem;
+  font-size: 1.125rem;
+}
+
+.intro__open {
+  margin-top: 0.6rem;
+  color: var(--s-ink);
+  font-weight: 600;
+}
+
+.intro__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.8rem;
+  margin-top: 1.5rem;
+}
+
+/* the notched pixel frame is the one piece of the old look kept up here */
+.intro__portrait {
+  width: clamp(156px, 18vw, 208px);
+  height: auto;
+  margin: 6px;
+  image-rendering: pixelated;
+  box-shadow: 0 -5px 0 0 var(--s-ink), 0 5px 0 0 var(--s-ink), -5px 0 0 0 var(--s-ink), 5px 0 0 0 var(--s-ink);
+}
+
+html.darkmode .intro__portrait {
+  --s-ink: #3f5274;
+}
+
+/* ---------------- robotics projects ---------------- */
+.project__copy > * + * {
+  margin-top: 0.7rem;
+}
+
+.project__what {
+  color: var(--s-ink);
+}
+
+.project__copy ul,
+.role__copy ul {
+  display: grid;
+  gap: 0.4rem;
+  padding-left: 1.1rem;
+}
+
+.project__copy li::marker,
+.role__copy li::marker {
+  color: var(--s-muted);
+}
+
+.stack {
+  color: var(--s-muted);
+  font-size: 0.95rem;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-weight: 600;
+}
+
+.clip,
+.shot {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border-radius: 8px;
+  background: var(--s-tint);
+}
+
+.clip video,
+.shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.clip__btn {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(7, 17, 32, 0.72);
+  cursor: pointer;
+}
+
+.clip__btn[hidden] {
+  display: none;
+}
+
+.clip__btn::before {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 14px;
+  margin: auto;
+  border-inline: 4px solid #fff;
+}
+
+.clip.is-paused .clip__btn::before {
+  width: 0;
+  height: 0;
+  border-block: 8px solid transparent;
+  border-inline: 13px solid #fff;
+  border-right-width: 0;
+  transform: translateX(1px);
+}
+
+.clip__btn:hover {
+  background: rgba(7, 17, 32, 0.92);
+}
+
+.project--lead {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+.project--lead h3 {
+  font-size: 1.75rem;
+  letter-spacing: -0.01em;
+}
+
+.project--lead .project__what {
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+
+.clip--tall {
+  aspect-ratio: 1 / 1;
+}
+
+.clip--tall video {
+  object-position: 50% 62%;
+}
+
+.projects {
+  display: grid;
+  gap: 2.75rem clamp(1.5rem, 3vw, 2.5rem);
+  margin-top: clamp(2.75rem, 5vw, 4rem);
+}
+
+.projects .project__copy {
+  margin-top: 1.1rem;
+}
+
+.projects--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.projects--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.projects--three :is(.clip, .shot) {
+  aspect-ratio: 4 / 3;
+}
+
+.clip--top video {
+  object-position: 50% 30%;
+}
+
+/* keeps clips with white frames from melting into the page */
+:is(.clip, .shot)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(100, 116, 139, 0.3);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* ---------------- products ---------------- */
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 1.5rem;
+}
+
+.product {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.25rem 1.75rem;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: 8px;
+  background: var(--s-tint);
+}
+
+.product h3 {
+  font-size: 1.5rem;
+}
+
+.product__copy {
+  max-width: 42rem;
+}
+
+.product__copy > * + * {
+  margin-top: 0.6rem;
+}
+
+/* ---------------- experience ---------------- */
+.roles {
+  list-style: none;
+}
+
+.role {
+  display: grid;
+  grid-template-columns: 12.5rem 44px minmax(0, 1fr);
+  gap: 0 1.25rem;
+  padding-block: 1.75rem;
+  border-top: 1px solid var(--s-line);
+}
+
+.role:last-child {
+  border-bottom: 1px solid var(--s-line);
+}
+
+.role__when {
+  padding-top: 0.15rem;
+  color: var(--s-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.role__logo {
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+  border-radius: 6px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.role__copy {
+  max-width: 44rem;
+}
+
+.role__org {
+  color: var(--s-muted);
+}
+
+.role__copy ul,
+.role__note {
+  margin-top: 0.6rem;
+}
+
+.role__note {
+  color: var(--s-muted);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3rem clamp(2rem, 6vw, 5rem);
+  padding-top: clamp(3.5rem, 6vw, 5rem);
+}
+
+.pair h2 {
+  margin-bottom: 1.25rem;
+}
+
+.entry + .entry {
+  margin-top: 1.4rem;
+}
+
+/* ---------------- skills ---------------- */
+.skills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem clamp(2rem, 6vw, 5rem);
+}
+
+.skills dt {
+  margin-bottom: 0.25rem;
+  color: var(--s-ink);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* ---------------- more projects ---------------- */
+.rows {
+  list-style: none;
+}
+
+.rows > li {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr) 9.5rem;
+  gap: 0.25rem 2rem;
+  align-items: start;
+  padding-block: 1.1rem;
+  border-top: 1px solid var(--s-line);
+}
+
+.rows h3 {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.rows .links {
+  justify-content: flex-end;
+}
+
+.rows .links a {
+  min-height: 1.6em;
+}
+
+.more summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 52px;
+  border-block: 1px solid var(--s-line);
+  color: var(--s-accent);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.more summary::-webkit-details-marker {
+  display: none;
+}
+
+.more summary::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin: -4px 2px 0;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.more[open] summary::before {
+  margin-top: 4px;
+  transform: rotate(-135deg);
+}
+
+.more .rows > li:first-child {
+  border-top: 0;
+}
+
+/* ---------------- about + contact ---------------- */
+.about {
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+  font-size: 1.125rem;
+}
+
+.contact__lede {
+  max-width: 40rem;
+}
+
+.contact__email {
+  margin-top: 0.6rem;
+  font-size: clamp(1.45rem, 1rem + 2.4vw, 2.4rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.contact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin-top: 1rem;
+}
+
+.skyline {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  overflow: hidden;
+}
+
+.skyline__canvas {
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+/* ---------------- tablets + phones ---------------- */
+@media (max-width: 900px) {
+  .projects--three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .role {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .role__when {
+    grid-column: 2;
+    padding: 0 0 0.2rem;
+  }
+
+  .role__logo {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+  }
+
+  .role__copy {
+    grid-column: 2;
+  }
+
+  .rows > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rows .links {
+    justify-content: flex-start;
+  }
+
+  .rows .links a {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 680px) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 1.75rem;
+  }
+
+  .intro__portrait {
+    width: 104px;
+    order: -1;
+  }
+
+  .project--lead,
+  .projects--two,
+  .projects--three,
+  .pair,
+  .skills {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

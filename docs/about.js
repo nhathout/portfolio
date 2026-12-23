@@ -43,12 +43,12 @@
         }
     ];
 
-    // Side quests. `link` opens a URL; `project` opens that project's detail dialog.
+    // Hobbies. `link` opens a URL.
     const aboutQuests = [
         { sprite: 'climb', title: 'Climbing', text: 'You’ll find me at the nearest climbing gym.', tint: ['#ffe3c9', '#ffc99f'] },
         { sprite: 'tennis', title: 'Tennis', text: 'Four years on varsity in high school, two as captain.', tint: ['#e8f8cf', '#c9eca0'] },
         { sprite: 'gamepad', title: 'Gaming & streaming', text: 'Leveling up in the latest games, sometimes live on Twitch.', tint: ['#e8e0ff', '#cbbcff'], link: { label: 'twitch.tv/sernawa', href: 'https://www.twitch.tv/sernawa' } },
-        { sprite: 'robot', title: 'Teaching agents', text: 'Teaching an agent to do better than me at the video game.', tint: ['#d8f5ff', '#aee4f8'], project: { label: 'See SuperTuxSmart', id: 'supertuxsmart' } },
+        { sprite: 'robot', title: 'Teaching agents', text: 'Teaching an agent to do better than me at the video game.', tint: ['#d8f5ff', '#aee4f8'], link: { label: 'See SuperTuxSmart', href: 'https://github.com/nhathout/EC418-Final-Project' } },
         { sprite: 'printer', title: '3D printing & CAD', text: 'Designing parts in Onshape and printing them on a Bambu Lab.', tint: ['#ffe4ec', '#ffc2d4'] },
         { sprite: 'soccer', title: 'Soccer', text: 'Indoor and outdoor intramurals at BU.', tint: ['#dcf5e5', '#b5e6c6'] }
     ];
@@ -1176,15 +1176,6 @@
                 link.rel = 'noopener noreferrer';
                 link.textContent = `${quest.link.label} ↗`;
                 body.appendChild(link);
-            } else if (quest.project) {
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = 'about-quest__action';
-                button.textContent = `${quest.project.label} →`;
-                button.addEventListener('click', () => {
-                    if (typeof openProjectDialog === 'function') openProjectDialog(quest.project.id);
-                });
-                body.appendChild(button);
             }
 
             item.append(art, body);

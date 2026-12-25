@@ -9,29 +9,55 @@ Welcome to the repo containing my personal portfolio website/project.
 
 Everything that ships lives in [`docs/`](docs/) (served by GitHub Pages at [noahhathout.com](https://noahhathout.com)).
 
+The site is one page, `docs/index.html`, plus the game on `docs/play.html`. Plain HTML, CSS, and JavaScript: no build step and no outside scripts.
+
 | File | What it does |
 | --- | --- |
-| `docs/index.html` | Page markup plus most styles (inline `<style>` at the bottom) |
-| `docs/script.js` | Theme toggle, nav, experience timeline, skills cubes, **project data** (`projectEntries`), project grid + detail dialog |
-| `docs/interactions.js` | Command palette (`Ctrl/⌘ K` or `/`), scroll reveals, copy-email toast, flag-emoji fallback |
-| `docs/sections.js` | Experience timeline progress + durations, award unlocks/tilt, contact clock, and note composer |
-| `docs/contact.js` | Contact pixel-art icons and the Boston skyline (sky follows Boston time) |
-| `docs/pixel-kit.js` | Shared pixel-art palette + painter (Contact/Skills/Experience art), plus `PixelKit.art`: dithered ramps, noise, bitmaps, glows, crisp sizing, and a visibility-aware animation loop used by the code-drawn scenes |
-| `docs/hero-art.js` | Hero: the PixelMe portrait (a 52px sprite in `FACE`, peace sign on hover) and the landscape behind the copy (misty morning in light mode, aurora night in dark mode; the robot follows the cursor, taps send a paper plane or a shooting star) |
-| `docs/tv-channels.js` | The Contact CRT's channels, drawn at 168×126: Giza, Roma, a [Course]out attract loop, and a test card (tap the screen to flip) |
-| `docs/about.js` | About section: character sheet, photo deck (`aboutPhotos`), pixel-art world tour (`aboutStops`), side quests (`aboutQuests`) |
-| `docs/about-portrait.js` | About section's pixel-art portrait (straw hat, Fuji, floating torii, sakura): drawn in code on a 240×300 canvas, with dusk/night palettes in `MODES` that follow the site theme, plus fireworks, ripples, and speech bubbles on tap |
-| `docs/game.js` | Atari [Course]out: the Breakout mini-game and its shared leaderboard |
-| `docs/assets/css/*.css` | Styles for the pieces above (`enhancements`, `sections`, `about`, `game`) |
-| `docs/assets/opt/` | Web-sized WebP/MP4 copies of the images and clips the page actually loads |
+| `docs/index.html` | The page. All of its text is in the markup, so most edits happen here |
+| `docs/play.html`, `game.js` | Atari [Course]out and its shared leaderboard |
+| `docs/404.html` | "Level not found". One file on purpose: it answers for any address, so its styles and its drawing are inside it |
+| `docs/pixel-kit.js` | Shared pixel-art palette, painter, and animation loop used by the drawn scenes |
+| `docs/site.js` | Both pages: theme switch, small-screen menu, copy buttons, "Pause animations" (`data-still` on `<html>`), holding the page still behind a dialog, and clips that play only on screen (with a pause button) |
+| `docs/home.js` | Where you are in the header, resume pop-up, search (Ctrl K or /), the note writer, the small icons, and the scroll effects |
+| `docs/hero-art.js` | Landing page: the pixel me and the landscape. The robot follows the cursor and drives past the places I've lived (landmarks come from `aboutStops` in `about.js`) |
+| `docs/guide.js` | "Let my robot show you around", the 60-second tour. `window.siteGuide.start()` and `.stop()` |
+| `docs/world.js` | The strips of landscape between sections, and the small robot on the progress line |
+| `docs/projects.js` | Project cards, their detail view (each project has its own address), and the filters |
+| `docs/tabletop.js` | "Get in Pollux's way", a small cleaning-robot simulation that plans with A* on the map it builds |
+| `docs/pixel3d.js`, `pixel-arm.js` | A tiny 3D renderer that draws pixel art, and the six-joint robot arm built on it |
+| `docs/sorter.js` | "Give Trashformer something to sort", a small sorting simulation |
+| `docs/nodes.js` | The blocks beside BROS2 that run a small drawn robot |
+| `docs/timeline.js` | Experience and education: the chart, the icons, the rail, and the walker; also the awards |
+| `docs/about-portrait.js`, `about.js` | The Fuji portrait and the places (`aboutStops`). The hobbies are markup in `index.html`; `arm.js` brings them to life |
+| `docs/arm.js` | The robot arm that fetches a hobby |
+| `docs/skills.js` | The skill list's links to where each tool was used, and the toolbox of cubes |
+| `docs/contact.js`, `tv-channels.js` | The contact icons, the Boston riverbank (its sky follows Boston time) where the robot arrives with what the arm last fetched, and the TV's channels |
+| `docs/locale.js` | Flag-emoji fallback for Windows and the Boston clock |
+| `docs/assets/css/site.css` | Both pages: colours, the pixel frame (`.px`), header, footer, buttons |
+| `docs/assets/css/home.css` | Landing page, short version, character sheet, contact, search |
+| `docs/assets/css/` | One file per part for the rest: `projects`, `table`, `sorter`, `bros2`, `experience`, `about`, `arm`, `skills`, `world`, `guide`, `game`, `play` |
+| `docs/assets/opt/` | Web-sized WebP/MP4 copies of the images and clips the pages load |
 
-**Adding a project:** add an object to `projectEntries` in `docs/script.js`. `categories` drives the filter chips, `tags` show on the card, `details` show in the pop-up, and `status: 'live' | 'private' | 'building'` adds a badge. Use `upcoming: { ... }` for a locked "coming soon" card.
+**After changing a script or a stylesheet:** raise the `?v=` at the end of its address in `index.html` (and `play.html`), so browsers fetch the new one.
 
-**About section:** add photos to `aboutPhotos` and tour stops to `aboutStops` at the top of `docs/about.js` (a stop's optional `photo` replaces its pixel scene). The photo deck is parked for now: its `.about-intro__deck` block in `index.html` has `hidden`, and the pixel portrait (`.about-intro__portrait`) sits in its place. Move `hidden` from one block to the other to swap back (the deck loads no photos while it's hidden).
+**Adding a project:** copy an `<article class="card">` in `docs/index.html`. `data-project` is its name in links and search, `data-cats` sets the
+filters, and `.card__more` holds the points that show when the card is opened. For a clip, `data-src` is the MP4 and `poster` a WebP still
+(`data-poster` works too, and waits until the card is near the screen). To list it under a skill cube, add `p:<name>` to that skill's `uses` in `docs/skills.js`.
+
+**Adding a product:** copy the `<article class="product">` under "What I'm building now". They stack by themselves.
+
+**Adding a role or a school:** copy a `<li class="stop">`. `data-sprite` picks its icon from `timeline.js`, `data-kind` is `work` or `school`, and
+`data-role` is its name in search and in `ROLES` in `docs/skills.js`.
+
+**Changing the character sheet:** one `<div>` per row under `class="sheet"` in `docs/index.html`. `data-icon` picks a 9x9 icon from `ICONS` in `docs/home.js`.
+
+**Search:** sections and actions are the two lists at the top of the search part of `docs/home.js`, each with hidden words that also find it. Projects and timeline stops add themselves.
+
+**Swapping the resume:** replace `docs/assets/files/noah_hathout_resume.pdf` and keep the filename.
 
 **Server (`server.js`, deployed on Render):** besides the game leaderboard it hosts the BROS2 early-access waitlist (the page doesn't call it right now): `GET /api/bros2/interest` (count), `POST /api/bros2/interest` (`{ email, role? }`), and `GET /api/bros2/interest/export`, which needs the header `x-admin-key` to match the `INTEREST_ADMIN_KEY` environment variable (export is off when it's unset). `DB_DIR` overrides the database folder (default `/data/db`) for local testing.
 
-**PixelMe:** the sprite lives in `FACE` in `docs/hero-art.js`. The static copies (`assets/opt/PixelMe.webp`, `assets/images/pixelme-icon.png`, `pixelme-touch.png`, `PixelMe.png`, and the portrait on `assets/opt/og-card.jpg`) are that sprite exported at whole-number scales, so re-export them if you change it.
+**PixelMe:** the sprite lives in `FACE` in `docs/hero-art.js`. The static copies (`assets/opt/PixelMe.webp`, `assets/images/pixelme-icon.png`, `pixelme-touch.png`, `PixelMe.png`, and the portrait on `assets/opt/og-card.jpg`, the 1200x630 picture that shows when the site is shared) are that sprite exported at whole-number scales, so re-export them if you change it.
 
 **Adding images:** drop the original in `docs/assets/images/`, then save a web-sized copy (WebP, around 1000px wide for projects and 320px for logos) in `docs/assets/opt/` and point the page at that copy.
 

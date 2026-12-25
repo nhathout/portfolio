@@ -1,0 +1,260 @@
+/* "Let my robot show you around" (guide.js): the panel at the bottom of the screen that the
+   rover drives along, and the marks it puts on the page. */
+
+/* The panel is dark on both themes, like the block diagram, so it never reads as one more card. */
+.guide {
+  --ink: #f1f6ff;
+  --surface-strong: #263a5e;
+  --accent: #38bdf8;
+  --accent-strong: #8cf5e6;
+  --on-accent: #06121f;
+  --focus: #facc15;
+  --px-frame: #050a14;
+  --px-frame-hover: #38bdf8;
+  --gap: 14px;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 45;
+  width: min(940px, 100% - 3rem);
+  margin-inline: auto;
+  background: #14213a;
+  color: #dbe7f7;
+  animation: guide-in 340ms steps(7, end);
+}
+
+.guide.px { --px-c: #0b1220; }
+html.darkmode .guide.px { --px-c: #5a71a3; }
+.guide:focus { outline: none; }
+
+@keyframes guide-in {
+  from { transform: translateY(calc(100% + 90px)); }
+}
+
+/* the edge it drives along: one stretch for each stop, as long as the stop lasts */
+.guide__road {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  gap: 3px;
+}
+
+.guide__road i {
+  flex: var(--w) 1 0;
+  height: 6px;
+  background: #33476d;
+}
+
+.guide__road b {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #73eff7;
+}
+
+.guide.is-paused .guide__road b { background: #ffcd75; }
+
+.guide__rover {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 3px);
+  height: auto;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.guide__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.4rem;
+  padding: 1.15rem 1.1rem 0.85rem 1.3rem;
+}
+
+.guide__words { flex: 1 1 19rem; min-width: 0; }
+
+.guide__name {
+  display: flex;
+  gap: 0.9rem;
+  color: #8cf5e6;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+}
+
+.guide__name span { color: #a9c1da; font-weight: 400; font-variant-numeric: tabular-nums; }
+.guide.is-paused .guide__name b { color: #ffcd75; }
+
+/* every line sits in the same cell, so the box keeps its size while they change */
+.guide__lines { display: grid; margin-top: 0.15rem; }
+
+.guide__line,
+.guide__ghost {
+  grid-area: 1 / 1;
+  color: var(--ink);
+  font-size: 0.98rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.guide__ghost { visibility: hidden; }
+.guide__rest { opacity: 0; }
+
+.guide__keys { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.guide .btn { letter-spacing: 0.05em; }
+.guide__icon { width: 46px; padding: 0; }
+.guide__play { min-width: 7.4rem; }
+
+/* ---------------- the marks on the page ---------------- */
+.is-guide-spot.px { --px-c: var(--px-frame-hover); }
+
+.guide-spot {
+  position: absolute;
+  z-index: 43;
+  pointer-events: none;
+}
+
+.guide-spot i {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 0 solid var(--px-frame-hover);
+  transition: transform 300ms steps(5, end);
+}
+
+.guide-spot i:nth-child(1) { top: 0; left: 0; border-width: 6px 0 0 6px; transform: translate(-18px, -18px); }
+.guide-spot i:nth-child(2) { top: 0; right: 0; border-width: 6px 6px 0 0; transform: translate(18px, -18px); }
+.guide-spot i:nth-child(3) { bottom: 0; right: 0; border-width: 0 6px 6px 0; transform: translate(18px, 18px); }
+.guide-spot i:nth-child(4) { bottom: 0; left: 0; border-width: 0 0 6px 6px; transform: translate(-18px, 18px); }
+.guide-spot.is-set i { transform: none; }
+
+/* where the rover points: a pixel cross with one ring that opens once */
+.guide-dot {
+  --c: #ef7d57;
+  position: absolute;
+  z-index: 43;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: var(--c);
+  box-shadow: 0 -4px 0 0 var(--c), 0 4px 0 0 var(--c), -4px 0 0 0 var(--c), 4px 0 0 0 var(--c);
+  animation: guide-dot 160ms steps(2, end) var(--wait, 0ms) backwards;
+  pointer-events: none;
+}
+
+.guide-dot::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border: 3px solid var(--c);
+  opacity: 0;
+  animation: guide-ring 560ms steps(6, end) var(--wait, 0ms) 1;
+}
+
+.guide-dot.is-passing { animation: guide-pass 900ms linear var(--wait, 0ms) both; }
+
+@keyframes guide-dot { from { transform: scale(0); } }
+@keyframes guide-ring {
+  0% { opacity: 1; transform: scale(0.6); }
+  99% { opacity: 1; transform: scale(2.2); }
+  100% { opacity: 0; transform: scale(2.2); }
+}
+@keyframes guide-pass { 0%, 100% { opacity: 0; } 1%, 99% { opacity: 1; } }
+
+.guide-beam {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.guide-beam i {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  background: #ef7d57;
+  opacity: 0;
+  animation: guide-beam 380ms linear;
+}
+
+@keyframes guide-beam { 0%, 100% { opacity: 1; } }
+
+/* the page dissolves in blocks before a long jump */
+.guide-cut {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 44;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* one panel at the bottom at a time, and short messages above it */
+html.is-guided .resume-pop { visibility: hidden; opacity: 0; transition: none; }
+html.is-guided .toast { bottom: calc(var(--guide-h, 120px) + 70px); }
+
+@media (max-width: 720px) {
+  .guide {
+    bottom: calc(11px + env(safe-area-inset-bottom, 0px));
+    width: calc(100% - 22px);
+  }
+
+  .guide__body { padding: 1rem 0.7rem 0.55rem; }
+
+  /* here the rover stays inside, beside the name and the first line, instead of on the page's own buttons */
+  .guide__words { position: relative; flex-basis: 100%; }
+  .guide__rover { left: auto; right: -20px; bottom: calc(100% - 40px); }
+  .guide__name { gap: 0.5rem; margin-right: 64px; letter-spacing: 0; white-space: nowrap; }
+
+  .guide__line::before,
+  .guide__ghost::before {
+    content: "";
+    float: right;
+    width: 64px;
+    height: 16px;
+  }
+
+  .guide__line, .guide__ghost { font-size: 0.86rem; line-height: 1.45; }
+  .guide__keys { flex: 1 1 100%; }
+  .guide__keys > :not(.guide__icon) { flex: 1 1 auto; }
+  .guide .btn { padding-inline: 0.6rem; font-size: 0.76rem; }
+  .guide__icon.guide__icon { padding: 0; }
+  .guide__play { min-width: 0; }
+  .guide__keys > .guide__resume { flex-basis: calc(100% - 4px); }
+}
+
+/* a phone on its side: everything in one row */
+@media (max-height: 480px) and (min-width: 560px) {
+  .guide { bottom: calc(7px + env(safe-area-inset-bottom, 0px)); }
+  .guide__body { flex-wrap: nowrap; padding-block: 0.75rem 0.45rem; }
+  .guide__words { flex: 1 1 12rem; }
+  .guide__line, .guide__ghost { font-size: 0.86rem; line-height: 1.35; }
+  .guide__keys { flex: none; }
+  .guide.is-done .guide__keys { flex: 0 1 22rem; }
+  .guide__keys > .guide__resume { flex-basis: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide, .guide-dot, .guide-dot::after { animation: none; }
+  .guide-spot i { transition: none; }
+  .guide-dot.is-passing { animation: none; }
+}
+
+html[data-still] .guide,
+html[data-still] .guide-dot,
+html[data-still] .guide-dot::after { animation: none; }
+html[data-still] .guide-spot i { transition: none; }
+
+@media (forced-colors: active) {
+  .guide { outline: 2px solid; }
+}
+
+@media print {
+  .guide, .guide-spot, .guide-dot, .guide-beam, .guide-cut { display: none; }
+}

@@ -1,0 +1,1340 @@
+/* The home page. Colours, the pixel frame, header, footer and buttons come from site.css. */
+
+.sec {
+  padding-top: clamp(4.5rem, 3rem + 5vw, 7.5rem);
+}
+
+/* section heading: big mono title, then a line of pixels that draws itself */
+.sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  align-items: first baseline;
+  gap: 0.6rem 2rem;
+  margin-bottom: clamp(1.8rem, 3vw, 2.6rem);
+}
+
+.sec-head h2,
+.h2 {
+  color: var(--ink);
+  font-size: clamp(1.75rem, 1.2rem + 2.3vw, 2.9rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.sec-head h2::after {
+  content: "";
+  display: block;
+  width: 7.5rem;
+  height: 6px;
+  margin-top: 0.8rem;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 12px, var(--accent-warm) 12px 18px);
+}
+
+.sec-head.rv-in h2::after { animation: draw-line 700ms steps(10, end) both; }
+
+@keyframes draw-line {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.sec-head p {
+  max-width: 34rem;
+  font-size: 0.95rem;
+}
+
+/* things below the fold rise into place once */
+.rv-wait.rv-wait {
+  opacity: 0;
+  translate: 0 26px;
+}
+
+.rv-in.rv-in {
+  transition: opacity 420ms ease var(--rv-delay, 0ms), translate 520ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--rv-delay, 0ms);
+}
+
+/* ================================================================== */
+/*  Landing page                                                      */
+/* ================================================================== */
+.hero-panel {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: max(100svh, 640px);
+  margin-top: calc(var(--header) * -1);
+  padding: calc(var(--header) + 1.25rem) 1.25rem 4.5rem;
+  overflow: hidden;
+  /* hero-art.js paints the pixel landscape over this; the gradient is the no-script sky */
+  background: var(--hero-sky);
+  color: var(--ink);
+  text-align: center;
+}
+
+.hero-panel > .hero-scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  max-width: none;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.hero-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, transparent 0 86%, var(--surface) 100%);
+  pointer-events: none;
+}
+
+.hero__copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+}
+
+.hero__copy > * { animation: hero-in 480ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.hero__copy > :nth-child(2) { animation-delay: 60ms; }
+.hero__copy > :nth-child(4) { animation-delay: 110ms; }
+.hero__copy > :nth-child(5) { animation-delay: 160ms; }
+.hero__copy > :nth-child(6) { animation-delay: 210ms; }
+.hero__copy > :nth-child(7) { animation-delay: 260ms; }
+
+@keyframes hero-in {
+  from { opacity: 0.25; transform: translateY(18px); }
+}
+
+.pixel-portrait {
+  width: 156px;
+  height: 156px;
+  margin: 3px;
+  background: var(--surface-strong);
+  image-rendering: pixelated;
+}
+
+.hero-me {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* the resume button that fills up */
+.hero__resume {
+  margin-top: clamp(1.1rem, 3.4vh, 2.2rem);
+}
+
+.hero__resume .btn {
+  min-height: 52px;
+  padding-inline: 1.7rem;
+  background: color-mix(in srgb, var(--surface-strong) 84%, transparent);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+}
+
+.btn img {
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+}
+
+@media (hover: hover) {
+  .btn:hover img { animation: tray 520ms steps(5, end); }
+}
+
+@keyframes tray {
+  0%, 100% { transform: none; }
+  35% { transform: translateY(-6px); }
+  65% { transform: translateY(3px); }
+}
+
+/* the greeting types itself on one line; its size follows the window */
+.hero-intro {
+  width: max-content;
+  max-width: 100%;
+  margin-top: clamp(1rem, 3vh, 1.8rem);
+  font-size: clamp(0.72rem, calc((100vw - 3rem) / 25.5), 1.75rem);
+  line-height: 1.3;
+}
+
+.typewriter-text {
+  display: inline-block;
+  overflow: clip visible;
+  padding-right: 0.3em;
+  border-right: 0.12em solid var(--ink);
+  white-space: nowrap;
+  letter-spacing: 0.03em;
+  animation: hero-type 2.2s steps(38, end) 200ms both, hero-caret 0.7s step-end infinite;
+}
+
+@keyframes hero-type {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes hero-caret {
+  50% { border-color: transparent; }
+}
+
+.waving-hand {
+  display: inline-block;
+  transform-origin: 70% 70%;
+  animation: wave 2.4s 2.3s 3;
+}
+
+@keyframes wave {
+  0%, 60%, 100% { transform: none; }
+  12%, 36% { transform: rotate(16deg); }
+  24%, 48% { transform: rotate(-10deg); }
+}
+
+.hero-title {
+  margin-top: clamp(0.8rem, 2.6vh, 1.6rem);
+  font-size: clamp(2.05rem, 1rem + 4.4vw, 3.9rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.hero-school {
+  --px-u: 1px;
+  position: relative;
+  margin-top: 1rem;
+  padding: 0.3rem 0.65rem;
+  background: color-mix(in srgb, var(--surface-strong) 62%, transparent);
+  font-size: clamp(1rem, 0.72rem + 1.3vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.3;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.hero-school:hover {
+  background: var(--accent-strong);
+  color: var(--on-accent);
+}
+
+.hero-now {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 0.85rem;
+  max-width: 62rem;
+  margin-top: clamp(1.1rem, 2.8vh, 1.7rem);
+}
+
+.hero-now__chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 38px;
+  padding: 0.45rem 0.85rem;
+  background: color-mix(in srgb, var(--surface-strong) 90%, transparent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+  transition: translate 140ms ease;
+}
+
+/* a finger gets a little more than what shows */
+.hero-now__chip::after,
+.hero-school::after {
+  content: "";
+  position: absolute;
+  inset: -5px 0;
+}
+
+.hero-now__chip:hover { translate: 0 -3px; }
+
+.hero-now__dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  flex: none;
+  background: var(--dot, #0284c7);
+}
+
+.hero-now__dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--dot, #0284c7);
+  animation: ping 2.4s steps(8, end) infinite;
+  animation-delay: var(--wait, 0s);
+}
+
+@keyframes ping {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  80%, 100% { transform: scale(1.7); opacity: 0; }
+}
+
+.hero-socials {
+  display: flex;
+  gap: 0.9rem;
+  margin-top: clamp(1rem, 2.4vh, 1.4rem);
+}
+
+/* a small name tag pops up over an icon button */
+[data-tip] { overflow: visible; }
+
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  padding: 0.25rem 0.5rem;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition: opacity 120ms ease, transform 160ms steps(3, end);
+  pointer-events: none;
+}
+
+[data-tip]:is(:hover, :focus-visible)::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.hero-scroll {
+  position: absolute;
+  bottom: 1.1rem;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.8rem;
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  translate: -50% 0;
+}
+
+.hero-scroll i {
+  width: 14px;
+  height: 8px;
+  background: currentColor;
+  clip-path: polygon(0 0, 28% 0, 28% 25%, 42% 25%, 42% 50%, 58% 50%, 58% 25%, 72% 25%, 72% 0, 100% 0, 100% 25%, 86% 25%, 86% 50%, 72% 50%, 72% 75%, 58% 75%, 58% 100%, 42% 100%, 42% 75%, 28% 75%, 28% 50%, 14% 50%, 14% 25%, 0 25%);
+  animation: nudge 1.4s steps(4, end) infinite;
+}
+
+@keyframes nudge {
+  50% { transform: translateY(5px); }
+}
+
+/* the copy drifts up slower than the hills while you scroll away */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__drift {
+      animation: hero-away linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90svh;
+    }
+  }
+}
+
+@keyframes hero-away {
+  to { transform: translateY(16vh); opacity: 0.15; }
+}
+
+/* ---------------- the places on the hills (hero-art.js draws them) ---------------- */
+.hero__drift { position: relative; z-index: 2; max-width: 100%; }
+
+.hero-marks {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hero-mark {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.hero-mark__say {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  display: grid;
+  width: max-content;
+  max-width: 10.5rem;
+  padding: 0.35rem 0.6rem 0.4rem;
+  background: var(--surface-strong);
+  color: var(--ink-soft);
+  font-size: 0.7rem;
+  line-height: 1.35;
+  text-align: left;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 8px;
+  transition: opacity 120ms ease, translate 180ms steps(3, end), visibility 0s linear 180ms;
+}
+
+.hero-mark__say b { color: var(--ink); font-size: 0.82rem; }
+.hero-mark[data-side="start"] .hero-mark__say { left: 0; }
+.hero-mark[data-side="mid"] .hero-mark__say { left: 50%; margin-left: -4.6rem; }
+.hero-mark[data-side="end"] .hero-mark__say { right: 0; }
+
+.hero-mark:is(.is-on, :hover, :focus-visible) .hero-mark__say {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0s;
+}
+
+/* on a phone: just the name, on the ground under it */
+.hero-mark.is-low .hero-mark__say {
+  top: calc(100% + 5px);
+  bottom: auto;
+  left: 0;
+  right: auto;
+  margin: 0;
+  padding: 0.1rem 0.4rem;
+}
+
+.hero-mark.is-low.is-second .hero-mark__say { left: auto; right: 0; }
+
+.hero-mark.is-low .hero-mark__say span { display: none; }
+.hero-mark.is-low .hero-mark__say b { font-size: 0.7rem; }
+
+/* ---------------- the resume pop-up ---------------- */
+.resume-pop {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 40;
+  width: min(320px, calc(100vw - 40px));
+  padding: 1.15rem 1.3rem 1.25rem;
+  background: #fff7d6;
+  color: #1f2937;
+  visibility: hidden;   /* and so out of reach of the Tab key */
+  transform: translateY(calc(100% + 40px));
+  transition: transform 200ms steps(6, end), visibility 0s linear 200ms;
+}
+
+.resume-pop.is-on {
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+html[data-held] .resume-pop { visibility: hidden; transition: none; }
+
+.resume-pop__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.resume-pop__head small {
+  color: #5b6472;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.resume-pop p:not(.resume-pop__head) {
+  margin: 0.5rem 0 0.9rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.resume-pop .btn {
+  --px-c: #333c57;
+  width: calc(100% - 4px);
+  background: linear-gradient(110deg, #1c9a86 0 34%, #7fae5e 34% 50%, #c4b843 50% 66%, #fac123 66%);
+  color: #0f172a;
+}
+
+.resume-pop .btn::before { background: #053b36; }
+.resume-pop .btn:is(:hover, :active) { color: #effefb; }
+
+.resume-pop__close {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 44px;
+  height: 44px;
+}
+
+.resume-pop__close::before,
+.resume-pop__close::after {
+  content: "";
+  position: absolute;
+  top: 21px;
+  left: 11px;
+  width: 22px;
+  height: 3px;
+  background: #1f2937;
+  transform: rotate(45deg);
+  transition: transform 240ms ease;
+}
+
+.resume-pop__close::after { transform: rotate(-45deg); }
+.resume-pop__close:hover::before { transform: rotate(135deg); }
+.resume-pop__close:hover::after { transform: rotate(45deg); }
+
+/* past the landing page it folds to a small card */
+.resume-pop.is-small {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: auto;
+  padding: 0.6rem 3rem 0.6rem 0.9rem;
+}
+
+.is-small .resume-pop__head { flex-direction: column; gap: 0; font-size: 1rem; line-height: 1.2; }
+.is-small .resume-pop__head small { font-size: 0.66rem; letter-spacing: 0.1em; }
+.resume-pop.is-small p:not(.resume-pop__head) { display: none; }
+.resume-pop.is-small .btn { width: auto; min-height: 44px; padding: 0.4rem 0.8rem; font-size: 0.7rem; }
+.is-small .btn img { width: 20px; height: 20px; }
+.is-small .resume-pop__close { top: 50%; right: 0.1rem; translate: 0 -50%; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 95;
+  max-width: calc(100vw - 2.5rem);
+  padding: 0.7rem 1.1rem;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.88rem;
+  font-weight: 700;
+  opacity: 0;
+  transform: translate(-50%, 24px);
+  transition: opacity 160ms ease, transform 200ms steps(4, end);
+  pointer-events: none;
+}
+
+.toast.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ================================================================== */
+/*  The short version                                                 */
+/* ================================================================== */
+.glance { padding-top: clamp(1.6rem, 1rem + 2vw, 2.8rem); }
+
+/* the question, the robot's answer, and four links for reading instead */
+.glance__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1.3rem;
+  margin-bottom: 1.25rem;
+}
+
+.glance__title {
+  color: var(--ink);
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.4rem);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.glance__head .btn { letter-spacing: 0.04em; text-transform: none; font-size: 0.88rem; }
+.glance__note { font-size: 0.82rem; }
+
+/* no tour (no script, or a browser it can't run in): no promise of one either */
+[data-guide-start][hidden] + .glance__note { display: none; }
+
+/* 13x12 art pixels at 2x; it keeps its own light tile, so it reads on both button colours */
+.glance__bot {
+  flex: none;
+  box-sizing: content-box;
+  width: 26px;
+  height: 24px;
+  margin-left: -0.4rem;
+  padding: 3px 4px;
+  background: #f6f8f3;
+  image-rendering: pixelated;
+}
+
+@media (hover: hover) {
+  .btn:hover .glance__bot { animation: tray 520ms steps(5, end); }
+}
+
+.glance__row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.3rem;
+}
+
+.glance__card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 0.9rem;
+  align-content: start;
+  align-items: center;
+  height: calc(100% - 6px);
+  margin: 3px;
+  padding: 1.05rem 1.1rem 1.15rem;
+  background: var(--surface-strong);
+}
+
+.glance__card canvas {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+
+/* the icons have dark outlines: at night they keep a light tile of their own */
+html.darkmode .glance__card canvas { padding: 8px; background: #dbe4ee; }
+
+.glance__card b {
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.glance__card span {
+  grid-column: 1 / -1;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.glance__card:is(:hover, :focus-visible) canvas { animation: tray 520ms steps(5, end); }
+
+@media (max-width: 1080px) {
+  .glance__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .glance__row { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+}
+
+/* ================================================================== */
+/*  About: the portrait, the places, the hobbies (about.css), the game */
+/* ================================================================== */
+#about { position: relative; }
+#about .about-intro { padding-top: 0; }
+#about .about-intro > * { min-width: 0; }
+#about .about-lede { color: var(--ink-soft); font-size: 1rem; line-height: 1.75; }
+
+/* ---------------- the character sheet ---------------- */
+.sheet {
+  margin: 1.8rem 3px 3px;
+  background: var(--surface-strong);
+}
+
+.sheet__head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1.1rem;
+  background: #1b1f33;
+  color: #ffffff;
+}
+
+.sheet__head img {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  image-rendering: pixelated;
+  outline: 2px solid #e8ecf5;
+}
+
+.sheet__eyebrow {
+  color: #73eff7;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.sheet h3 { font-size: 1.12rem; font-weight: 800; line-height: 1.3; }
+
+.sheet__p1 {
+  margin-left: auto;
+  padding: 0.15rem 0.5rem;
+  background: #ffcd75;
+  color: #1a1c2c;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+/* insert coin: a few blinks when it comes into view, then it stays on */
+.sheet.rv-in .sheet__p1 { animation: p1 520ms steps(1, end) 500ms 3; }
+
+@keyframes p1 {
+  50% { opacity: 0.15; }
+}
+
+.sheet dl { padding: 0.35rem 0; }
+
+.sheet dl > div {
+  display: grid;
+  grid-template-columns: 10.2rem minmax(0, 1fr);
+  gap: 0 0.8rem;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.sheet dl > div + div { border-top: 2px dotted var(--border-strong); }
+.sheet dt { position: relative; padding-left: calc(18px + 0.8rem); color: var(--accent-strong); font-weight: 700; }
+.sheet dd { color: var(--ink); }
+.sheet dd > span:not(.sheet__flags) { display: block; color: var(--ink-soft); font-size: 0.86rem; }
+
+.sheet__icon {
+  position: absolute;
+  top: 0.12rem;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+}
+
+.sheet dd a {
+  color: var(--accent-strong);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.sheet__done {
+  display: inline-block;
+  padding: 0 0.45rem;
+  background: #a7f070;
+  color: #14331f;
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.55;
+}
+
+@media (hover: hover) {
+  .sheet dl > div:hover { background: var(--accent-soft); }
+  .sheet dl > div:hover .sheet__icon { animation: tray 520ms steps(5, end); }
+  .sheet dd a:hover { color: var(--accent); }
+}
+
+/* the frame for the pieces about.js draws */
+#about :is(.about-stop, .about-portrait__frame, .about-portrait__btn) {
+  --px-u: 3px;
+  --px-c: var(--px-frame);
+  /* !important: about.css has softer shadows for the active stop */
+  border-color: transparent !important;
+  border-radius: 0;
+  box-shadow:
+    0 calc(var(--px-u) * -1) 0 0 var(--px-c),
+    0 var(--px-u) 0 0 var(--px-c),
+    calc(var(--px-u) * -1) 0 0 0 var(--px-c),
+    var(--px-u) 0 0 0 var(--px-c),
+    calc(var(--px-u) * 2) calc(var(--px-u) * 3) 0 0 var(--px-drop) !important;
+}
+
+#about .about-portrait__btn { --px-u: 2px; }
+#about :is(.about-stop, .about-portrait__btn):is(:hover, :focus-visible),
+#about .about-stop.is-active,
+#about .about-portrait__btn[aria-pressed="true"] { --px-c: var(--px-frame-hover); }
+/* the colours of the sky until the portrait is painted */
+#about .about-portrait .about-portrait__frame { background: linear-gradient(#2a1c4a, #7a3568 38%, #ef8a4e 56%, #3a2148 60%, #140f28); }
+#about .about-portrait[data-mode="night"] .about-portrait__frame { background: linear-gradient(#060818, #19244c 38%, #415678 56%, #10162c 60%, #06070f); }
+
+@media (max-width: 420px) {
+  /* three cubes a row: the names need all the room */
+  #skills .skill-label { max-width: 100%; padding-inline: 0.28rem; font-size: 0.68rem; letter-spacing: 0; }
+  #skills .skill-label__count { display: none; }
+}
+
+#about :is(.about-stop__scene, .about-route__pin, .about-stop__region, .about-stop__stamp, .about-tour__dot) { border-radius: 0; }
+
+.arcade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin: clamp(3rem, 6vw, 4.5rem) 3px 3px;
+  background: #fff3cf;
+  color: #1e293b;
+}
+
+html.darkmode .arcade { background: var(--surface-strong); color: var(--ink-soft); }
+html.darkmode .arcade :is(h2, h3) { color: var(--ink); }
+
+.arcade__copy {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.9rem;
+  padding: clamp(1.4rem, 3vw, 2.4rem);
+}
+
+.arcade h3 { color: #0f172a; font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.1rem); font-weight: 800; line-height: 1.15; }
+.arcade .btn { background: #053b36; color: #effefb; }
+.arcade .btn::before { background: #00796b; }
+.arcade canvas { width: 100%; height: 100%; min-height: 240px; object-fit: cover; image-rendering: pixelated; background: #0f172a; }
+
+.outro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.1rem 2.2rem;
+  margin-top: clamp(2.2rem, 4vw, 3.2rem);
+}
+
+.outro p { flex: 1 1 26rem; max-width: 52rem; }
+.outro .btn { min-width: 9rem; }
+
+/* ================================================================== */
+/*  Contact                                                           */
+/* ================================================================== */
+.contact {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+/* the card comes first in the page; with room for both, the TV stands on its left */
+.contact .crt { order: -1; }
+
+.contact__card {
+  margin: 3px;
+  padding: clamp(1.3rem, 3vw, 2.2rem);
+  background: var(--surface-strong);
+}
+
+.contact-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+  margin-top: 1.4rem;
+}
+
+/* five links in two columns: email has a row to itself, and room for the paper plane */
+.contact-link--email { grid-column: 1 / -1; }
+
+.contact-link {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 2px;
+  padding: 0.75rem 0.9rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 800;
+  line-height: 1.3;
+  transition: translate 140ms ease, background 140ms ease;
+}
+
+.contact-link:hover { background: var(--accent-soft); translate: -2px -3px; }
+.contact-link:active { translate: 3px 4px; }
+.contact-link small { display: block; color: var(--ink-muted); font-size: 0.76rem; font-weight: 600; }
+.contact-link :is(img, canvas) { width: 48px; height: 48px; flex: none; image-rendering: pixelated; transition: transform 200ms steps(4, end); }
+.contact-link:hover :is(img, canvas) { transform: translateY(-3px) rotate(-5deg); }
+
+/* the paper plane on the email link (contact.js) */
+.contact-link .contact-plane {
+  width: 168px;
+  height: 40px;
+  margin-left: auto;
+}
+
+.contact-link:hover .contact-plane { transform: none; }
+
+@media (max-width: 480px) {
+  .contact-links { grid-template-columns: minmax(0, 1fr); }
+  .contact-link .contact-plane { display: none; }
+}
+
+.contact__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 1.3rem;
+}
+
+.composer { margin: 1.5rem 2px 2px; background: var(--surface); }
+
+.composer summary {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 52px;
+  padding: 0.6rem 1rem;
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+
+.composer summary::-webkit-details-marker { display: none; }
+.composer summary::after { content: "+"; margin-left: auto; font-size: 1.3rem; line-height: 1; }
+.composer[open] summary::after { content: "-"; }
+
+.composer form {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0.3rem 1rem 1.1rem;
+}
+
+.composer .chip { gap: 0.55rem; }
+
+.composer label,
+.composer legend { margin-bottom: 0.5rem; color: var(--ink); font-size: 0.82rem; font-weight: 700; }
+
+.composer textarea {
+  width: 100%;
+  min-height: 7rem;
+  padding: 0.7rem 0.8rem;
+  border: 2px solid var(--px-frame);
+  background: var(--surface-strong);
+  color: var(--ink);
+  line-height: 1.55;
+  resize: vertical;
+}
+
+/* The end of the road: Boston across the river, painted by contact.js. The height is here, so
+   nothing moves when it is. The sky melts into the page, the grass into the footer below. */
+.skyline {
+  position: relative;
+  z-index: 1;
+  height: 360px;
+  margin-top: clamp(1.6rem, 4vw, 3rem);
+  margin-bottom: -1px;   /* over the footer's line */
+  overflow: hidden;   /* older browsers do not know clip */
+  overflow: clip;
+  background: linear-gradient(var(--surface-soft), var(--surface-soft)) bottom / 100% 24px no-repeat;
+}
+
+html:not(.js) .skyline { display: none; }
+
+.skyline__canvas {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+.skyline__bar {
+  position: absolute;
+  top: 1rem;
+  left: clamp(0.8rem, 3vw, 2rem);
+  right: clamp(0.8rem, 3vw, 2rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem;
+  pointer-events: none;
+}
+
+.skyline__label,
+.skyline__cycle {
+  min-height: 32px;
+  margin: 2px;
+  padding: 0.35rem 0.65rem;
+  background: var(--surface-strong);
+  color: var(--ink);
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.skyline__cycle { position: relative; pointer-events: auto; transition: translate 120ms ease; }
+.skyline__cycle::after { content: ""; position: absolute; inset: -8px; }
+.skyline__cycle:active { translate: 2px 3px; }
+
+.skyline__noah,
+.skyline__rover { position: absolute; -webkit-tap-highlight-color: transparent; }
+
+/* what I say there. It is a link to the note in the card above; its tail points at me. */
+.skyline__say {
+  position: absolute;
+  z-index: 2;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  padding: 0.62rem 0.9rem;
+  background: var(--surface-strong);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  transform-origin: var(--tail, 50%) 100%;
+  animation: say-in 240ms steps(4, end);
+}
+
+.skyline__say b {
+  color: var(--accent-strong);
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.skyline__say.is-brief b { display: none; }
+
+.skyline__say::before,
+.skyline__say::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 2px);
+  left: var(--tail, 50%);
+  width: 14px;
+  height: 8px;
+  background: var(--px-c);
+  clip-path: polygon(0 0, 14px 0, 14px 2px, 12px 2px, 12px 4px, 10px 4px, 10px 6px, 8px 6px, 8px 8px, 6px 8px, 6px 6px, 4px 6px, 4px 4px, 2px 4px, 2px 2px, 0 2px);
+  transform: translateX(-50%);
+}
+
+.skyline__say::after {
+  top: calc(100% - 2px);
+  background: var(--surface-strong);
+}
+
+@media (hover: hover) {
+  .skyline__say:hover { translate: 0 -2px; }
+}
+
+.skyline__say:active { translate: 0 2px; }
+
+@keyframes say-in { from { transform: scale(0.1); } }
+
+/* ================================================================== */
+/*  Search (Ctrl K)                                                   */
+/* ================================================================== */
+.pal {
+  width: min(640px, calc(100vw - 2rem));
+  max-width: none;
+  max-height: min(76svh, 40rem);
+  margin: 10svh auto auto;
+  padding: 0;
+  overflow: hidden;
+  background: var(--surface-strong);
+  color: var(--ink);
+}
+
+.pal[open] { display: flex; flex-direction: column; animation: dlg-in 180ms steps(5, end); }
+.pal::backdrop { background: rgba(8, 12, 24, 0.6); }
+
+.pal__top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0 0.5rem 0 1rem;
+  border-bottom: 3px solid var(--px-frame);
+}
+
+.pal__top svg { flex: none; width: 20px; height: 20px; fill: var(--ink-muted); }
+
+.pal input {
+  flex: 1;
+  min-width: 0;
+  padding: 1rem 0;
+  background: none;
+  font-size: 1rem;   /* 16px: phones don't zoom in on it */
+  font-weight: 700;
+  outline: none;
+}
+
+.pal input::placeholder { color: var(--ink-muted); opacity: 1; }
+
+.pal__close {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.pal__close:focus-visible { outline-offset: -4px; }
+
+.pal__list { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0.4rem; overscroll-behavior: contain; }
+
+.pal__group {
+  padding: 0.75rem 0.7rem 0.3rem;
+  color: var(--accent-strong);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.pal__item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 44px;
+  padding: 0.35rem 0.7rem 0.35rem 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+/* the icons are drawn for a light ground, so they bring their own in both themes */
+.pal__item canvas {
+  flex: none;
+  box-sizing: content-box;
+  width: 18px;
+  height: 18px;
+  padding: 5px;
+  background: #e6ede4;
+  image-rendering: pixelated;
+}
+
+.pal__item small { margin-left: auto; color: var(--ink-muted); font-size: 0.74rem; font-weight: 600; text-align: right; }
+.pal__item[aria-selected="true"] { background: var(--accent-strong); color: var(--on-accent); }
+.pal__item[aria-selected="true"] small { color: inherit; }
+.pal__item[aria-selected="true"] canvas { background: #ffffff; animation: tray 420ms steps(4, end); }
+
+.pal__none { padding: 1.2rem 1.2rem 1.5rem; font-size: 0.92rem; line-height: 2; }
+
+.pal__none button {
+  min-height: 40px;
+  padding: 0 0.8rem;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.pal__keys {
+  display: flex;
+  flex: none;
+  gap: 0.4rem 1.4rem;
+  padding: 0.55rem 1rem;
+  background: var(--surface-soft);
+  font-size: 0.76rem;
+}
+
+.pal__keys kbd {
+  display: inline-block;
+  min-width: 1.5rem;
+  padding: 0 0.35rem;
+  background: var(--surface-strong);
+  color: var(--ink);
+  text-align: center;
+}
+
+/* ================================================================== */
+/*  Smaller screens                                                   */
+/* ================================================================== */
+/* on a laptop the pop-up sits beside the chips, not over them */
+@media (min-width: 1280px) and (max-width: 1560px) {
+  .hero-now { max-width: 46rem; }
+  .hero-now__chip { font-size: 0.74rem; padding-inline: 0.7rem; }
+  .resume-pop:not(.is-small) { right: 16px; width: 272px; padding-inline: 1.1rem; }
+}
+
+/* on a laptop it stays low enough to leave the landmarks in view */
+@media (min-width: 1280px) and (max-height: 920px) {
+  .resume-pop:not(.is-small) { padding-block: 0.8rem 1rem; }
+  .resume-pop:not(.is-small) p:not(.resume-pop__head) { display: none; }
+  .resume-pop:not(.is-small) .btn { margin-top: 0.7rem; }
+  .resume-pop:not(.is-small) .resume-pop__close { top: 0; }
+}
+
+@media (max-width: 1020px) {
+  .contact { grid-template-columns: minmax(0, 1fr); }
+  .contact .crt { order: 0; }
+}
+
+@media (max-width: 820px) {
+  .arcade { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .hero-panel { padding-inline: 1rem; padding-bottom: 4rem; }
+  .hero-now { flex-direction: column; align-items: stretch; gap: 0.7rem; }
+  .hero-now__chip { gap: 0.55rem; min-height: 36px; padding: 0.35rem 0.7rem; font-size: 0.82rem; }
+  .hero__resume .btn { font-size: 0.88rem; }
+
+  .contact p, #about .about-lede { font-size: 0.93rem; line-height: 1.6; }
+  .glance__card { grid-template-columns: 44px minmax(0, 1fr); gap: 0.2rem 0.9rem; padding: 0.85rem 0.95rem 0.95rem; }
+  .glance__card canvas { grid-row: 1 / span 2; width: 44px; height: 44px; align-self: start; }
+  html.darkmode .glance__card canvas { padding: 6px; }
+  .glance__card span { grid-column: 2; font-size: 0.84rem; line-height: 1.5; }
+
+  .glance__head { flex-direction: column; align-items: stretch; gap: 0.7rem; }
+  .glance__head .btn { font-size: 0.82rem; letter-spacing: 0; }
+  .glance__note { text-align: center; }
+
+  /* the value goes under its name, still beside the icon */
+  .sheet dl > div { grid-template-columns: minmax(0, 1fr); padding: 0.4rem 0.95rem; line-height: 1.42; }
+  .sheet dd { padding-left: calc(18px + 0.8rem); }
+  .sheet__head { padding-inline: 0.95rem; }
+  .sheet h3 { font-size: 1rem; }
+  .sheet__eyebrow { letter-spacing: 0.08em; }
+
+  .skyline { height: 330px; }
+  .skyline__bar { top: 0.6rem; }
+  .skyline__more { display: none; }
+  .skyline__say b { display: block; }
+}
+
+@media (max-height: 760px) and (min-width: 641px) {
+  .hero-panel { padding-bottom: 2.5rem; }
+  .hero-scroll { display: none; }
+  .hero-title { font-size: clamp(2rem, 1rem + 3.4vw, 3.1rem); }
+  .hero-school { font-size: clamp(1rem, 0.7rem + 1vw, 1.3rem); }
+}
+
+/* phones, upright and on their side: just the button, so it covers little */
+@media (max-width: 640px), (max-height: 480px) {
+  .resume-pop.is-small { right: 10px; bottom: 10px; padding: 0.4rem 2.7rem 0.4rem 0.45rem; }
+  .is-small .resume-pop__head { display: none; }
+  .is-small .pop-get { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .is-small .pop-what { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; }
+
+  /* room for the list above an on-screen keyboard */
+  .pal { max-height: min(84svh, 40rem); margin-top: 0.8rem; }
+}
+
+/* no keyboard, no shortcut to mention */
+@media (hover: none), (pointer: coarse) {
+  .s-footer__keys,
+  .pal__keys { display: none; }
+}
+
+/* browsers that cannot mix colours yet: plain paper behind the words on the hills */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  .hero__resume .btn,
+  .hero-school,
+  .hero-now__chip { background: var(--surface-strong); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+
+  .typewriter-text { border-right-color: transparent; }
+  .rv-wait.rv-wait { opacity: 1; translate: none; }
+}
+
+/* ---------------- on paper: the words and the still pictures, without what only moves ---------------- */
+@media print {
+  .hero-scene,
+  .hero-marks,
+  .hero-scroll,
+  .hero__resume,
+  .glance__head,
+  .resume-pop,
+  .toast,
+  .table,
+  .sorter,
+  .board,
+  .chips,
+  .more-say,
+  .more-above,
+  .clip__btn,
+  .stop details:not([open]),
+  .about-intro__portrait,
+  .about-route,
+  .about-tour__viewport,
+  .about-tour__footer,
+  .fun__stage,
+  .fun__said,
+  .fun__hint,
+  .fun__drive,
+  .arcade,
+  .outro,
+  .skills-panel,
+  .contact .crt,
+  .contact__row,
+  .composer,
+  .skyline { display: none !important; }
+
+  body { font-size: 10.5pt; line-height: 1.5; }
+  .hero-panel { min-height: 0; margin: 0; padding: 0 0 1rem; background: none; }
+  .hero-panel::after { display: none; }
+  .hero__drift, .hero__copy > *, .typewriter-text { animation: none; }
+  .sec, #projects, #more-projects { padding-top: 1.6rem !important; }
+  .rv-wait.rv-wait { opacity: 1; translate: none; }
+
+  /* what waits behind a press */
+  .js .card:not(.tile) .card__more { display: block; }
+  .js .skills-list { display: grid; }
+  .stop summary { display: none; }
+  #about .about-tour { height: auto !important; }
+  #about .about-tour__pin { position: static !important; height: auto !important; }
+  #about.about-enhanced .about-tour__fallback { display: block; }
+
+  /* backgrounds may be left out, so no light words on dark panels */
+  .sheet__head, .sheet__eyebrow, .term, .term :is(b, em), .term__bar { background: none !important; color: var(--ink) !important; }
+  .contact { display: block; }
+  .contact-link--phone::after { content: attr(href); font-weight: 600; }
+  .contact-link--phone small { display: none; }
+
+  .card, .stop, .award, .product, .sheet, .contact__card, .fun__card { break-inside: avoid; }
+  .sec-head, h3 { break-after: avoid; }
+}
+
+/* ---------------- the TV beside the contact card (tv-channels.js draws it, set and all) ---------------- */
+.crt {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+
+html:not(.js) .crt { display: none; }
+
+.crt__set {
+  max-width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* the script sets --tv, so that every pixel of the drawing falls on whole pixels of the screen */
+.crt__canvas {
+  width: var(--tv, 372px);
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+/* the shelf it stands on */
+.crt__caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.7rem;
+  width: calc(min(var(--tv, 372px), 100%) - 4px);
+  margin: 2px;
+  padding: 0.55rem 0.8rem;
+  background: var(--surface-strong);
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+
+.crt__caption time {
+  color: var(--ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.crt__place,
+.crt__caption time { white-space: nowrap; }
+@media (max-width: 420px) { .crt__local { display: none; } }

@@ -38,7 +38,7 @@
       '<path fill="currentColor" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/></svg>';
     slot.style.cssText =
       "display:inline-flex;align-items:center;cursor:pointer;color:#9ca3af;opacity:.5;" +
-      "transition:all .25s ease;padding:6px;border:none;background:none;";
+      "transition:all .25s ease;padding:16px;margin:-10px;border:none;background:none;";
     slot.title = "?";
     slot.addEventListener("mouseenter", () => {
       slot.style.color = "#e8697f";
@@ -62,7 +62,7 @@
       true
     );
     // a heartbeat every so often, for the observant
-    setInterval(() => {
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => {
       slot.style.transform = "scale(1.3)";
       setTimeout(() => (slot.style.transform = "scale(1)"), 180);
     }, 12000);

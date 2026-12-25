@@ -10,6 +10,7 @@
     const startBtn = document.getElementById('startBtn');
     const resetBtn = document.getElementById('resetLeaderboardBtn');
     const leaderboardEl = document.getElementById('leaderboard');
+    const boardToggle = document.getElementById('gameBoardToggle');
     const panelEyebrow = document.getElementById('gamePanelEyebrow');
     const panelTitle = document.getElementById('gamePanelTitle');
     const panelSummary = document.getElementById('gamePanelSummary');
@@ -140,6 +141,9 @@
     let overTimer = 0;
     let bgCache = null;
     let leaderboard = [];
+    // a phone-sized (tall) panel lists the top few; the rest are one tap away
+    const BOARD_TOP = 5;
+    let boardExpanded = false;
     let leaderboardState = 'loading'; // loading | ready | error
     let lastSaved = null;
     let overReason = 'OUT OF LIVES';
@@ -295,7 +299,7 @@
     function syncMuteButton() {
         if (!muteBtn) return;
         muteBtn.setAttribute('aria-pressed', String(muted));
-        muteBtn.setAttribute('aria-label', muted ? 'Turn game sound on' : 'Turn game sound off');
+        muteBtn.setAttribute('aria-label', muted ? 'Sound off: turn it on' : 'Sound on: turn it off');
         const icon = muteBtn.querySelector('.game-toolbar__icon');
         const label = muteBtn.querySelector('[data-sound-label]');
         if (icon) icon.innerHTML = muted ? SPEAKER_OFF : SPEAKER_ON;
@@ -1537,7 +1541,7 @@
 
     if ('IntersectionObserver' in window) {
         new IntersectionObserver(entries => {
-            if (!entries[0].isIntersecting && mode === 'play') pause();
+            if (!entries[entries.length - 1].isIntersecting && mode === 'play') pause();
         }, { threshold: 0.35 }).observe(canvas);
     }
 
@@ -1608,8 +1612,17 @@
         renderLeaderboard();
     }
 
+    function syncBoardToggle() {
+        leaderboardEl.classList.toggle('is-expanded', boardExpanded);
+        if (!boardToggle) return;
+        boardToggle.hidden = leaderboardState !== 'ready' || leaderboard.length <= BOARD_TOP;
+        boardToggle.setAttribute('aria-expanded', String(boardExpanded));
+        boardToggle.textContent = boardExpanded ? `Top ${BOARD_TOP} only` : `See all ${leaderboard.length} scores`;
+    }
+
     function renderLeaderboard() {
         leaderboardEl.innerHTML = '';
+        syncBoardToggle();
         if (leaderboardState === 'loading') {
             const note = document.createElement('p');
             note.className = 'game-leaderboard-empty';
@@ -1639,6 +1652,7 @@
             const item = document.createElement('li');
             item.className = 'game-leaderboard__item';
             if (index < 3) item.classList.add(`is-top${index + 1}`);
+            if (index >= BOARD_TOP) item.classList.add('is-extra');
             if (!highlighted && lastSaved && entry.initials === lastSaved.initials && entry.score === lastSaved.score) {
                 item.classList.add('is-you');
                 item.setAttribute('aria-current', 'true');
@@ -1656,7 +1670,13 @@
             list.appendChild(item);
         });
         leaderboardEl.appendChild(list);
-        leaderboardEl.querySelector('.is-you')?.scrollIntoView({ block: 'nearest' });
+        // bring your own row into view inside the board only (scrollIntoView
+        // would also move the page)
+        const you = leaderboardEl.querySelector('.is-you');
+        if (you && leaderboardEl.scrollHeight > leaderboardEl.clientHeight) {
+            const offset = you.getBoundingClientRect().top - leaderboardEl.getBoundingClientRect().top;
+            leaderboardEl.scrollTop += offset - (leaderboardEl.clientHeight - you.offsetHeight) / 2;
+        }
     }
 
     async function saveScore(initials, value) {
@@ -1747,6 +1767,11 @@
     // ------------------------------------------------------------------
     startBtn.addEventListener('click', startGame);
     resetBtn?.addEventListener('click', resetLeaderboard);
+    boardToggle?.addEventListener('click', () => {
+        boardExpanded = !boardExpanded;
+        syncBoardToggle();
+        if (!boardExpanded) leaderboardEl.scrollTop = 0;
+    });
     pauseBtn?.addEventListener('click', () => {
         if (mode === 'paused') resume();
         else pause();

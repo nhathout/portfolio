@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>Atari [Course]out · Noah Hathout</title>
+  <meta content="A brick-breaker built from Noah Hathout's Boston University courses, with a shared leaderboard." name="description"/>
+  <meta content="Noah Hathout" name="author"/>
+  <link href="https://noahhathout.com/play.html" rel="canonical"/>
+  <meta content="#f6f8f3" name="theme-color"/>
+  <meta content="website" property="og:type"/>
+  <meta content="https://noahhathout.com/play.html" property="og:url"/>
+  <meta content="Atari [Course]out · Noah Hathout" property="og:title"/>
+  <meta content="A brick-breaker built from Noah Hathout's Boston University courses, with a shared leaderboard." property="og:description"/>
+  <meta content="Noah Hathout" property="og:site_name"/>
+  <meta content="https://noahhathout.com/assets/opt/og-card.jpg?v=2026-12-25" property="og:image"/>
+  <meta content="1200" property="og:image:width"/>
+  <meta content="630" property="og:image:height"/>
+  <meta content="Pixel-art portrait of Noah Hathout next to his name and title" property="og:image:alt"/>
+  <meta content="summary_large_image" name="twitter:card"/>
+  <link href="assets/images/pixelme-icon.png" rel="icon" type="image/png"/>
+  <link href="assets/images/pixelme-touch.png" rel="apple-touch-icon"/>
+  <link href="assets/css/site.css?v=2026-12-25b" rel="stylesheet"/>
+  <link href="assets/css/game.css?v=2026-12-25b" rel="stylesheet"/>
+  <link href="assets/css/play.css?v=2026-12-25b" rel="stylesheet"/>
+  <script>
+   (() => {
+     const root = document.documentElement;
+     root.classList.add('js');
+     try {
+       if (localStorage.getItem('darkmode') === 'active') root.classList.add('darkmode');
+     } catch (error) {}
+   })();
+  </script>
+ </head>
+  <body class="play" id="top">
+  <a class="s-skip" href="#main">Skip to content</a>
+
+  <header class="s-header" id="topNav">
+   <div class="wrap s-header__row">
+    <a class="s-brand" href="./">[Noah Hathout]</a>
+    <span aria-hidden="true" class="s-path" id="path">/ ~/play</span>
+    <nav aria-label="Main" class="s-nav" id="siteNav">
+     <a href="./#projects">Projects</a>
+     <a href="./#experience">Experience</a>
+     <a href="./#awards">Awards</a>
+     <a href="./#about">About</a>
+     <a href="./#skills">Skills</a>
+     <a href="./#contact">Contact</a>
+     <a class="btn btn--main px px--s" href="assets/files/noah_hathout_resume.pdf" download="Noah_Hathout_Resume.pdf"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5V2Zm2 2v16h10V8h-4V4H7Zm2 7h6v2H9v-2Zm0 4h6v2H9v-2Z"/></svg><span>Download resume</span></a>
+    </nav>
+    <div class="s-tools">
+     <button aria-label="Switch to dark mode" class="btn px px--s s-tool" data-theme-toggle="" type="button">
+      <svg aria-hidden="true" class="s-moon" viewBox="0 0 24 24"><path d="M20.5 14.8A9 9 0 0 1 9.2 3.5a9 9 0 1 0 11.3 11.3Z"/></svg>
+      <svg aria-hidden="true" class="s-sun" viewBox="0 0 24 24"><path d="M8 8h8v8H8zM11 2h2v4h-2zM11 18h2v4h-2zM2 11h4v2H2zM18 11h4v2h-4zM4 4h3v3H4zM17 4h3v3h-3zM4 17h3v3H4zM17 17h3v3h-3z"/></svg>
+     </button>
+     <button aria-controls="siteNav" aria-expanded="false" aria-label="Menu" class="btn px px--s s-tool s-menubtn" id="menuButton" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v3H3zM3 10.5h18v3H3zM3 16h18v3H3z"/></svg>
+     </button>
+    </div>
+   </div>
+   <div aria-hidden="true" class="s-progress" id="progress"></div>
+  </header>
+
+  <main id="main" tabindex="-1">
+   <section class="wrap play-game">
+    <h1 class="vh">Atari [Course]out</h1>
+    <div class="edex-sidequest" id="mini-game">
+       <div class="edex-sidequest__copy">
+        <p class="edex-sidequest__kicker">
+         A game built from my coursework
+        </p>
+        <h2 class="edex-sidequest__title">
+         Atari [Course]out
+        </h2>
+        <p class="edex-sidequest__desc">
+         Destroy the classes I destroyed :) Every brick is a real course, the combos stack up, and from the second semester on, the thesis fights back.
+        </p>
+        <dl aria-label="Controls" class="game-controls" id="gameControls">
+         <div>
+          <dt>
+           Move
+          </dt>
+          <dd>
+           <kbd>←</kbd> <kbd>→</kbd>, mouse, or drag
+          </dd>
+         </div>
+         <div>
+          <dt>
+           Launch
+          </dt>
+          <dd>
+           <kbd>Space</kbd>, click, or tap
+          </dd>
+         </div>
+         <div>
+          <dt>
+           Pause
+          </dt>
+          <dd>
+           <kbd>Esc</kbd> or <kbd>P</kbd>, or the Pause button
+          </dd>
+         </div>
+        </dl>
+        <ul aria-label="Power-ups" class="game-powerups">
+         <li>
+          <span aria-hidden="true" class="game-cap game-cap--wide">
+           W
+          </span>
+          Wide paddle
+         </li>
+         <li>
+          <span aria-hidden="true" class="game-cap game-cap--multi">
+           M
+          </span>
+          Multiball
+         </li>
+         <li>
+          <span aria-hidden="true" class="game-cap game-cap--slow">
+           S
+          </span>
+          Slow-mo
+         </li>
+         <li>
+          <span aria-hidden="true" class="game-cap game-cap--life">
+           ♥
+          </span>
+          Extra life
+         </li>
+        </ul>
+       </div>
+       <div class="edex-sidequest__play">
+        <div class="game-stage" id="gameStage">
+         <div aria-labelledby="gamePanelTitle" class="edex-game-panel" id="start-screen" role="region">
+          <div class="game-panel__head">
+           <p class="game-panel__eyebrow" id="gamePanelEyebrow">
+            High scores
+           </p>
+           <h3 class="game-panel__title" id="gamePanelTitle">
+            Leaderboard
+           </h3>
+           <p class="game-panel__summary" hidden="" id="gamePanelSummary">
+           </p>
+          </div>
+          <form autocomplete="off" class="game-score-form" hidden="" id="gameScoreForm" novalidate="">
+           <label class="game-score-form__label" for="gameInitials">
+            Put your initials on the board (1–4 letters or numbers)
+           </label>
+           <div class="game-score-form__row">
+            <input autocapitalize="characters" class="game-score-form__input" id="gameInitials" inputmode="text" maxlength="4" name="initials" pattern="[A-Za-z0-9]{1,4}" placeholder="NJPH" spellcheck="false" type="text"/>
+            <button class="game-btn game-btn-primary" type="submit">
+             Save score
+            </button>
+            <button class="game-btn game-btn-ghost" id="gameSkip" type="button">
+             Skip
+            </button>
+           </div>
+           <p aria-live="polite" class="game-score-form__msg" id="gameFormMessage" role="status">
+           </p>
+          </form>
+          <div aria-live="polite" class="game-leaderboard-wrap" id="leaderboard">
+          </div>
+          <button aria-controls="leaderboard" aria-expanded="false" class="game-board-toggle" hidden="" id="gameBoardToggle" type="button">
+           See all scores
+          </button>
+          <div class="edex-game-actions">
+           <button class="game-btn game-btn-primary" id="startBtn" type="button">
+            Start Game
+           </button>
+           <button class="game-btn game-btn-ghost" id="resetLeaderboardBtn" type="button">
+            Reset<span class="game-btn__more"> leaderboard</span>
+           </button>
+          </div>
+         </div>
+         <canvas aria-describedby="gameControls" aria-label="Atari Courseout game board. Arrow keys or the mouse move the paddle, Space launches the ball, P or Escape pauses." class="edex-game-canvas" id="gameCanvas" style="display:none;" tabindex="0">
+         </canvas>
+        </div>
+        <div aria-label="Game controls" class="game-toolbar" role="toolbar">
+         <button aria-pressed="false" class="game-toolbar__btn" hidden="" id="gamePause" type="button">
+          Pause
+         </button>
+         <button class="game-toolbar__btn" hidden="" id="gameQuit" type="button">
+          End run
+         </button>
+         <button aria-pressed="false" class="game-toolbar__btn game-toolbar__btn--sound" id="gameMute" type="button">
+          <span aria-hidden="true" class="game-toolbar__icon">
+          </span>
+          <span data-sound-label="">
+           Sound on
+          </span>
+         </button>
+        </div>
+        <p aria-live="polite" class="sr-only" id="gameLive">
+        </p>
+       </div>
+      </div>
+    <p class="play-back"><a class="btn px px--s" href="./#projects">Back to the robots</a></p>
+   </section>
+  </main>
+
+  <footer class="s-footer">
+   <div class="wrap s-footer__row">
+    <a aria-label="[NH], home" class="s-footer__me" href="./"><img alt="" height="52" src="assets/opt/PixelMe.webp" width="52"/>[NH]</a>
+    <p>© <span id="copyrightYear">2024-2026</span> Noah Hathout</p>
+    <a class="s-footer__link" href="./">Home</a>
+    <span class="s-footer__social">
+     <a aria-label="GitHub" href="https://github.com/nhathout" rel="noopener" target="_blank"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+     <a aria-label="LinkedIn" href="https://www.linkedin.com/in/noah-hathout/" rel="noopener" target="_blank"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05a3.74 3.74 0 0 1 3.37-1.85c3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a>
+     <a aria-label="Email" href="mailto:nhathout@bu.edu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm17 2.24-7.4 5.55a1 1 0 0 1-1.2 0L4 7.24V17h16V7.24ZM5.33 7l6.67 5 6.67-5H5.33Z"/></svg></a>
+    </span>
+   </div>
+  </footer>
+
+  <script defer="" src="site.js?v=2026-12-25b"></script>
+  <script defer="" src="game.js?v=2026-12-25b"></script>
+ </body>
+</html>

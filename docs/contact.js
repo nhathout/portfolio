@@ -1395,7 +1395,9 @@
     }
 
     initIcons();
-    // world.js and the rest of the page's scripts come after this one
-    if (document.readyState === 'complete') initRiverbank();
-    else document.addEventListener('DOMContentLoaded', initRiverbank, { once: true });
+    // world.js comes after this one, and holds the robot and the time of day
+    (function wait(tries) {
+        if (window.world) initRiverbank();
+        else if (tries) setTimeout(wait, 60, tries - 1);
+    })(200);
 })();

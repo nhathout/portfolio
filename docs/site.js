@@ -18,7 +18,24 @@
 
     applyTheme(root.classList.contains('darkmode'));
 
-    // the new theme spreads out from the button, where the browser can do that
+    // One outline of a filled circle, `n` blocks of `b` pixels in radius, drawn on a square grid
+    // around (x, y): the edge is a staircase, as in the drawings. Rows off the screen are left out.
+    function blockCircle(x, y, n, b) {
+        const right = [];
+        const left = [];
+        const first = Math.max(-n, -Math.ceil(y / b));
+        const last = Math.min(n, Math.ceil((innerHeight - y) / b));
+        for (let row = first; row < last; row += 1) {
+            const off = (row < 0 ? -row - 1 : row) + 0.5;
+            const half = Math.round(Math.sqrt(n * n - off * off)) * b;
+            const top = y + row * b;
+            right.push(`${x + half}px ${top}px`, `${x + half}px ${top + b}px`);
+            left.push(`${x - half}px ${top}px`, `${x - half}px ${top + b}px`);
+        }
+        return `polygon(${right.concat(left.reverse()).join(',') || `${x}px ${y}px`})`;
+    }
+
+    // the new theme opens from the button in blocks, where the browser can do that
     function switchTheme() {
         const dark = !root.classList.contains('darkmode');
         const change = () => {
@@ -28,19 +45,23 @@
                 else localStorage.removeItem('darkmode');
             } catch (error) {}
         };
-        if (reducedMotion || !document.startViewTransition) {
+        if (reducedMotion || !document.startViewTransition || !themeButton) {
             change();
             return;
         }
         const box = themeButton.getBoundingClientRect();
-        const x = box.left + box.width / 2;
-        const y = box.top + box.height / 2;
-        const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        const x = Math.round(box.left + box.width / 2);
+        const y = Math.round(box.top + box.height / 2);
+        const block = Math.max(18, Math.round(Math.min(innerWidth, innerHeight) / 24));
+        const reach = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) / block) + 1;
+        const STEPS = 13;
+        // each outline is held until the next one: steps(1) keeps the browser from blending them
+        const frames = Array.from({ length: STEPS + 1 }, (_, i) => ({
+            clipPath: blockCircle(x, y, Math.max(1, Math.round(reach * (i / STEPS) ** 1.35)), block),
+            easing: 'steps(1, end)'
+        }));
         document.startViewTransition(change).ready.then(() => {
-            root.animate(
-                { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-                { duration: 520, easing: 'steps(14, end)', pseudoElement: '::view-transition-new(root)' }
-            );
+            root.animate(frames, { duration: 460, pseudoElement: '::view-transition-new(root)' });
         }).catch(() => {});
     }
     themeButton?.addEventListener('click', switchTheme);
@@ -83,14 +104,31 @@
         try {
             await navigator.clipboard.writeText(text);
             say(done);
+            return true;
         } catch (error) {
             say(failed);
+            return false;
         }
     }
 
     document.querySelectorAll('[data-copy-email]').forEach(button => {
         const email = button.dataset.copyEmail;
-        button.addEventListener('click', () => copy(email, `Copied ${email}`, `My email is ${email}`));
+        const label = button.querySelector('span');
+        const words = label?.textContent;
+        let back = 0;
+        button.addEventListener('click', async () => {
+            if (!await copy(email, `Copied ${email}`, `My email is ${email}`)) return;
+            button.dispatchEvent(new CustomEvent('site:copied', { bubbles: true }));   // contact.js adds a flourish
+            if (!label) return;
+            if (!back) button.style.minWidth = `${button.offsetWidth}px`;   // same width with the shorter word
+            label.textContent = 'Copied';
+            clearTimeout(back);
+            back = setTimeout(() => {
+                back = 0;
+                label.textContent = words;
+                button.style.minWidth = '';
+            }, 1800);
+        });
     });
 
     window.site = { say, copy, switchTheme, reducedMotion };
@@ -134,6 +172,22 @@
         clips.forEach(clip => observer.observe(clip.box));
     } else {
         clips.forEach(clip => { clip.visible = true; clip.update(); });
+    }
+
+    // A still written as data-poster (instead of poster) also waits until its card is about a
+    // screen away. A plain poster is fetched with the page, however far down it is.
+    const stills = Array.from(document.querySelectorAll('video[data-poster]'));
+    const showStill = video => { video.poster = video.dataset.poster; };
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+            entries.filter(entry => entry.isIntersecting).forEach(entry => {
+                observer.unobserve(entry.target);
+                showStill(entry.target);
+            });
+        }, { rootMargin: '900px 0px' });
+        stills.forEach(video => observer.observe(video));
+    } else {
+        stills.forEach(showStill);
     }
 
     // ---------------- year ----------------

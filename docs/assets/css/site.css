@@ -18,7 +18,7 @@
   --border-strong: rgba(71, 85, 105, 0.28);
   --ink: #0f172a;
   --ink-soft: #334155;
-  --ink-muted: #64748b;
+  --ink-muted: #566579;
   --accent: #00796b;
   --accent-strong: #053b36;
   --accent-soft: rgba(0, 121, 107, 0.14);
@@ -295,8 +295,13 @@ main:focus { outline: none; }
   white-space: nowrap;
 }
 
+/* gives way first when the row gets tight */
 .s-path {
+  flex: 0 1 auto;
+  min-width: 0;
   margin-right: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--ink-muted);
   font-size: 0.8rem;
   font-weight: 700;
@@ -361,8 +366,8 @@ main:focus { outline: none; }
 .s-tool kbd {
   padding: 0.15rem 0.4rem;
   background: var(--surface-soft);
-  color: var(--ink-muted);
-  font-size: 0.68rem;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -389,8 +394,8 @@ html.darkmode .s-tool .s-sun { display: block; }
 .s-footer {
   background: var(--surface-soft);
   border-top: 1px solid var(--border-strong);
-  color: var(--ink-muted);
-  font-size: 0.85rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
 }
 
 .s-footer__row {
@@ -399,6 +404,32 @@ html.darkmode .s-tool .s-sun { display: block; }
   align-items: center;
   gap: 0.6rem 1.4rem;
   padding-block: 1.4rem;
+}
+
+.s-footer__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.s-footer__social { display: flex; gap: 0.15rem; }
+
+.s-footer__social a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.s-footer__social svg { width: 21px; height: 21px; fill: currentColor; }
+
+@media (hover: hover) {
+  .s-footer__link:hover { color: var(--accent-strong); }
+  .s-footer__social a:hover { background: var(--accent-strong); color: var(--on-accent); }
+  .s-footer__social a:hover svg { animation: btn-hop 420ms steps(4, end); }
 }
 
 .s-footer__me {
@@ -434,6 +465,14 @@ html.darkmode .s-tool .s-sun { display: block; }
 /* ---------------- small screens ---------------- */
 @media (max-width: 1180px) {
   .s-tool kbd { display: none; }
+}
+
+/* six sections beside the name: a little closer together on the narrowest laptops */
+@media (min-width: 1021px) and (max-width: 1120px) {
+  .s-header__row { gap: 0.7rem; }
+  .s-brand { font-size: 1.3rem; }
+  .s-nav a { padding-inline: 0.5rem; }
+  .s-nav a::after { left: 0.5rem; right: 0.5rem; }
 }
 
 @media (max-width: 1020px) {
@@ -509,5 +548,6 @@ html.darkmode .s-tool .s-sun { display: block; }
     animation: none;
   }
 
-  .btn:hover svg { animation: none; }
+  .btn:hover svg,
+  .s-footer__social a:hover svg { animation: none; }
 }

@@ -1,0 +1,413 @@
+/* "What I do for fun": seven cards around a workbench with a robot arm (arm.js) */
+.fun {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: clamp(3.5rem, 7vw, 5rem);
+}
+
+.fun__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 1.8rem;
+}
+
+.fun__head h2 {
+  color: var(--ink);
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.fun__hint {
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.fun__head,
+.fun__stage,
+.fun__said { grid-column: 1 / -1; }
+
+/* the two lists and the button share one grid, so that they fill it row by row */
+.fun__cards,
+.fun__side { display: contents; }
+
+/* without the script the cards say it all */
+html:not(.js) :is(.fun__stage, .fun__drive, .fun__hint),
+.fun__said { display: none; }
+
+/* ---------------- the bench ---------------- */
+.fun__stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 3px 3px 5px;
+  background: var(--surface-strong);
+}
+
+.fun__view {
+  position: relative;
+  flex: 1 1 auto;
+  height: 380px;
+  overflow: hidden;
+  background: #8fbeb1;
+}
+
+html.darkmode .fun__view { background: #15203c; }
+
+/* arm.js sets the size, so that every art pixel is a whole number of screen pixels */
+.fun__view canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  image-rendering: pixelated;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fun__view canvas:focus-visible { outline-offset: -5px; }
+
+.is-driving .fun__view canvas {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* the name of the thing under the pointer */
+.fun__tag {
+  position: absolute;
+  padding: 0.12rem 0.55rem;
+  background: #0f172a;
+  box-shadow: 0 -2px 0 0 #0f172a, 0 2px 0 0 #0f172a, -2px 0 0 0 #0f172a, 2px 0 0 0 #0f172a;
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  translate: -50% -100%;
+  pointer-events: none;
+}
+
+/* what it does right now, and the angles of its six joints */
+.fun__read {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 46px;
+  padding: 0.45rem 0.9rem;
+  border-top: 3px solid var(--px-frame);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fun__phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 7.2rem;
+  padding: 0.2rem 0.6rem;
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.fun__phase::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--lamp, #38b764);
+}
+
+.fun__stage[data-state="busy"] { --lamp: #41a6f6; }
+.fun__stage[data-state="hand"] { --lamp: #e0a100; }
+
+.fun__joints {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.fun__joints > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.3rem;
+}
+
+.fun__joints dt { color: var(--ink-muted); }
+
+.fun__joints dd {
+  min-width: 5ch;
+  color: var(--ink);
+  text-align: right;
+}
+
+/* ---------------- the cards ---------------- */
+.fun__card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-content: center;
+  gap: 0.1rem 0.5rem;
+  min-width: 0;
+  margin: 2px 2px 4px;
+  padding: 0.55rem 0.6rem;
+  background: var(--surface-strong);
+  -webkit-tap-highlight-color: transparent;
+}
+
+html:not(.js) .fun__card { display: block; }
+.js .fun__card { cursor: pointer; }
+
+.fun__icon {
+  grid-row: 1 / span 3;
+  align-self: center;
+  justify-self: center;
+  image-rendering: pixelated;
+}
+
+.fun__card > :not(.fun__icon) { grid-column: 2; }
+
+.fun__card h3 {
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.fun__pick {
+  width: 100%;
+  text-align: left;
+}
+
+/* the whole card is the target; the ring goes around all of it */
+.fun__pick::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.fun__pick:focus-visible { outline: none; }
+
+.fun__pick:focus-visible::after {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.fun__card p {
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.fun__link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  margin-block: -0.45rem -0.6rem;
+  color: var(--accent);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.fun__card:is(.is-hot, .is-busy) { --px-c: var(--px-frame-hover); }
+
+@media (hover: hover) {
+  .fun__link:hover { color: var(--accent-strong); }
+
+  .js .fun__card { transition: translate 140ms ease; }
+  .js .fun__card:hover { translate: -2px -2px; }
+}
+
+.js .fun__card:active:not(:has(a:active)) { translate: 2px 2px; }
+
+.fun__drive {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.fun__drive .btn { min-height: 48px; }
+
+/* the switch carries a little lamp */
+.fun__drive .btn::after {
+  content: "";
+  order: -1;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.fun__drive [aria-pressed="true"] {
+  background: var(--accent-warm);
+  color: #0f172a;
+}
+
+.fun__drive [aria-pressed="true"]::after { background: currentColor; }
+
+@media (hover: hover) {
+  .fun__drive [aria-pressed="true"]:hover { color: var(--on-accent); }
+}
+
+/* room for the longer hint that shows while someone drives, so that nothing moves then */
+.fun__note {
+  min-height: 5.8em;
+  padding-inline: 3px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 1000px) {
+  .fun { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fun__view { height: 344px; }
+}
+
+/* ---------------- wide enough for the bench in the middle ---------------- */
+@media (min-width: 1200px) {
+  .js .fun {
+    grid-template: "head head head" auto "left stage right" auto / 254px minmax(0, 1fr) 254px;
+  }
+
+  .js .fun__stage { grid-area: stage; }
+  .js .fun__view { height: auto; min-height: 440px; }
+
+  .js .fun__cards,
+  .js .fun__side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .js .fun > .fun__cards { grid-area: left; }
+  .js .fun__side { grid-area: right; }
+  .js .fun__side .fun__cards { flex: 1 1 auto; }
+  .js .fun__card { flex: 1 1 auto; }
+
+  /* a small arrow points from the card to the bench while the arm is busy with it */
+  .fun__card.is-busy::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -12px;
+    width: 8px;
+    height: 16px;
+    margin-top: -8px;
+    background: var(--px-frame-hover);
+    clip-path: polygon(0 0, 2px 0, 2px 2px, 4px 2px, 4px 4px, 6px 4px, 6px 6px, 8px 6px, 8px 10px, 6px 10px, 6px 12px, 4px 12px, 4px 14px, 2px 14px, 2px 16px, 0 16px);
+  }
+
+  .fun__side .fun__card.is-busy::after {
+    right: auto;
+    left: -12px;
+    scale: -1 1;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fun__link { min-height: 26px; margin-block: 0; }
+}
+
+/* ---------------- phones: the bench, the words, and eight small buttons ---------------- */
+@media (max-width: 640px) {
+  .fun { gap: 10px; }
+  .js .fun__hint { display: none; }
+
+  .fun__view { height: 264px; }
+
+  .fun__read {
+    gap: 0.4rem;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.72rem;
+  }
+
+  .fun__phase { min-width: 5.5rem; padding-inline: 0.4rem; }
+  .fun__joints > div { display: grid; justify-items: end; line-height: 1.25; }
+
+  .js .fun__said {
+    display: grid;
+    align-content: center;
+    gap: 0.3rem;
+    min-height: 8rem;
+    margin: 2px 2px 4px;
+    padding: 0.6rem 0.8rem;
+    background: var(--surface-strong);
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  .fun__said > p:first-child,
+  .fun__said b {
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-weight: 800;
+  }
+
+  .js .fun__card {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 0 0.5rem;
+    min-height: 52px;
+    padding: 0.3rem 0.4rem 0.3rem 0.45rem;
+  }
+
+  .js .fun__card h3 { align-self: center; font-size: 0.8rem; line-height: 1.25; }
+  .js .fun__card.is-on { --px-c: var(--px-frame-hover); background: var(--surface-soft); }
+  .js .fun__card a { display: none; }
+
+  /* still there for people who have the page read to them */
+  .js .fun__card p {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .fun__drive { display: contents; }
+  .fun__note { display: none; }
+
+  .fun__drive .btn {
+    min-height: 52px;
+    margin: 2px 2px 4px;
+    padding: 0.3rem 0.45rem;
+    font-size: 0.78rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  html:not(.js) .fun { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 380px) {
+  /* the phase gets a line of its own */
+  .fun__read { flex-direction: column; align-items: stretch; gap: 0.25rem; }
+  .fun__phase { min-width: 0; background: none; padding: 0; }
+  .fun__view { height: 248px; }
+  .js .fun__card h3 { font-size: 0.76rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .fun__card,
+  .js .fun__card:hover,
+  .js .fun__card:active { translate: none; transition: none; }
+}

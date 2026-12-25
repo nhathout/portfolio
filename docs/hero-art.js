@@ -921,7 +921,7 @@
             dark = isDark();
             const from = scene;
             scene = build(dark ? 'dark' : 'light');
-            state.fade = reducedMotion ? null : { from, start: performance.now() };
+            state.fade = reducedMotion || !from ? null : { from, start: performance.now() };
             state.birds = null;
             draw();
         }).observe(html, { attributes: true, attributeFilter: ['class'] });

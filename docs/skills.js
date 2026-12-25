@@ -15,7 +15,7 @@
         { id: 'platforms', label: 'Platforms & OS' }
     ];
 
-    // Roles point at cards in the Education + Experience timeline.
+    // Roles point at stops on the timeline, by their data-role in index.html.
     const ROLES = {
         urAi: { title: 'AI Engineer Intern', org: 'Universal Robots', label: 'UR · AI Engineer Intern' },
         urRd: { title: 'Research & Development Intern', org: 'Universal Robots', label: 'UR · R&D Intern ’24' },
@@ -23,7 +23,7 @@
         umg: { title: 'Lead Software Engineer', org: 'UMG Technologies, Inc.', label: 'UMG · Lead Software Engineer' }
     };
 
-    // uses: 'p:<projectId>' project dialog · 'f' featured project · 'r:<role>' timeline card · 'a:<id>' page anchor
+    // uses: 'p:<projectId>' project dialog · 'f' featured project · 'r:<role>' timeline stop · 'a:<id>' page anchor
     const SKILLS = [
         { id: 'python', name: 'Python', category: 'software', type: 'Language', href: 'https://www.python.org/', img: 'assets/opt/python_logo.webp',
             blurb: 'The multitool: scripting, ML, and robot glue code.',
@@ -46,7 +46,7 @@
             blurb: 'Numerical computing for signals, control, and linear algebra.', uses: [] },
         { id: 'javascript', name: 'JavaScript', category: 'software', type: 'Language', href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript', img: 'assets/opt/javascript.webp',
             blurb: 'The language of the web, in the browser and in Node.js.', aliases: ['js', 'node', 'web'],
-            uses: ['p:personal-portfolio', 'p:editorial-portfolio', 'p:pira'] },
+            uses: ['p:personal-portfolio', 'p:editorial-portfolio', 'p:umgtinc-website', 'p:pira'] },
         { id: 'typescript', name: 'TypeScript', category: 'software', type: 'Language', href: 'https://www.typescriptlang.org/', img: 'assets/images/skills/typescript.svg',
             blurb: 'JavaScript with types, for apps that need to hold together as they grow.', aliases: ['ts', 'web'],
             uses: ['f'] },
@@ -57,13 +57,14 @@
             blurb: 'A whole SQL database in a single file.', aliases: ['sql', 'database'],
             uses: ['p:chatsheets'] },
         { id: 'fastapi', name: 'FastAPI', category: 'software', type: 'Framework', href: 'https://fastapi.tiangolo.com/', img: 'assets/opt/fastapi_logo.webp',
-            blurb: 'Fast, typed Python web APIs.', aliases: ['api', 'backend'], uses: [] },
+            blurb: 'Fast, typed Python web APIs.', aliases: ['api', 'backend'],
+            uses: ['p:smart-home-api'] },
         { id: 'html', name: 'HTML', category: 'software', type: 'Language', href: 'https://developer.mozilla.org/en-US/docs/Web/HTML', img: 'assets/opt/html_logo.webp',
             blurb: 'The structure of every web page.', aliases: ['web'],
-            uses: ['p:personal-portfolio', 'p:editorial-portfolio', 'p:mias-portfolio'] },
+            uses: ['p:personal-portfolio', 'p:editorial-portfolio', 'p:umgtinc-website', 'p:mias-portfolio'] },
         { id: 'css', name: 'CSS', category: 'software', type: 'Language', href: 'https://developer.mozilla.org/en-US/docs/Web/CSS', img: 'assets/opt/css_logo.webp',
             blurb: 'Layout, color, and motion for the web.', aliases: ['web', 'design'],
-            uses: ['p:personal-portfolio', 'p:editorial-portfolio', 'p:mias-portfolio'] },
+            uses: ['p:personal-portfolio', 'p:editorial-portfolio', 'p:umgtinc-website', 'p:mias-portfolio'] },
         { id: 'opencv', name: 'OpenCV', category: 'software', type: 'Library', href: 'https://opencv.org/', img: 'assets/images/skills/opencv.svg',
             blurb: 'The classic computer-vision toolkit.', aliases: ['vision', 'computer vision'], uses: [] },
         { id: 'pytest', name: 'pytest', category: 'software', type: 'Tool', href: 'https://docs.pytest.org/', img: 'assets/images/skills/pytest.svg',
@@ -86,7 +87,7 @@
             uses: ['r:urRd', 'r:urAp', 'f'] },
         { id: 'ur', name: 'Universal Robots', category: 'hardware', type: 'Robot', href: 'https://www.universal-robots.com/', img: 'assets/opt/ur_logo.webp',
             blurb: 'Collaborative robot arms (cobots).', aliases: ['cobot', 'robot arm', 'ur'],
-            uses: ['r:urAi', 'r:urRd', 'r:urAp'] },
+            uses: ['p:thesis', 'r:urAi', 'r:urRd', 'r:urAp'] },
         { id: 'ros', name: 'ROS', category: 'hardware', type: 'Middleware', href: 'https://www.ros.org/', img: 'assets/opt/ros1_logo.webp',
             blurb: 'The original Robot Operating System.', aliases: ['ros1', 'robotics'], uses: [] },
         { id: 'ros2', name: 'ROS 2', category: 'hardware', type: 'Middleware', href: 'https://www.ros.org/', img: 'assets/opt/ros_logo.webp',
@@ -111,7 +112,7 @@
             uses: ['f', 'p:editorial-portfolio'] },
         { id: 'docker', name: 'Docker', category: 'platforms', type: 'Tool', href: 'https://www.docker.com/', img: 'assets/images/docker_logo.png',
             blurb: 'Containers: the same environment everywhere.', aliases: ['containers', 'devops'],
-            uses: ['f'] },
+            uses: ['r:urRd', 'f'] },
         { id: 'onshape', name: 'Onshape', category: 'platforms', type: 'CAD', href: 'https://www.onshape.com/', img: 'assets/opt/onshape.webp',
             blurb: 'Browser-based CAD for designing parts.', aliases: ['cad', '3d', 'design'],
             uses: ['a:aboutQuests'] },
@@ -120,7 +121,7 @@
             uses: ['a:aboutQuests'] },
         { id: 'godot', name: 'Godot', category: 'platforms', type: 'Engine', href: 'https://godotengine.org/', img: 'assets/images/skills/godot.svg',
             blurb: 'Open-source engine for 2D and 3D games.', aliases: ['game', 'gdscript', 'gamedev'],
-            uses: ['a:about'] },
+            uses: ['p:untitled-game'] },
         { id: 'electron', name: 'Electron', category: 'platforms', type: 'Framework', href: 'https://www.electronjs.org/', img: 'assets/images/skills/electron.svg',
             blurb: 'Desktop apps built with web technology.', aliases: ['desktop'],
             uses: ['f'] },
@@ -129,7 +130,7 @@
         { id: 'ubuntu', name: 'Ubuntu', category: 'platforms', type: 'OS', href: 'https://ubuntu.com/', img: 'assets/opt/ubuntu_logo.webp',
             blurb: 'The Linux distribution most of robotics runs on.', aliases: ['linux'], uses: [] },
         { id: 'windows', name: 'Windows', category: 'platforms', type: 'OS', href: 'https://www.microsoft.com/windows', img: 'assets/opt/windows_logo.webp',
-            blurb: 'Microsoft’s desktop OS.', aliases: ['desktop'], uses: ['f'] },
+            blurb: 'Microsoft’s desktop OS.', aliases: ['desktop'], uses: ['p:sunny', 'f'] },
         { id: 'macos', name: 'macOS', category: 'platforms', type: 'OS', href: 'https://www.apple.com/macos/', img: 'assets/opt/macos_logo.webp',
             blurb: 'Apple’s desktop OS.', aliases: ['mac', 'desktop'], uses: ['f'] },
         { id: 'linux', name: 'Linux', category: 'platforms', type: 'OS', href: 'https://www.kernel.org/', img: 'assets/opt/linux_logo.webp',
@@ -138,8 +139,7 @@
     ];
 
     const ANCHORS = {
-        aboutQuests: '3D printing & CAD, a hobby',
-        about: 'My first 3D game'
+        aboutQuests: '3D printing & CAD, a hobby'
     };
 
     // ---------------------------------------------------------------------
@@ -175,7 +175,7 @@
             } else if (kind === 'f') {
                 if (document.getElementById('featured-bros2')) entries.push({ kind: 'featured', key: 'featured-bros2', label: productName() });
             } else if (kind === 'r') {
-                if (ROLES[key]) entries.push({ kind: 'role', key, label: ROLES[key].label });
+                if (ROLES[key] && document.querySelector(`.stop[data-role="${key}"]`)) entries.push({ kind: 'role', key, label: ROLES[key].label });
             } else if (kind === 'a') {
                 if (document.getElementById(key)) entries.push({ kind: 'anchor', key, label: ANCHORS[key] || key });
             }
@@ -235,7 +235,7 @@
         p.className = 'skills-info__hint';
         p.textContent = isCoarse()
             ? 'Tap a cube to see where I’ve used it.'
-            : 'Hover (or tab to) a cube to see where I’ve used it.';
+            : 'Hover over a cube (or tab to it) to see where I’ve used it.';
         box.appendChild(p);
         info.appendChild(box);
     }

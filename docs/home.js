@@ -1,11 +1,49 @@
-// The home page: resume pop-up, project cards and their detail view, filters,
-// the search box (Ctrl K), the note writer, and the scroll effects.
+// The home page: where you are, the resume pop-up, the search box (Ctrl K or /), the note
+// writer, the scroll effects, the small icons, and the arcade screen. Projects live in projects.js.
 (() => {
     const $ = (sel, from = document) => from.querySelector(sel);
     const $$ = (sel, from = document) => Array.from(from.querySelectorAll(sel));
-    const { say, copy, switchTheme, reducedMotion } = window.site;
+    const { copy, switchTheme, reducedMotion } = window.site;
+    const kit = window.PixelKit;
     const EMAIL = 'nhathout@bu.edu';
     const RESUME = 'assets/files/noah_hathout_resume.pdf';
+
+    // ---------------- small icons (9x9), for the character sheet and the search box ----------------
+    const ICONS = {
+        bot: ['....o....', '.kkkkkkk.', '.kLLLLLk.', '.kkckckk.', '.kLLLLLk.', '.kkkkkkk.', '..kGGGk..', '.kGGGGGk.', '.kkkkkkk.'],
+        crest: ['kkkkkkkkk', 'kRRRRRRRk', 'kRRRwRRRk', 'kRRwwwRRk', 'kRwwRwwRk', 'krwRRRwrk', '.krRRRrk.', '..krRrk..', '...kkk...'],
+        cup: ['.kkkkkkk.', 'kkyywyokk', 'k.kywyk.k', 'kkkyyykkk', '..kyyok..', '...kok...', '...kok...', '..kyook..', '..kkkkk..'],
+        scroll: ['.kkkkkkk.', 'kzhhhhhzk', '.khhRhhk.', '.khhRhhk.', '.khhRhhk.', '.khhhhhk.', '.khhRhhk.', 'kzhhhhhzk', '.kkkkkkk.'],
+        blocks: ['kkkkk....', 'ksssk....', 'ksskk....', 'kssskkkkk', 'kkkkkoook', 'kgggkkook', 'kggkkoook', 'kgggkkkkk', 'kkkkk....'],
+        tool: ['..kk.kk..', '.kLk.kLk.', '.kLk.kLk.', '.kLLkLLk.', '..kLLLk..', '...kGk...', '...kGk...', '...kGk...', '...kkk...'],
+        house: ['....k....', '...kRk...', '..kRRRk..', '.kRRRRRk.', 'kkkkkkkkk', '.kyyyyyk.', '.kysyMMk.', '.kyyyMMk.', '.kkkkkkk.'],
+        tree: ['...kkk...', '..kgggk..', '.kglgggk.', '.kggglgk.', '.kgggggk.', '..kkmkk..', '...kmk...', '..kmmmk..', '.kmkmkmk.'],
+        globe: ['..kkkkk..', '.ksggssk.', 'ksgggsssk', 'kssggssgk', 'ksssgsggk', 'kssssgggk', 'ksssssggk', '.kssssgk.', '..kkkkk..'],
+        flag: ['.kk......', '.kRRkk...', '.kRRRRkk.', '.kRRRRRRk', '.kRRRRkk.', '.kRRkk...', '.kkk.....', '.kk......', '.kk......'],
+        doc: ['.kkkkkk..', '.kwwwkwk.', '.kwwwkkk.', '.kwGGwwk.', '.kwwwwwk.', '.kwGGGwk.', '.kwwwwwk.', '.kwGGwwk.', '.kkkkkkk.'],
+        mail: ['.........', 'kkkkkkkkk', 'kLwwwwwLk', 'kwLwwwLwk', 'kwwLwLwwk', 'kwwwLwwwk', 'kwwwwwwwk', 'kkkkkkkkk', '.........'],
+        theme: ['..kkkkk..', '.kyyynnk.', 'kyywynnnk', 'kywyynnnk', 'kyyyynwnk', 'kyyyynnnk', 'kyyyynnnk', '.kyyynnk.', '..kkkkk..'],
+        pad: ['.........', '.kkkkkkk.', 'kGGGGGGGk', 'kGwGGGRGk', 'kwwwGyGGk', 'kGwGGGGGk', 'kGGkkkGGk', 'kGk...kGk', '.k.....k.'],
+        link: ['..kkkkkkk', '..ksssssk', '..kkksssk', '...kssssk', '..ksssksk', '.kssskksk', 'kssskkkkk', 'kssk.....', 'kkk......'],
+        up: ['....k....', '...kgk...', '..kgggk..', '.kgggggk.', 'kkkgggkkk', '..kgggk..', '..kgggk..', '..kgggk..', '..kkkkk..'],
+        bag: ['...kkk...', '..kk.kk..', 'kkkkkkkkk', 'kmmmmmmmk', 'kmmmmmmmk', 'kkkkykkkk', 'kmmmkmmmk', 'kmmmmmmmk', 'kkkkkkkkk']
+    };
+    $$('.sheet [data-icon]').forEach(row => $('dt', row).prepend(kit.canvasFor(ICONS[row.dataset.icon], 'sheet__icon')));
+
+    // the robot from the landing page, on the button that starts its tour
+    const ROVER = [
+        '.....y.......', '.....o.......', '..ooooooo....', '.oGLLLLLwo...', '.oGkkkkcco...', '.oGkkkkkko...',
+        '..ooooooo....', '...oDGGo.....', '.ooGGGGLwoo..', 'okkkkkkkkkko.', 'okDkDkDkDkko.', '.oooooooooo..'
+    ];
+    $$('[data-rover]').forEach(canvas => kit.paint(canvas.getContext('2d'), ROVER, 0, 0, {
+        o: '#163a34', D: '#3e5a66', G: '#5f7c88', L: '#8fa9b2', w: '#e9fffb', k: '#1e2c34', y: '#ef7d57'
+    }));
+
+    // links to the two sections that were renamed (index.html does the same for a fresh visit)
+    addEventListener('hashchange', () => {
+        const moved = { '#education-experience': '#experience', '#awards-affiliations': '#awards' }[location.hash];
+        if (moved) location.replace(moved);
+    });
 
     // ---------------- header: where you are, and how far ----------------
     const path = $('#path');
@@ -13,6 +51,9 @@
     const navLinks = $$('#siteNav a[href^="#"]');
     const sections = $$('main > section').map(el => ({ el, name: el.id }));
     let spot = null;
+    // what the header calls a section, and which menu entry lights up for one without its own
+    const PATHS = { glance: 'tldr', products: 'projects/bros2', 'more-projects': 'projects/more' };
+    const MENU = { products: 'projects', 'more-projects': 'projects' };
 
     function onScroll() {
         const max = document.documentElement.scrollHeight - innerHeight;
@@ -24,9 +65,8 @@
         });
         if (now === spot) return;
         spot = now;
-        path.textContent = now ? `/ ~/${now}` : '/ ~';
-        // sections without a menu entry of their own light up the one before them
-        const menuName = { products: 'projects', awards: 'experience' }[now] || now;
+        path.textContent = now ? `/ ~/${PATHS[now] || now}` : '/ ~';
+        const menuName = MENU[now] || now;
         navLinks.forEach(link => {
             if (link.hash === `#${menuName}`) link.setAttribute('aria-current', 'true');
             else link.removeAttribute('aria-current');
@@ -108,249 +148,186 @@
         $('.btn', pop).addEventListener('click', () => setTimeout(close, 400));
     })();
 
-    // ---------------- project cards ----------------
-    const cards = $$('.card[data-project]');
-    window.projectEntries = cards.map(card => ({ id: card.dataset.project, title: $('.card__open', card).textContent.trim() }));
-
-    // a card leans a little toward the mouse
-    if (!reducedMotion && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        cards.filter(card => !card.classList.contains('card--lead')).forEach(card => {
-            card.addEventListener('pointermove', event => {
-                const box = card.getBoundingClientRect();
-                card.classList.add('is-tilting');
-                card.style.setProperty('--ry', `${((event.clientX - box.left) / box.width - 0.5) * 7}deg`);
-                card.style.setProperty('--rx', `${(0.5 - (event.clientY - box.top) / box.height) * 5}deg`);
-            });
-            card.addEventListener('pointerleave', () => {
-                card.classList.remove('is-tilting');
-                card.style.removeProperty('--rx');
-                card.style.removeProperty('--ry');
-            });
-        });
-    }
-
-    // ---------------- project details ----------------
-    const dialog = $('#projectDialog');
-    let openIndex = 0;
-    let opener = null;
-
-    function button(label, text, cls = '') {
-        const el = document.createElement('button');
-        el.type = 'button';
-        el.className = `btn px px--s ${cls}`;
-        el.textContent = text;
-        if (label !== text) el.setAttribute('aria-label', label);
-        return el;
-    }
-
-    function showProject(index) {
-        openIndex = (index + cards.length) % cards.length;
-        const card = cards[openIndex];
-        const head = document.createElement('div');
-        head.className = 'dlg__bar';
-        const count = document.createElement('span');
-        count.textContent = `${openIndex + 1} / ${cards.length}`;
-        const prev = button('Previous project', '<');
-        const next = button('Next project', '>');
-        const shut = button('Close', 'Close');
-        prev.addEventListener('click', () => { showProject(openIndex - 1); $('[aria-label="Previous project"]', dialog).focus(); });
-        next.addEventListener('click', () => { showProject(openIndex + 1); $('[aria-label="Next project"]', dialog).focus(); });
-        shut.addEventListener('click', () => dialog.close());
-        head.append(count, prev, next, shut);
-
-        const media = $('.card__media', card).cloneNode(true);
-        media.className = `dlg__media${media.classList.contains('card__media--pixel') ? ' card__media--pixel' : ''}`;
-        $('.clip__btn', media)?.remove();
-        const video = $('video', media);
-        if (video) {
-            video.src = video.dataset.src;
-            video.controls = true;
-            video.muted = true;
-            if (!reducedMotion) video.autoplay = true;
-        }
-
-        const body = document.createElement('div');
-        body.className = 'dlg__body';
-        const title = document.createElement('h3');
-        title.id = 'dlgTitle';
-        title.textContent = $('.card__open', card).textContent;
-        body.append(title);
-        ['.card__what', '.meters, .card__body > .meter', '.card__more', '.tags', '.card__foot'].forEach(sel => {
-            const part = $(sel, card);
-            if (part && part.childElementCount + part.textContent.trim().length) body.append(part.cloneNode(true));
-        });
-        dialog.replaceChildren(head, media, body);
-        dialog.scrollTop = 0;
-        video?.play?.().catch(() => {});
-    }
-
-    window.openProjectDialog = id => {
-        const index = cards.findIndex(card => card.dataset.project === id);
-        if (index === -1) return;
-        opener = document.activeElement;
-        showProject(index);
-        if (!dialog.open) dialog.showModal();
-        $('[aria-label="Next project"]', dialog).focus({ preventScroll: true });
-    };
-    dialog.addEventListener('close', () => {
-        dialog.replaceChildren();
-        opener?.focus?.({ preventScroll: true });
-    });
-    dialog.addEventListener('click', event => {
-        if (event.target === dialog) dialog.close();
-    });
-    dialog.addEventListener('keydown', event => {
-        if (event.target.closest('video')) return;
-        if (event.key === 'ArrowRight') showProject(openIndex + 1);
-        else if (event.key === 'ArrowLeft') showProject(openIndex - 1);
-        else return;
-        event.preventDefault();
-        $('[aria-label="Next project"]', dialog).focus();
-    });
-    cards.forEach(card => {
-        card.addEventListener('click', event => {
-            if (event.target.closest('a, button:not(.card__open)')) return;
-            if (String(getSelection())) return;   // they were selecting text
-            window.openProjectDialog(card.dataset.project);
-        });
-    });
-
-    // ---------------- filters on the other projects ----------------
-    (() => {
-        const grid = $('#moreGrid');
-        const all = $$('.card', grid);
-        const chips = $$('#moreFilter .chip');
-        const more = $('#moreButton');
-        const FIRST = 6;
-        let filter = 'all';
-        let opened = false;
-
-        function render(pop) {
-            const match = all.filter(card => filter === 'all' || card.dataset.cats.split(' ').includes(filter));
-            const shown = filter === 'all' && !opened ? match.slice(0, FIRST) : match;
-            all.forEach(card => {
-                const on = shown.includes(card);
-                const was = !card.hidden;
-                card.hidden = !on;
-                card.classList.toggle('is-popping', pop && on && !was);
-                if (on && pop) card.classList.remove('rv-wait');
-            });
-            more.hidden = shown.length === match.length;
-            more.textContent = `Show all ${match.length}`;
-            chips.forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.filter === filter)));
-        }
-        chips.forEach(chip => chip.addEventListener('click', () => {
-            filter = chip.dataset.filter;
-            render(true);
-        }));
-        more.addEventListener('click', () => {
-            opened = true;
-            render(true);
-            all[FIRST].querySelector('.card__open').focus({ preventScroll: true });
-        });
-        render(false);
-    })();
-
-    // ---------------- search (Ctrl K) ----------------
+    // ---------------- search (Ctrl K, or /) ----------------
     (() => {
         const box = $('#palette');
         const input = $('input', box);
         const list = $('#palList');
-        const go = id => () => $(`#${id}`)?.scrollIntoView();
+        const none = $('.pal__none', box);
+        const count = $('#palCount');
+        const mac = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform || navigator.platform || '');
+        if (mac) $$('[data-kbd]').forEach(kbd => { kbd.textContent = '⌘K'; });
+
+        const text = sel => $$(sel).map(el => el.textContent).join(' ');
+        // same as pressing a link to the section: the address changes and Back works
+        const go = id => () => {
+            if (location.hash === `#${id}`) document.getElementById(id)?.scrollIntoView();
+            else location.hash = id;
+        };
         const open = url => () => window.open(url, '_blank', 'noopener');
+        const save = () => {
+            const a = document.createElement('a');
+            a.href = RESUME;
+            a.download = 'Noah_Hathout_Resume.pdf';
+            a.click();
+        };
+
+        // [name, icon, what it does, hidden words that also find it, a note on the right]
+        const PLACES = [
+            ['Robotics projects', 'flag', go('projects'), 'portfolio work robots robotics demos'],
+            ['BROS2', 'flag', go('featured-bros2'), 'bros2 ros ros2 visual builder blocks nodes product early access'],
+            ['More projects', 'flag', go('more-projects'), 'portfolio work web apps all projects code repos'],
+            ["Master's thesis", 'flag', go('thesis'), 'thesis masters research universal robots publication embargo'],
+            ['Experience and education', 'flag', go('experience'), `timeline career jobs work school degree gpa internship intern history ${text('.stop h3, .stop__org')}`],
+            ['Awards and communities', 'flag', go('awards'), `honors dean deans list ieee affiliations scholarship ${text('.award h3')}`],
+            ['About me', 'flag', go('about'), 'bio background who character sheet roots egypt italy boston player one'],
+            ["Places I've lived", 'flag', go('aboutTour'), 'world tour countries travel map journey lived abroad germany turkey netherlands china'],
+            ['What I do for fun', 'flag', go('aboutQuests'), 'side quests hobbies climbing tennis gaming soccer football 3d printing twitch robot arm'],
+            ['Skills', 'flag', go('skills'), `stack languages tools tech ${text('.skills-list dd')}`],
+            ['Contact', 'flag', go('contact'), 'email linkedin instagram phone hello hi hire hiring jobs recruiter message note'],
+            ['Back to top', 'up', go('top'), 'home hero start landing']
+        ];
+        const ACTIONS = [
+            ['Take the 60-second tour', 'bot', () => window.siteGuide?.start(), 'guide guided tour robot show me around short quick hurry'],
+            ['Download my resume', 'doc', save, 'cv resume pdf hire hiring jobs recruiter', 'PDF'],
+            ['Copy my email', 'mail', () => copy(EMAIL, `Copied ${EMAIL}`, `My email is ${EMAIL}`), 'email address contact clipboard hire'],
+            ['Send an email', 'mail', () => { location.href = `mailto:${EMAIL}`; }, 'email mail contact write message hire'],
+            ['Switch theme', 'theme', switchTheme, 'theme dark light mode appearance night day'],
+            ['Play the course game', 'pad', () => location.assign('play.html'), 'game breakout atari courseout arcade play leaderboard'],
+            ['GitHub', 'link', open('https://github.com/nhathout'), 'github code repos repositories source', 'new tab'],
+            ['LinkedIn', 'link', open('https://www.linkedin.com/in/noah-hathout/'), 'linkedin profile hire jobs recruiter', 'new tab']
+        ];
+        const make = (group, quiet) => ([name, icon, run, words = '', note = '']) => ({ group, quiet, name, icon, run, words, note });
         const items = [
-            ['Robotics projects', 'section', go('projects')],
-            ['BROS2', 'section', go('products')],
-            ['Experience and education', 'section', go('experience')],
-            ["Master's thesis", 'section', go('thesis')],
-            ['Awards and communities', 'section', go('awards')],
-            ['About me', 'section', go('about')],
-            ["Places I've lived", 'section', go('aboutTour')],
-            ['What I like', 'section', go('aboutQuests')],
-            ['Skills', 'section', go('skills')],
-            ['Software and other projects', 'section', go('more-projects')],
-            ['Contact', 'section', go('contact')],
-            ['Download my resume', 'action', () => {
-                const a = document.createElement('a');
-                a.href = RESUME;
-                a.download = 'Noah_Hathout_Resume.pdf';
-                a.click();
-            }],
-            ['Copy my email', 'action', () => copy(EMAIL, `Copied ${EMAIL}`, `My email is ${EMAIL}`)],
-            ['Switch between light and dark', 'action', switchTheme],
-            ['Play the course game', 'page', () => location.assign('play.html')],
-            ['GitHub', 'link', open('https://github.com/nhathout')],
-            ['LinkedIn', 'link', open('https://www.linkedin.com/in/noah-hathout/')],
-            ...cards.map(card => [
-                $('.card__open', card).textContent.trim(), 'project',
-                () => window.openProjectDialog(card.dataset.project),
-                `${$('.card__what', card).textContent} ${$('.tags', card).textContent}`
-            ])
-        ].map(([name, kind, run, words = '']) => ({ name, kind, run, words: `${name} ${kind} ${words}`.toLowerCase() }));
+            ...PLACES.map(make('Go to')),
+            ...ACTIONS.map(make('Do')),
+            // (the thesis is a place on the page already)
+            ...(window.projectEntries || []).filter(({ id }) => id !== 'thesis').map(({ id, title, words }) => make('Projects')([title, 'bot', () => window.openProjectDialog(id), words])),
+            // single stops of the timeline turn up in a search, but would make the full list long
+            ...$$('.stop[data-role]').map(stop => {
+                const org = ($('.stop__org', stop)?.textContent || '').split(/[,.]/)[0];
+                return make('Timeline', true)([
+                    `${$('h3', stop)?.textContent.trim()}, ${org}`, 'bag',
+                    () => document.dispatchEvent(new CustomEvent('timeline:show', { detail: stop.dataset.role })),
+                    stop.textContent
+                ]);
+            })
+        ];
+        const tour = items.find(item => item.group === 'Do' && item.icon === 'bot');
+        const theme = items.find(item => item.icon === 'theme');
         let found = [];
         let at = 0;
 
-        function mark() {
-            Array.from(list.children).forEach((li, i) => li.setAttribute('aria-selected', String(i === at)));
-            list.children[at]?.scrollIntoView({ block: 'nearest' });
-            input.setAttribute('aria-activedescendant', found.length ? `pal-${at}` : '');
+        // rows are made once, the first time the box opens, and then only reordered
+        function row(item, i) {
+            const el = document.createElement('div');
+            el.id = `pal-${i}`;
+            el.className = 'pal__item';
+            el.setAttribute('role', 'option');
+            const name = document.createElement('span');
+            const note = document.createElement('small');
+            name.textContent = item.name;
+            el.append(kit.canvasFor(ICONS[item.icon]), name, note);
+            el.addEventListener('pointermove', () => {
+                if (found[at] !== item) mark(found.indexOf(item), false);
+            });
+            el.addEventListener('click', () => run(item));
+            return { el, name, note };
+        }
+        function score(item, terms) {
+            const name = item.name.toLowerCase();
+            const words = `${item.words} ${item.group}`.toLowerCase();
+            let sum = 0;
+            for (const term of terms) {
+                if (name.startsWith(term)) sum += 6;
+                else if (name.includes(` ${term}`)) sum += 4;
+                else if (name.includes(term)) sum += 3;
+                else if (` ${words}`.includes(` ${term}`)) sum += 2;
+                else if (words.includes(term)) sum += 1;
+                else return -1;
+            }
+            return sum;
+        }
+        function mark(next, scroll = true) {
+            at = found.length ? (next + found.length) % found.length : 0;
+            found.forEach((item, i) => item.row.el.setAttribute('aria-selected', String(i === at)));
+            const el = found[at]?.row.el;
+            input.setAttribute('aria-activedescendant', el ? el.id : '');
+            // from the bottom back up to the first one: show its heading again too
+            if (scroll && at === 0) list.scrollTop = 0;
+            else if (scroll) el?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
         }
         function search() {
-            const words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-            found = items.filter(item => words.every(word => item.words.includes(word)));
-            // a match in the name counts for more than one in the description
-            if (words.length) found.sort((a, b) => b.name.toLowerCase().includes(words[0]) - a.name.toLowerCase().includes(words[0]));
-            at = 0;
-            list.replaceChildren(...found.map((item, i) => {
-                const li = document.createElement('li');
-                li.id = `pal-${i}`;
-                li.setAttribute('role', 'option');
-                li.append(item.name);
-                const kind = document.createElement('small');
-                kind.textContent = item.kind;
-                li.append(kind);
-                li.addEventListener('pointermove', () => { if (at !== i) { at = i; mark(); } });
-                li.addEventListener('click', () => run(item));
-                return li;
-            }));
-            if (!found.length) {
-                const li = document.createElement('li');
-                li.textContent = 'Nothing by that name.';
-                list.append(li);
-            }
-            mark();
+            const terms = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+            const ready = items.filter(item => item !== tour || window.siteGuide);
+            found = terms.length
+                ? ready.map(item => ({ item, sum: score(item, terms) })).filter(hit => hit.sum >= 0).sort((a, b) => b.sum - a.sum).map(hit => hit.item)
+                : ready.filter(item => !item.quiet);
+            const parts = [];
+            found.forEach((item, i) => {
+                // headings for the full list; once they type, the best match comes first and names its group
+                if (!terms.length && item.group !== found[i - 1]?.group) {
+                    const head = document.createElement('p');
+                    head.className = 'pal__group';
+                    head.setAttribute('role', 'presentation');
+                    head.textContent = item.group;
+                    parts.push(head);
+                }
+                item.row.note.textContent = item.note || (terms.length ? item.group : '');
+                parts.push(item.row.el);
+            });
+            list.replaceChildren(...parts);
+            list.hidden = !found.length;
+            none.hidden = Boolean(found.length);
+            count.textContent = terms.length ? `${found.length || 'No'} ${found.length === 1 ? 'result' : 'results'}` : '';
+            mark(0);
         }
         function run(item) {
             box.close();
-            setTimeout(item.run, 0);
+            setTimeout(item.run, 0);   // after the box has handed the focus back
         }
         function show() {
             if (box.open) return;
-            if (dialog.open) dialog.close();
+            const project = $('#projectDialog');
+            if (project?.open) project.close();
+            if (!theme.row) items.forEach((item, i) => { item.row = row(item, i); });
+            theme.name = `Switch to ${document.documentElement.classList.contains('darkmode') ? 'light' : 'dark'} mode`;
+            theme.row.name.textContent = theme.name;
             input.value = '';
             search();
             box.showModal();
             input.focus();
         }
+
         $$('[data-search]').forEach(el => el.addEventListener('click', show));
         addEventListener('keydown', event => {
-            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+            if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
                 event.preventDefault();
                 if (box.open) box.close();
                 else show();
+                return;
             }
+            if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+            // a slash someone is typing, or one pressed in another window of the page, stays theirs
+            if (event.target.closest?.('input, textarea, select, [contenteditable]') || $('dialog[open]')) return;
+            event.preventDefault();
+            show();
         });
-        input.setAttribute('role', 'combobox');
-        input.setAttribute('aria-expanded', 'true');
         input.addEventListener('input', search);
         input.addEventListener('keydown', event => {
-            if (event.key === 'ArrowDown') at = Math.min(found.length - 1, at + 1);
-            else if (event.key === 'ArrowUp') at = Math.max(0, at - 1);
+            if (event.isComposing) return;
+            if (event.key === 'ArrowDown') mark(at + 1);
+            else if (event.key === 'ArrowUp') mark(at - 1);
             else if (event.key === 'Enter') { if (found[at]) run(found[at]); }
             else return;
             event.preventDefault();
-            if (box.open) mark();
         });
+        $$('button', none).forEach(button => button.addEventListener('click', () => {
+            input.value = button.textContent;
+            search();
+            input.focus();
+        }));
+        $('.pal__close', box).addEventListener('click', () => box.close());
         box.addEventListener('click', event => { if (event.target === box) box.close(); });
     })();
 
@@ -377,8 +354,7 @@
     // ---------------- the arcade screen that leads to the game ----------------
     (() => {
         const canvas = $('[data-arcade]');
-        const kit = window.PixelKit;
-        if (!canvas || !kit) return;
+        if (!canvas) return;
         const ctx = canvas.getContext('2d');
         const { width: W, height: H } = canvas;
         const colors = ['r', 'o', 'y', 'g', 's', 'b'];

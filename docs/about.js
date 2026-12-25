@@ -1,5 +1,5 @@
-// About section: polaroid photo deck, a scroll-driven world tour, and animated
-// side-quest cards. Content lives in the three arrays right below. The pixel art
+// About section: polaroid photo deck and a scroll-driven world tour (the hobbies are
+// in arm.js). Content lives in the two arrays right below. The pixel art
 // is hand-drawn in SPRITES (one character per pixel, colors from PIXEL_PALETTE,
 // "." = transparent) and painted onto tiny canvases scaled up with CSS.
 (() => {
@@ -7,7 +7,7 @@
     if (!section) return;
 
     // -----------------------------------------------------------------
-    //  Content: edit these arrays to add photos, stops, or side quests
+    //  Content: edit these arrays to add photos or stops
     // -----------------------------------------------------------------
 
     // Polaroid deck, top card first. Add more with { src, alt, caption }.
@@ -41,16 +41,6 @@
             note: 'High school at Ardrey Kell in Charlotte, NC (2017–2021), then Boston University: B.S. CE ’25, M.S. R&AS (thesis defended Dec 2026).',
             stamp: ['Odense · DK', 'Summer ’24', 'UR R&D intern']
         }
-    ];
-
-    // Hobbies. `link` opens a URL.
-    const aboutQuests = [
-        { sprite: 'climb', title: 'Climbing', text: 'You’ll find me at the nearest climbing gym.', tint: ['#ffe3c9', '#ffc99f'] },
-        { sprite: 'tennis', title: 'Tennis', text: 'Four years on varsity in high school, two as captain.', tint: ['#e8f8cf', '#c9eca0'] },
-        { sprite: 'gamepad', title: 'Gaming & streaming', text: 'Leveling up in the latest games, sometimes live on Twitch.', tint: ['#e8e0ff', '#cbbcff'], link: { label: 'twitch.tv/sernawa', href: 'https://www.twitch.tv/sernawa' } },
-        { sprite: 'robot', title: 'Teaching agents', text: 'Teaching an agent to do better than me at the video game.', tint: ['#d8f5ff', '#aee4f8'], link: { label: 'See SuperTuxSmart', href: 'https://github.com/nhathout/EC418-Final-Project' } },
-        { sprite: 'printer', title: '3D printing & CAD', text: 'Designing parts in Onshape and printing them on a Bambu Lab.', tint: ['#ffe4ec', '#ffc2d4'] },
-        { sprite: 'soccer', title: 'Soccer', text: 'Indoor and outdoor intramurals at BU.', tint: ['#dcf5e5', '#b5e6c6'] }
     ];
 
     // -----------------------------------------------------------------
@@ -298,129 +288,6 @@
             '..mmmmmmmmmmmmmmmm..',
             '..meMeMeMeMeMeMeMm..'
         ],
-        climb: [
-            'GGGGGGGGGGGGGGGG',
-            'GLGGGGGGGGGGGGLG',
-            'GGGGGGrrGGGGGGGG',
-            'GGyyGGrGGGGGGGGG',
-            'GGyGGGGGGGgGGGGG',
-            'GGGGGGGGGGggGGGG',
-            'GGGGGssGGGGGGGGG',
-            'GGGGGsGGGGGGGGGG',
-            'GGGGGGGGGGGGooGG',
-            'GGGgGGGGGGGGoGGG',
-            'GGggGGGGGGGGGGGG',
-            'GGGGGGGGyyGGGGGG',
-            'GGGGGGGGyGGGGGGG',
-            'GLGGrrGGGGGGGGLG',
-            'GGGGrGGGGGGGGGGG',
-            'DDDDDDDDDDDDDDDD'
-        ],
-        climber: [
-            '.hh..',
-            '.hh..',
-            'rrrr.',
-            'hrr.h',
-            '.nn..',
-            '.n.n.',
-            'n...n'
-        ],
-        tennis: [
-            '....DDDDD.......',
-            '...DwLwLwD......',
-            '..DLwLwLwLD.....',
-            '..DwLwLwLwD.....',
-            '..DLwLwLwLD.....',
-            '..DwLwLwLwD.....',
-            '...DLwLwLD......',
-            '....DDDDD.......',
-            '......Dr........',
-            '.......Dr.......',
-            '........Dr......',
-            '.........Dr.....',
-            '..........rr....',
-            '...........rr...',
-            '............r...',
-            '................'
-        ],
-        ball: [
-            '.ll.',
-            'lwll',
-            'llwl',
-            '.ll.'
-        ],
-        gamepad: [
-            '................',
-            '................',
-            '................',
-            '...DDDDDDDDDD...',
-            '..DGGGGGGGGGGD..',
-            '.DGGkGGGGGGyGGD.',
-            '.DGkkkGGGGrGsGD.',
-            '.DGGkGGDDGGgGGD.',
-            '.DGGGGGGGGGGGGD.',
-            '.DGGGDDDDDDGGGD.',
-            '.DGGD......DGGD.',
-            '..DD........DD..',
-            '................',
-            '................',
-            '................',
-            '................'
-        ],
-        robot: [
-            '.......R........',
-            '.......D........',
-            '...DDDDDDDDDD...',
-            '..DLLLLLLLLLLD..',
-            '..DLkkkkkkkkLD..',
-            '.GDLkcckkcckLDG.',
-            '.GDLkcckkcckLDG.',
-            '..DLkkkkkkkkLD..',
-            '..DLLLkyykLLLD..',
-            '..DLLLLLLLLLLD..',
-            '...DDDDDDDDDD...',
-            '.....DLLLLD.....',
-            '...DDDDDDDDDD...',
-            '..DGGGGsGGGGGD..',
-            '..DGGGGGGGGGGD..',
-            '..DDDDDDDDDDDD..'
-        ],
-        printer: [
-            'DDDDDDDDDDDDDDDD',
-            'DGGGGGGGGGGGGGGD',
-            'DG............GD',
-            'DG.....oo.....GD',
-            'DGLLLLLooLLLLLGD',
-            'DG.....DD.....GD',
-            'DG......r.....GD',
-            'DG............GD',
-            'DG............GD',
-            'DG....ssss....GD',
-            'DG...ssssss...GD',
-            'DG...ssssss...GD',
-            'DGDDDDDDDDDDDDGD',
-            'DGGGGGGGGGGGGGGD',
-            'DDDDDDDDDDDDDDDD',
-            '.D............D.'
-        ],
-        soccer: [
-            '................',
-            '................',
-            '.....kkkkkk.....',
-            '...kkwwkkwwkk...',
-            '..kwwwkkkkwwwk..',
-            '..kwwwwkkwwwwk..',
-            '.kkwwwwwwwwwwkk.',
-            '.kkkwwwkkwwwkkk.',
-            '.kkwwwkkkkwwwkk.',
-            '.kwwwwwkkwwwwwk.',
-            '..kwwwwwwwwwwk..',
-            '..kkwwkkkkwwkk..',
-            '...kkwkkkkwkk...',
-            '.....kkkkkk.....',
-            '................',
-            '................'
-        ],
         plane: [
             '...........DD...',
             '..........DsD...',
@@ -436,7 +303,6 @@
     };
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false;
     const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
     // Paint a sprite at (dx, dy). `swap` maps palette keys to other keys or raw colors.
@@ -505,7 +371,7 @@
         return animator;
     }
 
-    // Per-sprite animations (stops + quests). Each returns { step(frame), rest() }.
+    // Per-sprite animations of the stops. Each returns { step(frame), rest() }.
     const spriteAnimations = {
         windmill(canvas) {
             return {
@@ -534,84 +400,6 @@
             return {
                 step: frame => repaint(canvas, ctx => paint(ctx, SPRITES.citgo, 0, 0, frame % 7 === 0 ? { R: '#7d2230' } : null)),
                 rest: () => repaint(canvas, ctx => paint(ctx, SPRITES.citgo))
-            };
-        },
-        climb(canvas) {
-            const holds = [[1, 9], [3, 7], [6, 5], [8, 3], [10, 1], [10, 1]];
-            return {
-                step: frame => repaint(canvas, ctx => {
-                    paint(ctx, SPRITES.climb);
-                    const [x, y] = holds[frame % holds.length];
-                    paint(ctx, SPRITES.climber, x, y);
-                }),
-                rest: () => repaint(canvas, ctx => {
-                    paint(ctx, SPRITES.climb);
-                    paint(ctx, SPRITES.climber, 1, 9);
-                })
-            };
-        },
-        tennis(canvas) {
-            const arc = [[11, 1], [12, 4], [12, 8], [12, 11], [12, 8], [12, 4]];
-            return {
-                step: frame => repaint(canvas, ctx => {
-                    paint(ctx, SPRITES.tennis);
-                    const [x, y] = arc[frame % arc.length];
-                    paint(ctx, SPRITES.ball, x, y);
-                }),
-                rest: () => repaint(canvas, ctx => {
-                    paint(ctx, SPRITES.tennis);
-                    paint(ctx, SPRITES.ball, 11, 1);
-                })
-            };
-        },
-        gamepad(canvas) {
-            const buttons = ['r', 's', 'g', 'y'];
-            return {
-                step: frame => repaint(canvas, ctx => paint(ctx, SPRITES.gamepad, 0, 0, { [buttons[frame % 4]]: 'w' })),
-                rest: () => repaint(canvas, ctx => paint(ctx, SPRITES.gamepad))
-            };
-        },
-        robot(canvas) {
-            return {
-                step: frame => repaint(canvas, ctx => paint(ctx, SPRITES.robot, 0, 0, {
-                    R: frame % 2 ? 'y' : 'R',
-                    c: frame % 9 === 0 ? 'k' : 'c'
-                })),
-                rest: () => repaint(canvas, ctx => paint(ctx, SPRITES.robot))
-            };
-        },
-        printer(canvas) {
-            // frame + bed without the nozzle and the print, which are drawn per frame
-            const shell = SPRITES.printer.map((row, y) => {
-                if (y >= 3 && y <= 6) return row.slice(0, 2) + '.'.repeat(12) + row.slice(14);
-                if (y >= 9 && y <= 11) return row.slice(0, 2) + '.'.repeat(12) + row.slice(14);
-                return row;
-            });
-            const drawPrinter = phase => {
-                const layers = Math.min(3, Math.floor(phase / 6));
-                const sweep = (phase * 1.5) % 12;
-                const nozzleX = 4 + Math.round(Math.abs(sweep - 6));
-                return ctx => {
-                    paint(ctx, shell);
-                    ctx.fillStyle = PIXEL_PALETTE.L;
-                    ctx.fillRect(2, 4, 12, 1);
-                    ctx.fillStyle = PIXEL_PALETTE.s;
-                    const widths = [[5, 6], [5, 6], [6, 4]];
-                    for (let i = 0; i < layers; i++) {
-                        const [x, w] = widths[i];
-                        ctx.fillRect(x, 11 - i, w, 1);
-                    }
-                    ctx.fillStyle = PIXEL_PALETTE.o;
-                    ctx.fillRect(nozzleX, 3, 2, 2);
-                    ctx.fillStyle = PIXEL_PALETTE.D;
-                    ctx.fillRect(nozzleX, 5, 2, 1);
-                    ctx.fillStyle = PIXEL_PALETTE.R;
-                    ctx.fillRect(nozzleX + 1, 6, 1, 1);
-                };
-            };
-            return {
-                step: frame => repaint(canvas, drawPrinter(frame % 24)),
-                rest: () => repaint(canvas, drawPrinter(23))
             };
         }
     };
@@ -1149,65 +937,9 @@
         document.fonts?.ready?.then(applyMode);
     }
 
-    // -----------------------------------------------------------------
-    //  Side quests
-    // -----------------------------------------------------------------
-    function initQuests() {
-        const grid = section.querySelector('[data-quests]');
-        if (!grid) return;
-        aboutQuests.forEach(quest => {
-            const item = document.createElement('li');
-            item.className = 'about-quest';
-            item.style.setProperty('--tint-a', quest.tint[0]);
-            item.style.setProperty('--tint-b', quest.tint[1]);
-
-            const art = document.createElement('div');
-            art.className = 'about-quest__art';
-            const sprite = createSpriteCanvas(quest.sprite, `about-quest__sprite about-quest__sprite--${quest.sprite}`);
-            art.appendChild(sprite);
-            const animator = attachSpriteAnimation(sprite, quest.sprite)
-                || registerAnimator({ step() {}, rest() {} }); // CSS-only animations (soccer)
-
-            const body = document.createElement('div');
-            body.className = 'about-quest__body';
-            const title = document.createElement('h4');
-            title.textContent = quest.title;
-            const text = document.createElement('p');
-            text.textContent = quest.text;
-            body.append(title, text);
-            if (quest.link) {
-                const link = document.createElement('a');
-                link.className = 'about-quest__action btn px px--s';
-                link.href = quest.link.href;
-                link.target = '_blank';
-                link.rel = 'noopener noreferrer';
-                link.textContent = quest.link.label;
-                body.appendChild(link);
-            }
-
-            item.append(art, body);
-            grid.appendChild(item);
-
-            const setHot = hot => {
-                item.classList.toggle('is-hot', hot && !reducedMotion);
-                setAnimatorActive(animator, hot);
-            };
-            if (coarsePointer && 'IntersectionObserver' in window) {
-                // no hover on touch screens: play while the card is on screen
-                new IntersectionObserver(entries => setHot(entries[entries.length - 1].isIntersecting), { threshold: 0.6 }).observe(item);
-            } else {
-                item.addEventListener('pointerenter', () => setHot(true));
-                item.addEventListener('pointerleave', () => setHot(item.contains(document.activeElement)));
-                item.addEventListener('focusin', () => setHot(true));
-                item.addEventListener('focusout', () => setHot(false));
-            }
-        });
-    }
-
     // hero-art.js puts these on the hills of the landing page
     window.homePlaces = { sprites: SPRITES, stops: aboutStops, paint };
 
     initDeck();
     initTour();
-    initQuests();
 })();

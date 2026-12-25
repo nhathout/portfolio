@@ -1,0 +1,264 @@
+/* "Give Trashformer something to sort", the sorting arm (sorter.js) */
+.sorter {
+  position: relative;
+  margin: 2.1rem 3px 3px;
+  background: var(--surface-strong);
+}
+
+/* without the script there is nothing to play with; the card above says it all */
+html:not(.js) .sorter { display: none; }
+
+.sorter__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1.5rem;
+  padding: 1rem 1.3rem;
+}
+
+.sorter__head h3 {
+  margin-right: auto;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+/* what it is doing now: five small lamps in a row */
+.sorter__steps {
+  display: flex;
+  gap: 3px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sorter__steps li {
+  padding: 0.42rem 0.55rem;
+  background: var(--surface-soft);
+  color: var(--ink-muted);
+  box-shadow: inset 0 -3px 0 0 var(--border-strong);
+}
+
+.sorter__steps .is-done { box-shadow: inset 0 -3px 0 0 var(--accent); }
+
+.sorter__steps .is-on {
+  background: var(--accent-strong);
+  color: var(--on-accent);
+  box-shadow: inset 0 -3px 0 0 var(--accent-warm);
+}
+
+.sorter__count {
+  min-width: 5.6rem;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sorter__stage {
+  position: relative;
+  height: clamp(320px, 32vw, 380px);
+  overflow: hidden;
+  background: #b4d2d0;
+}
+
+html.darkmode .sorter__stage { background: #1c2745; }
+
+.sorter__stage > canvas {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.sorter__stage > canvas[data-over="thing"] { cursor: grab; }
+.sorter__stage > canvas[data-over="held"] { cursor: grabbing; }
+.sorter__stage > canvas[data-over="tray"] { cursor: crosshair; }
+.sorter__stage > canvas[data-over="bin"] { cursor: pointer; }
+
+.sorter__say {
+  position: absolute;
+  left: 50%;
+  top: 0.8rem;
+  width: max-content;
+  max-width: calc(100% - 1.6rem);
+  padding: 0.3rem 0.7rem;
+  background: #0f172a;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  opacity: 0;
+  translate: -50% 0;
+  transition: opacity 160ms ease;
+  pointer-events: none;
+}
+
+.sorter__say.is-on { opacity: 1; }
+
+/* it is not sure, so it asks */
+.sorter__ask {
+  position: absolute;
+  right: 1rem;
+  top: 0.9rem;
+  padding: 0.55rem 0.7rem 0.65rem;
+  background: var(--surface-strong);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  animation: sorter-ask 260ms steps(4, end);
+}
+
+@keyframes sorter-ask {
+  from { transform: translateY(-120%); }
+}
+
+.sorter__bins {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin-top: 0.45rem;
+}
+
+.sorter__bin {
+  min-width: 5.9rem;
+  min-height: 44px;
+  background: #1c6b48;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: inset 0 -4px 0 0 rgba(15, 23, 42, 0.35);
+}
+
+.sorter__bin[data-bin="1"] { background: #ffcd75; color: #1a1c2c; }
+.sorter__bin[data-bin="2"] { background: #2c48a0; }
+.sorter__bin[data-bin="3"] { background: #333c57; }
+.sorter__bin:active { box-shadow: inset 0 4px 0 0 rgba(15, 23, 42, 0.35); }
+
+@media (hover: hover) {
+  .sorter__bin:hover { filter: brightness(1.18); }
+}
+
+/* the message from the camera to the arm */
+.sorter__json {
+  position: absolute;
+  inset: 0 0 0 56%;   /* sorter.js lines the left side up with the picture */
+  margin: 0;
+  padding: 1.1rem 1.4rem;
+  overflow: hidden;
+  background: #10162a;
+  color: #9fe7c4;
+  font: 700 0.84rem/1.55 var(--mono);
+}
+
+.sorter.is-tall .sorter__json {
+  inset: auto 0 0;
+  height: 118px;
+  padding: 0.4rem 0.7rem;
+  border-top: 2px solid #41a6f6;
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+/* the shelf with things to drop */
+.sorter__shelf {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 11px;
+  padding: 1rem 1.3rem 0.35rem;
+}
+
+.sorter__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 0;
+  min-height: 74px;
+  padding: 0.3rem 0.2rem 0.45rem;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  transition: translate 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sorter__item canvas {
+  width: 56px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+
+.sorter__item span { margin-block: auto; }
+
+@media (hover: hover) {
+  .sorter__item:hover { translate: -1px -2px; }
+  .sorter__item:hover canvas { animation: sorter-hop 420ms steps(4, end); }
+}
+
+.sorter__item:active { translate: 2px 2px; }
+
+@keyframes sorter-hop {
+  50% { transform: translateY(-4px); }
+}
+
+.sorter__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1rem 1.3rem 1.15rem;
+}
+
+.sorter__foot p {
+  flex: 1 1 22rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+@media (min-width: 641px) {
+  /* the label changes with the view; keep the button the same width */
+  .sorter__foot .btn--main { min-width: 11rem; }
+}
+
+@media (max-width: 1180px) {
+  .sorter:not(.is-tall) .sorter__json { padding: 0.8rem; font-size: 0.76rem; line-height: 1.5; }
+}
+
+@media (max-width: 760px) {
+  .sorter__shelf { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .sorter__head, .sorter__foot { padding-inline: 1rem; }
+  .sorter__head { gap: 0.6rem; }
+  .sorter__head h3 { flex: 1 1 100%; }
+  .sorter__steps { flex: 1 1 auto; }
+  .sorter__steps li { flex: 1 1 auto; padding-inline: 0.12rem; font-size: 0.72rem; text-align: center; }
+  .sorter__count { min-width: 0; }
+  .sorter__stage { height: 320px; }
+  .sorter__shelf { gap: 8px; padding-inline: 1rem; }
+  .sorter__item { padding-inline: 0; font-size: 0.72rem; }
+  .sorter__foot .btn { flex: 1 1 auto; }
+  .sorter__ask { left: 6px; right: 6px; top: 6px; padding: 0.35rem 0.4rem 0.45rem; font-size: 0.75rem; }
+  .sorter__bins { gap: 4px; }
+  .sorter__bin { min-width: 0; font-size: 0.72rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sorter__ask { animation: none; }
+  .sorter__item, .sorter__item:hover, .sorter__item:active { translate: none; transition: none; }
+  .sorter__item:hover canvas { animation: none; }
+  .sorter__say { transition: none; }
+  .sorter [data-nudge] { display: none; }
+}

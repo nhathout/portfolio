@@ -796,7 +796,9 @@ html:not(.darkmode) #skills .skills-use--anchor .skills-use__mark {
 }
 
 #skills .skills-tips {
-  font-size: 0.72rem;
+  max-width: 46rem;
+  margin-inline: auto;
+  font-size: 0.8rem;
   color: var(--ink-muted);
 }
 

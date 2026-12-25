@@ -1,7 +1,7 @@
 // Contact section pixel art: pixel icons for the contact links, and a Boston
 // skyline along the Charles whose sky follows the real time in Boston. A tiny
-// pixel Noah waves from the riverbank, and a paper plane takes off whenever a
-// visitor reaches out (clicks a link, copies the email, or sends a note).
+// pixel Noah waves from the riverbank, a paper plane takes off whenever a visitor
+// reaches out (clicks a link or sends a note), and a copied address hops over to him.
 (() => {
     const kit = window.PixelKit;
     const section = document.getElementById('contact');
@@ -699,9 +699,10 @@
             host.dataset.phase = phaseKey;
         }
 
-        function wave() {
+        function wave(words = 'hi! 👋') {
             noah.waveUntil = performance.now() + 2200;
             if (bubble) {
+                bubble.textContent = words;
                 bubble.classList.remove('is-visible');
                 void bubble.offsetWidth;
                 bubble.classList.add('is-visible');
@@ -709,6 +710,52 @@
                 wave.timer = setTimeout(() => bubble.classList.remove('is-visible'), 2400);
             }
             if (reducedMotion) draw();
+        }
+
+        // A copied address: a small envelope hops out of the button and over to pixel Noah,
+        // or to the TV when he is off the screen. The copying itself is long done by then.
+        const LETTER = ICONS.email.slice(3, 14).map(row => row.slice(1, 15));
+        let letter = null;
+        function sendLetter(button) {
+            const talk = () => wave('talk soon 👋');
+            if (letter) return;
+            if (reducedMotion || !document.body.animate) {
+                talk();
+                return;
+            }
+            const inView = el => {
+                const box = el?.getBoundingClientRect();
+                return box && box.width && box.top > 70 && box.bottom < innerHeight && box.left >= 0 && box.right <= innerWidth ? box : null;
+            };
+            const tv = section.querySelector('.crt__screen');
+            const me = inView(noahBtn);
+            const goal = me || inView(tv);
+            const start = button.getBoundingClientRect();
+            const U = 3;                      // screen pixels per art pixel
+            const w = LETTER[0].length * U;
+            const h = LETTER.length * U;
+            const from = { x: start.left + start.width / 2 - w / 2, y: start.top - h / 2 };
+            const to = goal
+                ? { x: goal.left + goal.width / 2 - w / 2, y: me ? goal.top - h : goal.top + goal.height / 2 - h / 2 }
+                : { x: from.x + 24, y: from.y - 90 };
+            const rise = goal ? Math.max(70, (from.y - to.y) * 0.25 + 70) : 0;
+            const STEPS = 16;
+            const snap = v => Math.round(v / U) * U;
+            const frames = Array.from({ length: STEPS + 1 }, (_, i) => {
+                const t = i / STEPS;
+                const x = snap(from.x + (to.x - from.x) * t);
+                const y = snap(from.y + (to.y - from.y) * t - rise * 4 * t * (1 - t));
+                return { transform: `translate(${x}px, ${y}px)`, opacity: i < STEPS - 1 || me ? 1 : 0, easing: 'steps(1, end)' };
+            });
+            letter = canvasFor(LETTER, 'contact-letter');
+            letter.style.cssText = `position:fixed;left:0;top:0;z-index:60;width:${w}px;height:${h}px;image-rendering:pixelated;pointer-events:none`;
+            document.body.append(letter);
+            const done = () => {
+                letter?.remove();
+                letter = null;
+                if (me) talk();
+            };
+            letter.animate(frames, { duration: goal ? 760 : 420 }).finished.then(done, done);
         }
 
         function launchPlane() {
@@ -721,7 +768,7 @@
             const next = PHASE_ORDER[(PHASE_ORDER.indexOf(phaseKey) + 1) % PHASE_ORDER.length];
             setPhase(next, { manual: true });
         });
-        noahBtn?.addEventListener('click', wave);
+        noahBtn?.addEventListener('click', () => wave());
 
         // position the invisible "Noah" hit area over the sprite
         function placeNoahButton() {
@@ -739,10 +786,11 @@
 
         // reaching out sends a paper plane over the Charles
         document.addEventListener('click', event => {
-            if (event.target.closest('#contact .contact-link, #contact [data-copy-email], #contact .composer__send, #contact [data-composer-copy]')) {
+            if (event.target.closest('#contact .contact-link, #contact .composer__send, #contact [data-composer-copy]')) {
                 launchPlane();
             }
         });
+        section.addEventListener('site:copied', event => sendLetter(event.target));   // sent by site.js
 
         let resizeTimer = null;
         const relayout = () => {

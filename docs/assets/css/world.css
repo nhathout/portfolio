@@ -1,0 +1,84 @@
+/* The road from the hills to Boston (world.js): strips of landscape between the big
+   sections, and the small robot on the progress line. */
+
+/* ---------------- strips ----------------
+   The height is here, not in the script, so nothing on the page moves when a strip
+   is painted. The art ends in clear pixels: the page's own colour shows through. */
+.world-strip {
+  position: relative;
+  height: 132px;
+  margin-top: clamp(3.4rem, 2.4rem + 3.4vw, 5.6rem);
+  overflow: clip;
+  pointer-events: none;
+}
+
+html:not(.js) .world-strip { display: none; }
+
+.world-strip canvas {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+/* the strip already is the pause before the next section */
+.world-strip + .sec { padding-top: clamp(2.2rem, 1.6rem + 2.2vw, 3.8rem); }
+
+@media (max-width: 640px) {
+  .world-strip { height: 90px; margin-top: 3.2rem; }
+}
+
+/* ---------------- the robot on the progress line ----------------
+   Behind the menu and the buttons, in the free pixels under them. */
+.s-road {
+  position: absolute;
+  inset: auto 0 -2px;
+  z-index: -1;
+  height: 21px;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.s-road i {
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  height: 8px;
+  margin-left: -1px;
+  background: var(--ink-muted);
+  opacity: 0.55;
+}
+
+.s-road i.is-past {
+  background: var(--accent);
+  opacity: 1;
+}
+
+.s-road canvas {
+  position: absolute;
+  bottom: 3px;
+  left: 0;
+  max-width: none;
+  image-rendering: pixelated;
+  opacity: 0;
+  transform: translateX(-30px);
+  transition: opacity 180ms steps(3, end), transform 420ms steps(10, end);
+}
+
+.s-road.is-on canvas {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------------- the light over the page ----------------
+   The paper warms by a hair from the hills to Boston. One still gradient over the whole
+   page, so scrolling repaints nothing, and as light as before, so text keeps its contrast. */
+html:not(.darkmode) body.home {
+  background: linear-gradient(180deg, var(--surface) 25%, #f9f7ef 65%, #fbf6ec 92%);
+}
+
+@media print {
+  .world-strip,
+  .s-road { display: none; }
+}

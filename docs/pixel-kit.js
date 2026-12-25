@@ -222,6 +222,7 @@
         let last = 0;
         let seen = false;
         const gap = 1000 / fps - 2;
+        let on = false;             // stop() may be called from inside a frame
         const tickFrame = now => {
             raf = 0;
             if (!visible || document.hidden) return;
@@ -229,7 +230,7 @@
                 frame(Math.min(0.1, (now - last) / 1000));
                 last = now;
             }
-            raf = requestAnimationFrame(tickFrame);
+            if (on && !raf) raf = requestAnimationFrame(tickFrame);
         };
         const api = {
             get visible() {
@@ -238,9 +239,11 @@
             start() {
                 if (reducedMotion || raf || !visible || document.hidden) return;
                 last = performance.now();
+                on = true;
                 raf = requestAnimationFrame(tickFrame);
             },
             stop() {
+                on = false;
                 cancelAnimationFrame(raf);
                 raf = 0;
             }

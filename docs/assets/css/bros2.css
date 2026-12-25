@@ -1,0 +1,390 @@
+/* BROS2: the product panel, with a small robot and the four blocks that run it (nodes.js) */
+.product {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(600px, 1.24fr);
+  margin: 3px;
+  background: var(--surface-strong);
+}
+
+.product__copy {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 1rem;
+  padding: clamp(1.5rem, 3.4vw, 2.8rem);
+}
+
+.product__copy > p { max-width: 62ch; }
+
+.product__name {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--ink);
+}
+
+.product__name h3 {
+  font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.product__tag { color: var(--ink); font-size: 1.1rem; font-weight: 700; }
+
+.product__award {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.88rem;
+}
+
+.product__award svg { width: 30px; height: 30px; flex: none; }
+
+/* ---------------- the board: dark in both themes, like the tool it stands for ---------------- */
+.board {
+  --board: #14213a;
+  --dots: #26385a;
+  --lit: #73eff7;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 10px;
+  padding: 14px 0 12px;
+  overflow: hidden;
+  background: conic-gradient(from 0deg at 2px 2px, transparent 75%, var(--dots) 0) 0 0 / 16px 16px var(--board);
+  color: #e5eefb;
+}
+
+.board :focus-visible {
+  outline-color: #facc15;
+  outline-offset: 3px;
+}
+
+.board__scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.06fr);
+  gap: 8px;
+  height: 214px;
+  margin-inline: 16px;
+}
+
+html:not(.js) .board__scene { display: none; }
+
+.pane {
+  --px-c: #050a14;
+  --px-drop: transparent;
+  position: relative;
+  overflow: hidden;
+  background: #0e182c;
+}
+
+/* the picture is a whole number of pixels, so it can be a hair larger than its frame */
+.pane canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+}
+
+.pane.is-lit { --px-c: #41a6f6; }
+
+.pane--floor canvas {
+  cursor: pointer;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pane__name {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  padding: 0.12rem 0.4rem;
+  background: #0b1424;
+  color: #c9d9ea;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.pane__btn {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  padding: 0.12rem 0.5rem;
+  background: #ffcd75;
+  color: #1a1c2c;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* small to look at, big enough for a thumb */
+.pane__btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px -6px -18px;
+}
+
+.pane__btn:active { background: #ef7d57; }
+@media (hover: hover) { .pane__btn:hover { background: #fff0c4; } }
+
+/* ---------------- what is going on, in one line ---------------- */
+.board__say {
+  display: flex;
+  gap: 0.6rem;
+  order: 2;
+  min-height: 2.7em;
+  margin-inline: 16px;
+  color: #e5eefb;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.board__say i {
+  width: 9px;
+  height: 9px;
+  margin-top: 0.35em;
+  flex: none;
+  background: #38b764;
+}
+
+.board__say.is-bad i { background: #ef7d57; }
+
+.board__note {
+  order: 3;
+  margin-inline: 16px;
+  color: #a9c1da;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+/* ---------------- the blocks ---------------- */
+.graph {
+  position: relative;
+  order: 1;
+  height: 152px;
+}
+
+.graph svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.node {
+  --px-c: #050a14;
+  position: absolute;
+  left: calc(16px + (100% - 166px) * var(--k) / 3);
+  top: 8px;
+  z-index: 1;
+  width: 124px;
+  min-height: 50px;
+  padding: 0.4rem 0.65rem 0.45rem;
+  background: #223454;
+  color: #e5eefb;
+  text-align: left;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.node[data-id="detector"],
+.node[data-id="motors"] { top: 88px; }
+
+.node b { display: block; font-size: 0.88rem; line-height: 1.4; }
+.node small { display: block; color: #b8cbe0; font-size: 0.72rem; line-height: 1.4; white-space: nowrap; }
+
+.node::before {
+  content: "";
+  position: absolute;
+  top: 0.7rem;
+  right: 0.6rem;
+  width: 9px;
+  height: 9px;
+  background: #38b764;
+}
+
+.node.is-waiting::before { background: #ffcd75; }
+.node.is-off { background: #2a2f3d; color: #a4adbd; }
+.node.is-off small { color: #ff9d8a; }
+.node.is-off::before { background: #b13e53; }
+.node:focus-visible, .node.is-target { --px-c: #38bdf8; }
+.node.is-held { --px-c: #ffcd75; z-index: 4; cursor: grabbing; }
+@media (hover: hover) { .node:not(.is-held):hover { --px-c: #38bdf8; } }
+
+/* ---------------- the wires; each topic has its own colour, and so does what it adds to the scene ---------------- */
+.wire {
+  fill: none;
+  stroke: #56749a;
+  stroke-width: 4;
+}
+
+.wire--edge { stroke: #0b1424; stroke-width: 8; }
+.wire.is-live { stroke: var(--topic); }
+
+.wire--hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 20;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.port,
+.plug {
+  position: absolute;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: #56749a;
+  box-shadow: 0 0 0 2px #050a14;
+}
+
+.port { pointer-events: none; }
+.port.is-live { background: var(--topic); }
+.port--in { background: #0b1424; box-shadow: 0 0 0 2px #050a14, inset 0 0 0 2px #56749a; }
+.port--in.is-wanted { box-shadow: 0 0 0 2px #050a14, inset 0 0 0 2px var(--topic); animation: port-blink 700ms steps(2, jump-none) infinite; }
+.port--in.is-target { background: var(--topic); }
+
+@keyframes port-blink {
+  to { transform: scale(1.6); }
+}
+
+.plug {
+  z-index: 3;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.plug::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: #0b1424;
+}
+
+.plug.is-live { background: var(--topic); }
+
+/* the reach of a finger: mostly on the side away from the block */
+.plug::after {
+  content: "";
+  position: absolute;
+  inset: -12px -4px -12px -14px;
+}
+
+.plug.is-loose {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: var(--topic);
+  touch-action: none;
+  animation: plug-sway 1.4s steps(4, end) infinite alternate;
+}
+
+.plug.is-loose::after { inset: -15px; }
+.plug.is-held { cursor: grabbing; animation: none; }
+
+@keyframes plug-sway {
+  from { transform: translateX(-2px); }
+  to { transform: translateX(2px); }
+}
+
+/* the output lets go of its wire again once that wire hangs loose */
+.port.is-loose {
+  pointer-events: auto;
+  background: var(--topic);
+  cursor: grab;
+  touch-action: none;
+}
+
+.port.is-loose::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+/* the topic's name is also the switch for its wire */
+.topic {
+  position: absolute;
+  z-index: 1;
+  padding: 0.1rem 0.4rem;
+  background: #0b1424;
+  color: #a9c1da;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  box-shadow: inset 0 -2px 0 #56749a;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.topic::after {
+  content: "";
+  position: absolute;
+  inset: -12px -5px;
+}
+
+.topic.is-live { color: var(--topic); box-shadow: inset 0 -2px 0 var(--topic); }
+.topic.is-loose { color: #ff9d8a; box-shadow: inset 0 0 0 1px #ff9d8a; }
+.topic.is-tight:not(.is-near):not(:focus-visible) { opacity: 0; }
+.topic.is-tight { z-index: 3; }
+@media (hover: hover) { .topic:hover { background: #223454; color: #f4f4f4; } }
+
+/* ---------------- narrower than two columns ---------------- */
+@media (max-width: 1100px) {
+  .product { grid-template-columns: minmax(0, 1fr); }
+  .board__scene { height: 240px; }
+}
+
+/* phones: the scene, a line about it, then the blocks from top to bottom */
+@media (max-width: 660px) {
+  .board { gap: 8px; padding-top: 10px; }
+
+  .board__scene {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 104px 164px;
+    height: auto;
+    margin-inline: 10px;
+  }
+
+  .board__say { order: 0; min-height: 4.35em; margin-inline: 10px 26px; }
+  .board__note { margin-inline: 10px; }
+  .graph { height: 316px; }
+
+  .node {
+    left: 10px;
+    top: calc(8px + var(--k) * 78px);
+  }
+
+  .node[data-id="detector"],
+  .node[data-id="motors"] {
+    left: auto;
+    right: 24px;
+    top: calc(8px + var(--k) * 78px);
+  }
+
+  /* wires come in from above here */
+  .plug::after { inset: -14px -12px -4px; }
+}
+
+@media (max-width: 640px) {
+  .product p:not(.product__tag):not([class^="board"]) { font-size: 0.93rem; line-height: 1.6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plug.is-loose,
+  .port--in.is-wanted { animation: none; }
+}

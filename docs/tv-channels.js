@@ -1,18 +1,16 @@
-// NJPH·TV: the CRT in Contact plays pixel-art channels drawn in code (168x126).
-// Tap the screen to flip: Giza (walking like an Egyptian with my robot and a
-// camel), Roma (a Vespa past the Colosseum), an attract loop of [Course]out,
-// and the test card.
+// NJPH·TV: the pixel TV in Contact, set and all, and the channels it plays (168x126).
+// Tap it to flip: Giza (walking like an Egyptian with my robot and a camel),
+// Roma (a Vespa past the Colosseum), an attract loop of [Course]out, and the
+// test card.
 (() => {
     const kit = window.PixelKit;
-    const screen = document.querySelector('[data-crt-screen]');
-    const canvas = screen?.querySelector('[data-crt-canvas]');
+    const button = document.querySelector('[data-crt-screen]');
+    const canvas = button?.querySelector('[data-crt-canvas]');
     if (!kit?.art || !canvas) return;
-    const { u32, u32Map, expand, bitmap, pick, hash, clamp, stamp, loop } = kit.art;
+    const { u32, u32Map, expand, bitmap, pick, hash, clamp, stamp, loop, crispWidth } = kit.art;
     const { reducedMotion } = kit;
     const W = 168;
     const H = 126;
-    const ctx = canvas.getContext('2d');
-    const label = screen.querySelector('[data-crt-channel]');
 
     // -----------------------------------------------------------------
     //  3x5 pixel font
@@ -508,6 +506,109 @@
     };
 
     // -----------------------------------------------------------------
+    //  The set: an old one with a real knob for the channel. One picture
+    //  of it for each theme, with a hole where the glass is.
+    // -----------------------------------------------------------------
+    const SET = { size: 186, x: 8, y: 31, top: 22, w: 184, h: 160 };     // the channel sits at x, y
+    const CASES = {
+        light: { frame: '#333c57', body: '#2f7d74', lit: '#5fae93', low: '#225f5a', cream: '#efe5c8', edge: '#b9a987', metal: '#94b0c2', drop: 'rgba(26, 28, 44, 0.2)' },
+        dark: { frame: '#4b5d88', body: '#235a5f', lit: '#3f8a85', low: '#183f48', cream: '#d8caa9', edge: '#8f8369', metal: '#8ea3c8', drop: 'rgba(0, 0, 0, 0.55)' }
+    };
+    const plain = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+    const theme = () => (document.documentElement.classList.contains('darkmode') ? 'dark' : 'light');
+    // a box whose corners come in steps: how far each of the first rows is pulled in
+    const slab = (g, x, y, w, h, steps, color) => {
+        g.fillStyle = color;
+        for (let j = 0; j < h; j++) {
+            const k = steps[Math.min(j, h - 1 - j)] || 0;
+            g.fillRect(x + k, y + j, w - k * 2, 1);
+        }
+    };
+    const BIG = [5, 3, 2, 1, 1];
+    const MID = [4, 2, 1, 1];
+    const GLASS = [6, 4, 3, 2, 1, 1];
+
+    const sets = {};
+    const setFor = name => (sets[name] ||= (() => {
+        const { frame, body, lit, low, cream, edge, drop } = CASES[name];
+        const { size, x, y, top, w, h } = SET;
+        const c = plain(size, size);
+        const g = c.getContext('2d');
+        slab(g, 2, top + 2, w, h, BIG, drop);
+        for (const fx of [26, 140]) {
+            slab(g, fx, top + h - 1, 18, 5, [0], frame);
+            slab(g, fx + 1, top + h - 1, 16, 3, [0], low);
+        }
+        slab(g, 0, top, w, h, BIG, frame);
+        slab(g, 1, top + 1, w - 2, h - 2, BIG.slice(1), low);
+        slab(g, 1, top + 1, w - 2, h - 5, BIG.slice(1), body);
+        slab(g, 4, top + 1, w - 8, 1, [0], lit);
+        // a cream rim around the glass
+        slab(g, x - 3, y - 4, W + 6, H + 8, MID, edge);
+        slab(g, x - 2, y - 3, W + 4, H + 6, MID, cream);
+        slab(g, x - 1, y - 2, W + 2, H + 4, MID, frame);
+        slab(g, x, y - 1, W, H + 2, [5, 3, 2, 1, 1], '#0b0d18');
+        g.globalCompositeOperation = 'destination-out';
+        slab(g, x, y, W, H, GLASS, '#000');
+        g.globalCompositeOperation = 'source-over';
+        // what lies over the picture: its lines, darker corners, and light on the glass
+        g.fillStyle = 'rgba(5, 8, 20, 0.13)';
+        for (let j = 1; j < H; j += 2) {
+            const k = GLASS[Math.min(j, H - 1 - j)] || 0;
+            g.fillRect(x + k, y + j, W - k * 2, 1);
+        }
+        for (let j = 0; j < 12; j++) {
+            const k = GLASS[j] || 0;
+            const n = Math.max(0, 9 - j);
+            for (const row of [y + j, y + H - 1 - j]) {
+                g.fillRect(x + k, row, n, 1);
+                g.fillRect(x + W - k - n, row, n, 1);
+            }
+        }
+        g.fillStyle = 'rgba(255, 255, 255, 0.12)';
+        for (let j = 5; j < 46; j++) {
+            const from = 58 - j - (j >> 2);
+            g.fillRect(x + Math.max(5, from), y + j, Math.max(0, from + 13 - Math.max(5, from)), 1);
+            g.fillRect(x + Math.max(5, from + 17), y + j, 4, 1);
+        }
+        // the panel under it: a name, and slots for the sound
+        const row = y + H + 6;
+        text(g, 'NJPH·TV', 9, row + 4, cream);
+        for (let k = 46; k < 122; k += 4) {
+            slab(g, k, row + 1, 2, 11, [0], low);
+            slab(g, k + 2, row + 1, 1, 11, [0], lit);
+        }
+        [131, 149].forEach(kx => {
+            slab(g, kx, row - 1, 14, 14, MID, frame);
+            slab(g, kx + 1, row, 12, 12, MID, edge);
+            slab(g, kx + 1, row, 12, 11, MID, cream);
+        });
+        slab(g, 168, row + 4, 5, 5, [0], frame);
+        return c;
+    })());
+
+    // rabbit ears; they shake when the channel changes
+    function ears(g, { frame, body, lit, metal }, shake) {
+        for (const [tip, high, side] of [[62, 3, -1], [126, 1, 1]]) {
+            const x = tip + shake * side;
+            for (let i = 0; i <= 20; i++) {
+                const px = Math.round(92 + (x - 92) * i / 20);
+                const next = Math.round(92 + (x - 92) * Math.min(20, i + 1) / 20);
+                const py = Math.round(20 + (high - 20) * i / 20);
+                g.fillStyle = frame;
+                g.fillRect(Math.min(px, next), py, Math.abs(next - px) + 2, 2);
+                g.fillStyle = metal;
+                g.fillRect(Math.min(px, next), py, Math.abs(next - px) + 1, 1);
+            }
+            slab(g, x - 1, high - 1, 4, 4, [1], frame);
+            slab(g, x, high, 2, 2, [0], metal);
+        }
+        slab(g, 82, 17, 22, 6, [3, 1], frame);
+        slab(g, 83, 18, 20, 5, [3, 1], body);
+        slab(g, 87, 18, 12, 1, [0], lit);
+    }
+
+    // -----------------------------------------------------------------
     //  Tuning
     // -----------------------------------------------------------------
     const CHANNELS = [giza, roma, arcade, testCard];
@@ -518,35 +619,100 @@
         vespa: VESPA_ROWS.map(rows => sprite(rows, VESPA))
     };
     const backgrounds = new Map();
+    const picture = plain(W, H);
+    const pen = picture.getContext('2d');
+    canvas.width = canvas.height = SET.size;
+    const ctx = canvas.getContext('2d');
+    const heard = document.querySelector('[data-crt-heard]');
     let index = 0;
     let t = CHANNELS[0].start || 0;
+    let flip = 0;           // seconds since the knob was turned, while the picture comes back
+    let named = 0;          // how much longer the channel's name stands on the screen
+    let watched = false;    // pointed at, or reached with the keyboard
 
+    // snow between two channels
+    let snow = null;
+    const snowAt = n => (snow ||= [1, 2, 3].map(seed => {
+        const L = bitmap(W, H);
+        const grey = ['#15171f', '#4a5060', '#9aa3b5', '#eef1f6'].map(u32);
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) L.set(x, y, grey[Math.floor(hash(x >> 1, y, seed) * 4)]);
+        return L.done();
+    }))[n % 3];
+
+    const SNOW = 0.18;
+    const BACK = 0.5;
     function draw() {
         const ch = CHANNELS[index];
         if (!backgrounds.has(ch)) backgrounds.set(ch, ch.paint());
-        ctx.drawImage(backgrounds.get(ch), 0, 0);
-        ch.frame(ctx, t);
+        pen.drawImage(backgrounds.get(ch), 0, 0);
+        ch.frame(pen, t);
+        if (named > 0 || watched) {
+            const at = W - 8 - textWidth(ch.name);
+            text(pen, ch.name, at + 1, 9, '#07130c');
+            text(pen, ch.name, at, 8, '#86efac');
+        }
+        const look = CASES[theme()];
+        ctx.clearRect(0, 0, SET.size, SET.size);
+        // after the snow the picture rolls once before it holds
+        const k = flip ? clamp((flip - SNOW) / (BACK - SNOW), 0, 1) : 1;
+        const roll = Math.round((1 - k) ** 2 * 46);
+        ctx.drawImage(picture, 0, 0, W, H - roll, SET.x, SET.y + roll, W, H - roll);
+        if (roll) ctx.drawImage(picture, 0, H - roll, W, roll, SET.x, SET.y, W, roll);
+        if (k < 1) {
+            ctx.globalAlpha = 1 - k * 0.9;
+            ctx.drawImage(snowAt(Math.floor(flip * 24)), SET.x, SET.y);
+            ctx.globalAlpha = 1;
+        }
+        ctx.drawImage(setFor(theme()), 0, 0);
+        ears(ctx, look, k < 1 ? Math.round(Math.sin(flip * 40) * 2 * (1 - k)) : 0);
+        // the knob on the left points at the channel, the light is on
+        const row = SET.y + H + 6;
+        const [dx, dy] = [[0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7]][index];
+        ctx.fillStyle = look.frame;
+        for (let i = 1; i < 5; i++) ctx.fillRect(Math.round(137 + dx * i), Math.round(row + 5 + dy * i), 2, 2);
+        ctx.fillRect(155, row + 2, 2, 5);
+        ctx.fillStyle = t % 3 < 2.7 ? '#ff5a4a' : '#7a2f33';
+        ctx.fillRect(169, row + 5, 3, 3);
+    }
+
+    // every pixel of the drawing on whole pixels of the screen
+    function size() {
+        const room = button.parentElement.clientWidth;
+        if (room) button.parentElement.style.setProperty('--tv', `${crispWidth(Math.min(room, 480), SET.size, 0.6)}px`);
     }
 
     const runner = loop(canvas, dt => {
         t += dt;
+        named = Math.max(0, named - dt);
+        if (flip) flip = flip + dt < BACK ? flip + dt : 0;
         CHANNELS[index].step?.(dt);
         draw();
     }, { fps: 24 });
+    size();
     draw();
 
-    screen.addEventListener('click', () => {
-        screen.classList.remove('is-flipping');
-        void screen.offsetWidth;   // restart the static burst
-        screen.classList.add('is-flipping');
-        setTimeout(() => {
-            index = (index + 1) % CHANNELS.length;
-            t = CHANNELS[index].start || 0;
-            if (label) label.textContent = CHANNELS[index].name;
-            draw();
-        }, reducedMotion ? 0 : 160);
-        setTimeout(() => screen.classList.remove('is-flipping'), 520);
+    button.addEventListener('click', () => {
+        index = (index + 1) % CHANNELS.length;
+        t = CHANNELS[index].start || 0;
+        flip = reducedMotion ? 0 : 0.001;
+        named = 2.4;
+        if (heard) heard.textContent = CHANNELS[index].name;
+        if (!runner.visible || reducedMotion) draw();
     });
-    if (label) label.textContent = CHANNELS[index].name;
-    return runner;
+    const watch = on => () => {
+        watched = on;
+        if (reducedMotion) draw();
+    };
+    button.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') watch(true)(); });
+    button.addEventListener('pointerleave', watch(false));
+    button.addEventListener('focus', () => { if (button.matches(':focus-visible')) watch(true)(); });
+    button.addEventListener('blur', watch(false));
+    if ('ResizeObserver' in window) new ResizeObserver(size).observe(button.parentElement);
+    window.addEventListener('resize', size);
+    let was = theme();
+    new MutationObserver(() => {
+        if (theme() === was) return;
+        was = theme();
+        draw();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 })();

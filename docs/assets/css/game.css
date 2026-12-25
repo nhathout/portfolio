@@ -1,7 +1,8 @@
 /*
  * Atari [Course]out: the breakout side quest in the Education & Experience section.
  * Scoped under #mini-game so it wins over the shared edex rules in index.html.
- * The panel is dark in both themes; the canvas board itself follows the site theme.
+ * The panel and the canvas board both follow the site theme: a night cabinet in
+ * the dark theme, a daylight one in the light theme (its rules sit near the end).
  */
 
 #mini-game [hidden] {
@@ -110,9 +111,9 @@ html.darkmode #mini-game {
 }
 
 #mini-game .game-controls dt {
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #fac123;
 }
@@ -202,9 +203,9 @@ html.darkmode #mini-game {
 }
 
 #mini-game .game-panel__eyebrow {
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #fac123;
 }
@@ -364,6 +365,18 @@ html.darkmode #mini-game {
   color: #fcd34d;
 }
 
+/* small phones: a little less padding so Save and Skip stay side by side
+   instead of stacking one under the other */
+@media (max-width: 380px) {
+  #mini-game .game-score-form {
+    padding: 0.75rem;
+  }
+
+  #mini-game .game-score-form__row .game-btn {
+    padding-inline: 0.75rem;
+  }
+}
+
 /* buttons */
 #mini-game .edex-game-actions {
   display: flex;
@@ -430,8 +443,7 @@ html.darkmode #mini-game {
 #resetLeaderboardBtn {
   margin-left: auto;
   padding: 0.45rem 0.75rem;
-  font-size: 0.66rem;
-  opacity: 0.75;
+  font-size: 0.72rem;
 }
 
 /* the board */
@@ -521,6 +533,301 @@ html.darkmode #mini-game {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Light theme: a daylight cabinet                                   */
+/*  (the colours above are the night ones, kept for the dark theme)   */
+/* ------------------------------------------------------------------ */
+html:not(.darkmode) #mini-game {
+  background:
+    radial-gradient(circle at 10% 0%, rgba(250, 193, 35, 0.2), transparent 38%),
+    radial-gradient(circle at 100% 100%, rgba(20, 184, 166, 0.2), transparent 44%),
+    linear-gradient(135deg, #fbf9ef 0%, #f3f6ea 48%, #dcf1ee 100%);
+  color: #1e293b;
+}
+
+html:not(.darkmode) #mini-game::before {
+  background: repeating-linear-gradient(0deg, rgba(51, 60, 87, 0.035) 0 1px, transparent 1px 4px);
+}
+
+html:not(.darkmode) #mini-game .edex-sidequest__kicker,
+html:not(.darkmode) #mini-game .game-controls dt,
+html:not(.darkmode) #mini-game .game-panel__eyebrow {
+  color: #8a5a00;
+}
+
+html:not(.darkmode) #mini-game .edex-sidequest__title {
+  color: var(--ink);
+  text-shadow: 3px 3px 0 rgba(250, 193, 35, 0.6);
+}
+
+html:not(.darkmode) #mini-game .edex-sidequest__desc,
+html:not(.darkmode) #mini-game .game-panel__summary,
+html:not(.darkmode) #mini-game .game-leaderboard-empty {
+  color: #334155;
+}
+
+html:not(.darkmode) #mini-game kbd {
+  border-color: rgba(51, 60, 87, 0.4);
+  background: #ffffff;
+  color: var(--ink);
+}
+
+html:not(.darkmode) #mini-game .game-controls dd {
+  color: #1e293b;
+}
+
+html:not(.darkmode) #mini-game .game-powerups li {
+  border-color: rgba(51, 60, 87, 0.22);
+  background: rgba(255, 255, 255, 0.6);
+  color: #334155;
+}
+
+html:not(.darkmode) #mini-game .game-cap {
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.3);
+}
+
+html:not(.darkmode) #mini-game .edex-game-panel {
+  background: rgba(255, 255, 255, 0.66);
+  border-color: rgba(51, 60, 87, 0.2);
+}
+
+/* the sheen sits above the text: on a light panel it would wash the scores out */
+html:not(.darkmode) #mini-game .edex-game-panel::before {
+  background: none;
+}
+
+/* same pixel frame as the night cabinet, in the light theme's frame colour and soft drop */
+html:not(.darkmode) #mini-game :is(.edex-game-panel, .game-btn, .game-toolbar__btn) {
+  --px-c: var(--px-frame);
+  box-shadow:
+    0 calc(var(--px-u) * -1) 0 0 var(--px-c),
+    0 var(--px-u) 0 0 var(--px-c),
+    calc(var(--px-u) * -1) 0 0 0 var(--px-c),
+    var(--px-u) 0 0 0 var(--px-c),
+    calc(var(--px-u) * 2) calc(var(--px-u) * 3) 0 0 var(--px-drop) !important;
+}
+
+html:not(.darkmode) #mini-game :is(.game-btn, .game-toolbar__btn):is(:hover, :focus-visible) {
+  --px-c: var(--px-frame-hover);
+}
+
+html:not(.darkmode) #mini-game .game-panel__title,
+html:not(.darkmode) #mini-game .game-score-form__label {
+  color: var(--ink);
+}
+
+html:not(.darkmode) #mini-game .game-leaderboard-wrap {
+  scrollbar-color: rgba(138, 90, 0, 0.5) rgba(15, 23, 42, 0.06);
+}
+
+html:not(.darkmode) #mini-game .game-leaderboard__item {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(51, 60, 87, 0.2);
+  color: #1e293b;
+}
+
+html:not(.darkmode) #mini-game .game-leaderboard__rank {
+  color: #64748b;
+}
+
+html:not(.darkmode) #mini-game .game-leaderboard__item strong {
+  color: #8a5a00;
+}
+
+html:not(.darkmode) #mini-game .game-leaderboard__item.is-top1 {
+  border-color: rgba(202, 138, 4, 0.75);
+  background: linear-gradient(120deg, rgba(250, 193, 35, 0.4), rgba(250, 193, 35, 0.12));
+}
+
+html:not(.darkmode) #mini-game .game-leaderboard__item.is-top2 {
+  border-color: rgba(100, 116, 139, 0.6);
+  background: linear-gradient(120deg, rgba(148, 163, 184, 0.32), rgba(148, 163, 184, 0.1));
+}
+
+html:not(.darkmode) #mini-game .game-leaderboard__item.is-top3 {
+  border-color: rgba(180, 83, 9, 0.6);
+  background: linear-gradient(120deg, rgba(217, 119, 6, 0.24), rgba(217, 119, 6, 0.07));
+}
+
+html:not(.darkmode) #mini-game .game-leaderboard__item.is-top1 .game-leaderboard__rank { color: #8a5a00; }
+html:not(.darkmode) #mini-game .game-leaderboard__item.is-top2 .game-leaderboard__rank { color: #475569; }
+html:not(.darkmode) #mini-game .game-leaderboard__item.is-top3 .game-leaderboard__rank { color: #9a3412; }
+
+html:not(.darkmode) #mini-game .game-leaderboard__item.is-you {
+  border-color: #0f766e;
+}
+
+html:not(.darkmode) #mini-game .game-score-form {
+  border-color: rgba(161, 98, 7, 0.6);
+  background: rgba(250, 193, 35, 0.14);
+}
+
+html:not(.darkmode) #mini-game .game-score-form__input {
+  border-color: rgba(51, 60, 87, 0.45);
+  background: #ffffff;
+  color: var(--ink);
+}
+
+html:not(.darkmode) #mini-game .game-score-form__input::placeholder {
+  color: rgba(15, 23, 42, 0.3);
+}
+
+html:not(.darkmode) #mini-game .game-score-form__msg {
+  color: #8a5a00;
+}
+
+html:not(.darkmode) #mini-game .game-btn-ghost {
+  color: #475569;
+  border-color: rgba(51, 60, 87, 0.3);
+}
+
+html:not(.darkmode) #mini-game .game-btn-ghost:hover,
+html:not(.darkmode) #mini-game .game-btn-ghost:focus-visible {
+  color: var(--ink);
+  border-color: rgba(51, 60, 87, 0.55);
+}
+
+html:not(.darkmode) #mini-game .game-score-form__input:focus,
+html:not(.darkmode) #mini-game .game-btn:focus-visible,
+html:not(.darkmode) #mini-game .game-toolbar__btn:focus-visible,
+html:not(.darkmode) #mini-game .edex-game-canvas:focus-visible {
+  outline-color: var(--accent);
+}
+
+html:not(.darkmode) #mini-game .edex-game-canvas {
+  border-color: rgba(51, 60, 87, 0.35);
+  background: #eef3f7;
+  box-shadow: 0 18px 32px rgba(15, 23, 42, 0.14);
+}
+
+html:not(.darkmode) #mini-game .game-toolbar__btn {
+  border-color: rgba(51, 60, 87, 0.25);
+  background: rgba(255, 255, 255, 0.72);
+  color: #1e293b;
+}
+
+html:not(.darkmode) #mini-game .game-toolbar__btn:hover {
+  border-color: rgba(161, 98, 7, 0.6);
+  color: #8a5a00;
+}
+
+html:not(.darkmode) #mini-game .game-toolbar__btn[aria-pressed="true"] {
+  background: rgba(250, 193, 35, 0.28);
+  border-color: rgba(161, 98, 7, 0.6);
+}
+
+html:not(.darkmode) #mini-game .game-toolbar__btn--sound[aria-pressed="true"] {
+  background: transparent;
+  border-color: rgba(51, 60, 87, 0.25);
+  color: #64748b;
+}
+
+/* ------------------------------------------------------------------ */
+/*  The board on a phone-sized panel (game.js sets data-layout="tall") */
+/*  One column, read top to bottom like an arcade table: the top five, */
+/*  your own row if you just saved one, and the rest one tap away.     */
+/* ------------------------------------------------------------------ */
+#mini-game .game-board-toggle {
+  display: none;
+}
+
+#mini-game .game-stage[data-layout="tall"] .game-board-toggle:not([hidden]) {
+  display: block;
+  width: 100%;
+  margin-top: -0.55rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+#mini-game .game-stage[data-layout="tall"] .game-board-toggle:is(:hover, :focus-visible) {
+  color: #fac123;
+  border-color: rgba(250, 193, 35, 0.6);
+}
+
+#mini-game .game-stage[data-layout="tall"] .game-board-toggle:focus-visible {
+  outline: 2px solid #fac123;
+  outline-offset: 2px;
+}
+
+html:not(.darkmode) #mini-game .game-stage[data-layout="tall"] .game-board-toggle:not([hidden]) {
+  border-color: rgba(51, 60, 87, 0.32);
+  color: #334155;
+}
+
+html:not(.darkmode) #mini-game .game-stage[data-layout="tall"] .game-board-toggle:is(:hover, :focus-visible) {
+  border-color: rgba(161, 98, 7, 0.7);
+  color: #8a5a00;
+}
+
+#mini-game .game-stage[data-layout="tall"] .edex-game-panel {
+  gap: 0.8rem;
+}
+
+/* after a run (score, initials form, board) a narrow panel can need more room
+   than the game's shape gives it. It used to clip, hiding Play again on a
+   phone; now it is at least the game's height and grows when it must */
+@supports (width: 1cqw) {
+  #mini-game .game-stage[data-layout="tall"] {
+    container-type: inline-size;
+  }
+
+  #mini-game .game-stage[data-layout="tall"] .edex-game-panel {
+    aspect-ratio: auto;
+    min-height: calc(100cqw * 600 / 420);
+  }
+}
+
+#mini-game .game-stage[data-layout="tall"] .game-leaderboard-wrap {
+  flex: 0 0 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+/* the full board fills whatever room the panel has and scrolls inside it;
+   height 0 keeps 25 rows from stretching the panel */
+#mini-game .game-stage[data-layout="tall"] .game-leaderboard-wrap.is-expanded {
+  flex: 1 1 0;
+  height: 0;
+  min-height: 6.5rem;
+}
+
+#mini-game .game-stage[data-layout="tall"] .game-leaderboard {
+  grid-template-columns: 1fr;
+  gap: 0.25rem;
+}
+
+#mini-game .game-stage[data-layout="tall"] .game-leaderboard__item {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.74rem;
+}
+
+#mini-game .game-stage[data-layout="tall"] .game-leaderboard__rank {
+  min-width: 2.1rem;
+}
+
+#mini-game .game-stage[data-layout="tall"] .game-leaderboard-wrap:not(.is-expanded) .game-leaderboard__item.is-extra:not(.is-you) {
+  display: none;
+}
+
+/* your row below the top five, with a gap that says "further down" */
+#mini-game .game-stage[data-layout="tall"] .game-leaderboard-wrap:not(.is-expanded) .game-leaderboard__item.is-extra.is-you {
+  margin-top: 0.45rem;
+}
+
+/* Start and Reset share one row */
+#mini-game .game-stage[data-layout="tall"] .game-btn__more {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ */
 /*  Responsive                                                        */
 /* ------------------------------------------------------------------ */
 @media (max-width: 1024px) {
@@ -577,6 +884,13 @@ html.darkmode #mini-game {
     flex: 1 1 auto;
     justify-content: center;
     padding: 0.55rem 0.7rem;
+  }
+}
+
+/* a finger needs more than a mouse */
+@media (pointer: coarse) {
+  #mini-game :is(.game-btn, .game-toolbar__btn, .game-board-toggle, .game-score-form__input) {
+    min-height: 44px;
   }
 }
 

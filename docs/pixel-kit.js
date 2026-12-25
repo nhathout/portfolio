@@ -222,14 +222,16 @@
         let last = 0;
         let seen = false;
         const gap = 1000 / fps - 2;
+        const page = document.documentElement;      // data-still: the visitor pressed "Pause animations"
+        let on = false;             // stop() may be called from inside a frame
         const tickFrame = now => {
             raf = 0;
-            if (!visible || document.hidden) return;
+            if (!visible || document.hidden || page.hasAttribute('data-still')) return;
             if (now - last >= gap) {
                 frame(Math.min(0.1, (now - last) / 1000));
                 last = now;
             }
-            raf = requestAnimationFrame(tickFrame);
+            if (on && !raf) raf = requestAnimationFrame(tickFrame);
         };
         const api = {
             get visible() {
@@ -237,10 +239,13 @@
             },
             start() {
                 if (reducedMotion || raf || !visible || document.hidden) return;
+                on = true;
+                if (page.hasAttribute('data-still')) return;
                 last = performance.now();
                 raf = requestAnimationFrame(tickFrame);
             },
             stop() {
+                on = false;
                 cancelAnimationFrame(raf);
                 raf = 0;
             }
@@ -254,13 +259,16 @@
             if (on) api.start();
         };
         if ('IntersectionObserver' in window) {
-            new IntersectionObserver(entries => show(entries[0].isIntersecting), { rootMargin: margin }).observe(el);
+            new IntersectionObserver(entries => show(entries[entries.length - 1].isIntersecting), { rootMargin: margin }).observe(el);
         } else {
             show(true);
         }
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) api.start();
         });
+        new MutationObserver(() => {
+            if (on) api.start();
+        }).observe(page, { attributes: true, attributeFilter: ['data-still'] });
         return api;
     }
 

@@ -1,0 +1,500 @@
+/* Experience, education and awards (timeline.js). */
+
+/* the filter, and what the chart adds up to */
+.tl-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 2rem;
+}
+
+/* the two bar colours, so that the filter is also the chart's key */
+.key {
+  position: relative;
+  width: 14px;
+  height: 12px;
+  background: #5fae93;
+  box-shadow: inset 0 2px #9ad9bd, inset 0 -2px #2f6f5e, 0 0 0 2px #333c57;
+}
+
+.key--school {
+  background: repeating-linear-gradient(180deg, #ffcd75 0 2px, #d98f45 2px 4px);
+  box-shadow: inset 0 2px #ffe7b3, 0 0 0 2px #333c57;
+}
+
+.tl-sum { margin-left: auto; font-size: 0.88rem; white-space: nowrap; }
+.tl-sum > span:first-child { display: flex; gap: 1.2rem; }
+/* room for the final words, so that they stay put while the numbers grow */
+.tl-sum > span > span { min-width: 8.6ch; }
+.tl-sum > span > :last-child { min-width: 11.6ch; }
+.tl-sum b { color: var(--ink); font-size: 1.15rem; font-weight: 800; }
+
+/* ---------------- the career chart ----------------
+   A canvas holds the bars, the ruler and the walker; the names are links on top of it.
+   timeline.js sets --row and --ground, and per link --at: where the bar begins, or ends. */
+.career {
+  margin: 1.1rem 3px 0;
+  padding: 0.7rem 0.85rem 0.45rem;
+  background: var(--surface-strong);
+}
+
+.career:empty { display: none; }
+.career__plot { position: relative; }
+
+.career__art {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: 100%;   /* until timeline.js has sized it, a canvas is 300 px wide */
+  image-rendering: pixelated;
+}
+
+.career__rows {
+  position: relative;
+  padding-bottom: var(--ground, 12px);
+}
+
+.career__row {
+  position: relative;
+  display: block;
+  height: var(--row, 40px);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.career__row:focus-visible { outline-offset: -1px; }
+
+/* One line of what, where and when. What has no room wraps to a second line, which is cut off here
+   but still read out; the text's own background hides the dots that lead to the bar. */
+.career__label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--at) - 8px);
+  height: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  overflow: hidden;
+  font-size: 0.76rem;
+  line-height: var(--row, 40px);
+  white-space: nowrap;
+}
+
+.career__label > * {
+  flex: none;
+  height: var(--row, 40px);
+  padding-right: 0.5rem;
+  background: linear-gradient(var(--surface-strong), var(--surface-strong)) center / 100% 1em no-repeat;
+}
+
+.career__row--after .career__label {
+  left: calc(var(--at) + 8px);
+  width: calc(100% - var(--at) - 8px);
+}
+
+/* I stand at the end of the last row and walk behind its name to get there */
+.career__row--last .career__label { max-width: calc(100% - var(--at) - var(--keep, 0px)); }
+.career__row--last:not(.career__row--after) .career__label { max-width: none; }
+.career__row--last.career__row--after .career__label > * { background: none; }
+
+.career__label b { color: var(--ink); font-size: 0.8rem; font-weight: 700; }
+.career__label small { color: var(--ink-muted); font-size: inherit; }
+.career__row:focus-visible b, .career__row:hover b { color: var(--accent-strong); text-decoration: underline; text-underline-offset: 0.2em; }
+
+.career__years {
+  position: relative;
+  height: 1.25rem;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  line-height: 1.25rem;
+}
+
+.career__years > * { position: absolute; top: 0; }
+.career__years b { color: #a03349; font-weight: 800; translate: -50% 0; }
+html.darkmode .career__years b { color: #ff9fb0; }
+
+/* ---------------- the timeline ---------------- */
+.tl {
+  position: relative;
+  display: grid;
+  gap: 1.35rem;
+  margin-top: 1.9rem;
+  padding-left: 92px;
+}
+
+.tl__rail {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 27px;
+  width: 8px;
+  background: repeating-linear-gradient(180deg, var(--border-strong) 0 8px, transparent 8px 12px);
+}
+
+.tl__fill {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--fill, 0px);
+  background: repeating-linear-gradient(180deg, var(--accent) 0 8px, transparent 8px 12px);
+}
+
+.tl__me {
+  position: absolute;
+  top: 0;
+  left: -14px;
+  z-index: 3;
+  width: 36px;
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(2px 3px 0 var(--px-drop));
+  will-change: transform;
+}
+
+.stop {
+  position: relative;
+  margin: 3px;
+  padding: 1.25rem 1.5rem 1.35rem;
+  background: var(--surface-strong);
+  scroll-margin-top: calc(var(--header) + 1.5rem);
+}
+
+.stop.is-lit { --px-c: var(--px-frame-hover); }
+
+.stop__node {
+  position: absolute;
+  top: 0.9rem;
+  left: -89px;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  background: var(--surface-soft);
+}
+
+/* the icons have dark outlines: at night they keep a light tile of their own */
+html.darkmode .stop__node,
+html.darkmode .stop__thesis canvas { background: #dbe4ee; }
+
+.stop__node canvas {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.stop:not(.is-passed) .stop__node canvas { filter: grayscale(1); opacity: 0.6; }
+html.darkmode .stop:not(.is-passed) .stop__node { background: #8ea1bb; }
+.stop.is-passed .stop__node { --px-c: var(--px-frame-hover); animation: node-on 320ms steps(5, end); }
+
+/* finished, or still going: shown once I have walked past */
+.stop__node .stop__mark {
+  position: absolute;
+  right: -9px;
+  bottom: -9px;
+  width: 20px;
+  height: 20px;
+}
+
+.stop:not(.is-passed) .stop__node .stop__mark { opacity: 0; }
+.stop.is-passed .stop__mark { animation: mark-on 360ms steps(5, end) 120ms backwards; }
+
+@keyframes node-on {
+  40% { transform: scale(1.18); }
+}
+
+@keyframes mark-on {
+  from { opacity: 0; transform: translateY(-14px); }
+  70% { opacity: 1; transform: translateY(3px); }
+}
+
+/* role, company and place, dates; the logo beside them and the tags under them */
+.stop__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem 1rem;
+  align-items: start;
+}
+
+.stop__top > :is(h3, .stop__org, .stop__when) { grid-column: 1; }
+
+.stop h3 {
+  color: var(--ink);
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.stop__org { font-size: 0.9rem; }
+
+.stop__when {
+  color: var(--accent-strong);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.stop__when span { color: var(--ink-soft); font-weight: 500; }
+.stop__when span::before { content: "· "; }
+
+.stop__logo {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  width: 58px;
+  height: 58px;
+  padding: 5px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.stop .tags { grid-column: 1 / -1; margin-top: 0.45rem; }
+
+.stop .ticks { display: grid; gap: 0.35rem; margin-top: 0.8rem; }
+.stop > p { margin-top: 0.7rem; font-size: 0.93rem; }
+
+.stop .stop__thesis {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 0.9rem;
+  padding: 0.45rem 0.8rem;
+  background: color-mix(in srgb, var(--accent-warm) 15%, var(--surface-strong));
+  line-height: 1.5;
+}
+
+.stop__thesis canvas {
+  flex: none;
+  box-sizing: content-box;
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+html.darkmode .stop__thesis canvas { padding: 3px; }
+
+.courses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+  gap: 0.1rem 1.2rem;
+  margin-top: 0.8rem;
+  font-size: 0.84rem;
+}
+
+.courses b { margin-right: 0.35rem; color: var(--accent-strong); font-weight: 700; }
+
+.stop details { margin-top: 0.7rem; }
+
+.stop summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 40px;
+  color: var(--accent-strong);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.stop summary::-webkit-details-marker { display: none; }
+
+.stop summary::before {
+  content: "+";
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: var(--accent-strong);
+  color: var(--on-accent);
+  line-height: 1;
+}
+
+.stop details[open] summary::before { content: "-"; }
+.stop.is-pinged { animation: pinged 1.4s steps(6, end); }
+
+@keyframes pinged {
+  0%, 60% { background: color-mix(in srgb, var(--accent-warm) 40%, var(--surface-strong)); }
+}
+
+.stop a:not(.btn) {
+  color: var(--accent-strong);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* short early roles: logo, role, and what I did side by side */
+@media (min-width: 821px) {
+  .stop--minor {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    gap: 0.15rem 1.1rem;
+    align-items: start;
+    padding-block: 1rem 1.05rem;
+  }
+
+  .stop--minor .stop__top { display: contents; }
+  .stop--minor :is(h3, .stop__org, .stop__when) { grid-column: 2; }
+  .stop--minor h3 { grid-row: 1; }
+  .stop--minor .stop__org { grid-row: 2; }
+  .stop--minor .stop__when { grid-row: 3; }
+  .stop--minor .stop__logo { grid-column: 1; }
+  .stop--minor > p { grid-column: 3; grid-row: 1; margin: 0; }
+  .stop--minor .tags { grid-column: 3; grid-row: 2; margin: 0; }
+  .stop--minor details { grid-column: 3; grid-row: 3 / span 2; margin: 0; }
+}
+
+/* with the full width: dates across from the role, tags across from the company */
+@media (min-width: 1240px) {
+  .stop:not(.stop--minor) .stop__top { grid-template-columns: minmax(0, 1fr) auto 58px; column-gap: 1.5rem; }
+  .stop:not(.stop--minor) .stop__logo { grid-column: 3; grid-row: 1 / span 2; }
+  .stop:not(.stop--minor) .stop__when { grid-column: 2; grid-row: 1; padding-top: 0.15rem; text-align: right; }
+  .stop:not(.stop--minor) .tags { grid-column: 2; grid-row: 2; justify-content: flex-end; margin-top: 0.15rem; }
+  .stop--minor details { grid-row: 2 / span 3; }
+  .stop--minor .tags { grid-row: 2 / span 2; justify-self: end; padding-top: 0.5rem; }
+}
+
+/* ---------------- awards ---------------- */
+.awards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.4rem 1.9rem;
+}
+
+.award {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 0.4rem 1.1rem;
+  align-content: start;
+  margin: 3px;
+  padding: 1.4rem 1.3rem 1.3rem;
+  background: var(--surface-strong);
+}
+
+.award img {
+  grid-row: 1 / span 4;
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+}
+
+.award h3 { color: var(--ink); font-size: 1.08rem; font-weight: 800; line-height: 1.3; }
+.award p { font-size: 0.88rem; line-height: 1.55; }
+.award .btn { justify-self: start; min-height: 40px; margin-top: 0.4rem; padding: 0.4rem 0.8rem; font-size: 0.74rem; }
+
+/* a ribbon pinned to the corner: grey with a lock, then gold with a trophy */
+.award__ribbon {
+  position: absolute;
+  top: -26px;
+  left: -10px;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.award__ribbon canvas {
+  position: relative;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  margin-right: -24px;
+  image-rendering: pixelated;
+}
+
+.award__ribbon span {
+  position: relative;
+  max-width: 34ch;
+  height: 24px;
+  padding: 0 22px 0 26px;
+  overflow: hidden;
+  isolation: isolate;
+  color: #1a1c2c;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 24px;
+  white-space: nowrap;
+  filter: drop-shadow(0 2px 0 #333c57) drop-shadow(0 -2px 0 #333c57) drop-shadow(2px 0 0 #333c57);
+}
+
+/* the tail is cut in steps; the gold comes in from the left */
+.award__ribbon span::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #ffcd75 50%, #94b0c2 50%) 100% 0 / 200% 100%;
+  clip-path: polygon(0 0, 100% 0, 100% 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, calc(100% - 8px) 8px, calc(100% - 8px) 16px, calc(100% - 4px) 16px, calc(100% - 4px) 20px, 100% 20px, 100% 24px, 0 24px);
+}
+
+.award.is-unlocked .award__ribbon span::before { background-position: 0 0; }
+.award.is-unlocking { --px-c: #d98f45; }
+.award.is-unlocking .award__ribbon span { animation: unroll 480ms steps(12, end); }
+.award.is-unlocking .award__ribbon span::before { transition: background-position 420ms steps(9, end); }
+.award.is-unlocking img { animation: award-pop 420ms steps(6, end); }
+
+@keyframes unroll {
+  from { max-width: 14ch; }
+}
+
+@keyframes award-pop {
+  35% { scale: 1.14; }
+  70% { scale: 0.96; }
+}
+
+.member {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 1.6rem;
+}
+
+.member a {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 2px;
+  padding: 0.6rem 1rem;
+  background: var(--surface-strong);
+  font-size: 0.88rem;
+}
+
+.member img { width: 34px; height: 34px; object-fit: contain; }
+.member b { color: var(--ink); }
+
+@media (hover: hover) {
+  .member a:hover b { color: var(--accent-strong); text-decoration: underline; text-underline-offset: 0.2em; }
+}
+
+/* ---------------- smaller screens ---------------- */
+@media (max-width: 1020px) {
+  .awards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* a last card on its own takes the whole row */
+  .award:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+  .awards { grid-template-columns: minmax(0, 1fr); }
+  .ticks li, .stop > p { font-size: 0.88rem; line-height: 1.55; }
+  .tl-sum { margin-left: 2px; }
+  .career { margin-top: 0.9rem; padding: 0.5rem 0.5rem 0.35rem; }
+  .tl { gap: 1.1rem; padding-left: 46px; }
+  .tl__rail { left: 12px; }
+  .tl__me { width: 30px; left: -11px; }
+  .stop { padding: 1.1rem 1.05rem 1.2rem; }
+  .stop__node { left: -47px; width: 36px; height: 36px; }
+  .stop__node canvas { width: 26px; height: 26px; }
+  .stop .stop__logo { grid-row: 1 / span 2; width: 46px; height: 46px; }
+  .stop .stop__when { grid-column: 1 / -1; font-size: 0.82rem; }
+  .stop .stop__thesis { align-items: flex-start; padding: 0.6rem 0.7rem; }
+}
+
+/* the counts would push the three filters onto two lines */
+@media (max-width: 480px) {
+  #stopFilter { gap: 0.4rem; }
+  #stopFilter .chip { padding-inline: 0.6rem; }
+  #stopFilter small { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stop.is-passed .stop__node,
+  .stop.is-passed .stop__mark { animation: none; }
+}
